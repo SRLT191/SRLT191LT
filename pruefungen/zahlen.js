@@ -1,8 +1,9 @@
-// Zahlen in README.md und WARTUNGSPLAN.md gegen die App und den Plan selbst.
+// Zahlen in README.md, WARTUNGSPLAN.md und wartung/*.md gegen die App und den Plan selbst.
 // node zahlen.js              → prüft; veraltete Zahl = Zeile „XX …“ und Exit-Code 1 (läuft so in alle.sh)
 // node zahlen.js --schreiben  → trägt die aktuellen Zahlen ein
 // Gezählt aus der App: Karten, Wörter, Karten mit zwei Wörtern, Kategorien, Karten je Stufe, Texte, Grammatikwerkzeuge je Oberkategorie.
-// Gezählt aus dem Plan: Befehle je Tabelle und insgesamt.
+// Gezählt aus dem Plan: Befehle je Tabelle (Bereichsdateien wartung/*.md) und insgesamt.
+// „PLAN“ als Datei heißt: die Stelle steht in WARTUNGSPLAN.md oder einer der Bereichsdateien.
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -43,9 +44,8 @@ function befehleJeTabelle(plan) {
   const oberText = Object.entries(app.gramm).map(([k, n]) => (OBER[k] || k) + ' ' + n).join(', ');
   const lvText = ['A1', 'A2', 'B1', 'B2', 'C1'].map(l => l + ' ' + (app.lv[l] || 0)).join(' · ');
 
-  const planPfad = path.join(WURZEL, 'WARTUNGSPLAN.md');
-  const plan = fs.readFileSync(planPfad, 'utf8');
-  const tab = befehleJeTabelle(plan);
+  const PLAN = ['WARTUNGSPLAN.md', ...fs.readdirSync(path.join(WURZEL, 'wartung')).filter(f => f.endsWith('.md')).sort().map(f => 'wartung/' + f)];
+  const tab = befehleJeTabelle(PLAN.slice(1).map(f => fs.readFileSync(path.join(WURZEL, f), 'utf8')).join('\n'));
   const gesamt = Object.values(tab).reduce((a, b) => a + b, 0);
 
   // [Datei, Muster, Ersatz] – das Muster findet die Stelle unabhängig von der alten Zahl
@@ -53,24 +53,25 @@ function befehleJeTabelle(plan) {
     ['README.md', /\*\*Vokabeln:\*\* \d+ Karten \(\d+ Wörter\) in \d+ Kategorien/, `**Vokabeln:** ${app.karten} Karten (${app.woerter} Wörter) in ${app.kategorien} Kategorien`],
     ['README.md', /\*\*Grammatik:\*\* \d+ Werkzeuge/, `**Grammatik:** ${werkzeuge} Werkzeuge`],
     ['README.md', /\*\*Textverständnis:\*\* \d+ Texte/, `**Textverständnis:** ${app.texte} Texte`],
-    ['WARTUNGSPLAN.md', /\*\*Umfang heute:\*\* \d+ Karten mit \d+ russischen Wörtern in \d+ Kategorien \(\d+ Karten mit zwei Wörtern/,
+    ['PLAN', /\*\*Umfang heute:\*\* \d+ Karten mit \d+ russischen Wörtern in \d+ Kategorien \(\d+ Karten mit zwei Wörtern/,
       `**Umfang heute:** ${fmt(app.karten)} Karten mit ${app.woerter} russischen Wörtern in ${app.kategorien} Kategorien (${app.zwei} Karten mit zwei Wörtern`],
-    ['WARTUNGSPLAN.md', /\d+ Grammatikwerkzeuge in \d+ Oberkategorien \([^)]*\)/, `${werkzeuge} Grammatikwerkzeuge in ${Object.keys(app.gramm).length} Oberkategorien (${oberText})`],
-    ['WARTUNGSPLAN.md', /\d+ Grammatik- und 3 Hörwerkzeuge/, `${werkzeuge} Grammatik- und 3 Hörwerkzeuge`],
-    ['WARTUNGSPLAN.md', /Ansicht Textverständnis \(Texte nach Stufe zum Übersetzen; \d+ Texte/, `Ansicht Textverständnis (Texte nach Stufe zum Übersetzen; ${app.texte} Texte`],
-    ['WARTUNGSPLAN.md', /\(Karten: A1 \d+ · A2 \d+ · B1 \d+ · B2 \d+ · C1 \d+;/, `(Karten: ${lvText};`],
-    ['WARTUNGSPLAN.md', /Alle neun Tabellen, also jeden Befehl dieses Plans \(\d+ Befehle\)/, `Alle neun Tabellen, also jeden Befehl dieses Plans (${gesamt} Befehle)`],
+    ['PLAN', /\d+ Grammatikwerkzeuge in \d+ Oberkategorien \([^)]*\)/, `${werkzeuge} Grammatikwerkzeuge in ${Object.keys(app.gramm).length} Oberkategorien (${oberText})`],
+    ['PLAN', /\d+ Grammatik- und 3 Hörwerkzeuge/, `${werkzeuge} Grammatik- und 3 Hörwerkzeuge`],
+    ['PLAN', /Ansicht Textverständnis \(Texte nach Stufe zum Übersetzen; \d+ Texte/, `Ansicht Textverständnis (Texte nach Stufe zum Übersetzen; ${app.texte} Texte`],
+    ['PLAN', /\(Karten: A1 \d+ · A2 \d+ · B1 \d+ · B2 \d+ · C1 \d+;/, `(Karten: ${lvText};`],
+    ['PLAN', /Alle neun Tabellen, also jeden Befehl dieses Plans \(\d+ Befehle\)/, `Alle neun Tabellen, also jeden Befehl dieses Plans (${gesamt} Befehle)`],
   ];
   for (const [ab, n] of Object.entries(tab)) {
     if (n < 2) continue; // „Der Befehl der Tabelle …“
     const esc = ab.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    regeln.push(['WARTUNGSPLAN.md', new RegExp('Alle \\S+ Befehle der Tabelle \\*' + esc + '\\*'), `Alle ${ZAHLWORT[n] || n} Befehle der Tabelle *${ab}*`]);
+    regeln.push(['PLAN', new RegExp('Alle \\S+ Befehle der Tabelle \\*' + esc + '\\*'), `Alle ${ZAHLWORT[n] || n} Befehle der Tabelle *${ab}*`]);
   }
 
   const inhalt = {}; let fehler = 0, geaendert = 0;
-  for (const [datei, muster, ersatz] of regeln) {
-    const p = path.join(WURZEL, datei);
-    inhalt[datei] = inhalt[datei] || fs.readFileSync(p, 'utf8');
+  const lade = d => (inhalt[d] = inhalt[d] || fs.readFileSync(path.join(WURZEL, d), 'utf8'));
+  for (let [datei, muster, ersatz] of regeln) {
+    if (datei === 'PLAN') datei = PLAN.find(d => muster.test(lade(d))) || 'WARTUNGSPLAN.md';
+    lade(datei);
     const m = inhalt[datei].match(muster);
     if (!m) { fehler++; console.log(`XX ${datei}: Stelle nicht gefunden (${muster})`); continue; }
     if (m[0] === ersatz) { console.log(`OK  ${datei}: ${ersatz.slice(0, 90)}`); continue; }
