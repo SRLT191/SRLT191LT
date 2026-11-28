@@ -14,6 +14,24 @@ Ein Russisch-Trainer in einer einzigen Datei: **`index.html`** im Browser öffne
 - **Sprachniveau:** jedes Wort und jeder Satz mit Stufe (A1–C1), Stufenplan, Einstufungstest, Stufe abschließen; Übersicht „Fortschritt nach Stufen“ mit Ziel, Wörtern und Grammatik je Stufe in den Farben der Wiederholungsstufen, was bis zum Ziel fehlt, Stufenplan per Klick auf eine Stufe
 - **Kyrillisches Alphabet:** alle 33 Buchstaben nach Lauten oder alphabetisch, Lautwert, falsche Freunde (В Е Н Р С У Х), Beispielwort zum Anhören, Umschrift nach dem gewählten Schalter
 
+## Aufbau
+
+`index.html` wird aus den Teilen in `quelle/` gebaut und nie direkt bearbeitet:
+
+```bash
+node bauen.js            # quelle/ → index.html
+node bauen.js --pruefen  # nur vergleichen
+```
+
+- `quelle/00-kopf.html` – Kopf mit Content-Security-Policy und eingebetteten Schriften
+- `quelle/01-stil.css` – Stile
+- `quelle/02-koerper.html` – Oberfläche
+- `quelle/js/NN-daten-*.js` – Lerninhalte (Wortschatz, Beispielsätze, Stufen, Texte, Konjugation, Deklination, Satzbau, Rektion, Pronomen, Bewegungsverben)
+- `quelle/js/NN-*.js` – Programmcode nach Bereich; alle JS-Teile bilden in der Reihenfolge ihrer Nummer ein einziges Skript
+- `quelle/99-ende.html` – Abschluss
+
+Die Seite bleibt eine einzige Datei ohne Nachladen; GitHub Pages liefert `index.html` aus.
+
 ## Lernstand
 
 Der Lernstand liegt **nur im Browser** (localStorage) – nicht in diesem Repository. Neben dem Übungsstand (offen/erledigt) führt die App je Wort und Aufgabe eine **Wiederholungsstufe 0–5**, die nur mit wachsendem Abstand steigt (sofort, dann nach 1, 3, 7 und 14 Tagen), dazu „zuletzt geübt“. Unter *Einstellungen → Speichern → Sicherung* lässt er sich als Datei sichern und wieder einlesen; beim Einlesen wird zusammengeführt, nichts geht verloren. Sicherungsdateien gehören nicht ins Repository (siehe `.gitignore`). Wahlweise speichert *Einstellungen → Speichern → GitHub-Speicher* den Lernstand in einem **eigenen privaten Repo** (Datei `lernstand.json`, Zugang über einen fein eingeschränkten Token nur für dieses Repo); der Token bleibt im Browser des Geräts.
