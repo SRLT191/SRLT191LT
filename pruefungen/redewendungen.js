@@ -23,7 +23,8 @@ const CAT = 'Begrüßungen & Redewendungen';
   await p.goto('file://' + APP_PATH); await p.waitForTimeout(400);
   const r = await p.evaluate(([CAT, NEU]) => {
     const ws = getAllWordsOfCat(CAT);
-    const hinten = ws.slice(-NEU.length).map(w => w.ru);
+    // seit 29.11.2026 (#234) nach Stufe sortiert: die neuen Wörter stehen in der Kategorie, nicht mehr zwingend hinten
+    const hinten = NEU.map(x => x[0]).filter(ru => ws.some(w => w.ru === ru));
     const stufen = NEU.map(([ru]) => wordLevel(ws.find(w => w.ru === ru)));
     const doppelt = NEU.filter(([ru]) => allVocabWords().filter(w => w.ru === ru).length !== 1).map(x => x[0]);
     return { gibt: !!vocab[CAT], alt: !!vocab['Begrüßungen'], n: ws.length, hinten, stufen,
@@ -32,7 +33,7 @@ const CAT = 'Begrüßungen & Redewendungen';
   }, [CAT, NEU]).catch(e => ({ fehler: e.message }));
   ok('Kategorie heißt „' + CAT + '“, alter Name weg', r.gibt && !r.alt, JSON.stringify(r).slice(0, 200));
   ok('50 Wörter', r.n === 50, r.n);
-  ok('30 Redewendungen hinten in der Reihenfolge der Vorschläge', JSON.stringify(r.hinten) === JSON.stringify(NEU.map(x => x[0])), (r.hinten || []).join(', '));
+  ok('30 Redewendungen in der Kategorie', JSON.stringify(r.hinten) === JSON.stringify(NEU.map(x => x[0])), (r.hinten || []).join(', '));
   ok('Stufen wie bestätigt', JSON.stringify(r.stufen) === JSON.stringify(NEU.map(x => x[1])), (r.stufen || []).join(' '));
   ok('всего доброго auf A2 (Lexikalisches Minimum)', r.vd === 'A2', r.vd);
   ok('с днём рождения auf A2 (Lexikalisches Minimum)', r.gb === 'A2', r.gb);

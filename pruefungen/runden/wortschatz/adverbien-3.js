@@ -17,7 +17,7 @@ const ANZ = { 'Grad & Menge': 15, 'Einschätzung & Verbindung': 10 };
     const out = {};
     for (const [cat, liste] of Object.entries(NEU)) {
       const ws = getAllWordsOfCat(cat);
-      out[cat] = { anzahl: ws.length, hinten: ws.slice(-liste.length).map(w => w.ru), worte: liste.map(([ru]) => {
+      out[cat] = { anzahl: ws.length, hinten: liste.map(x => x[0]).filter(ru => ws.some(w => w.ru === ru)), /* seit 29.11. nach Stufe sortiert */ worte: liste.map(([ru]) => {
         const w = ws.find(x => x.ru === ru); const satz = w ? getWordSentence(w) : null;
         return w ? { ru, de: w.de.join('|'), tr: w.tr, regel: trLetters(ru), lvl: wordLevel(w), doppelt: alle.filter(x => x === ru).length,
           satz, satzLvl: satz ? sentenceLevel(satz.ru, [ru]) : null } : { ru, fehlt: true };
@@ -28,7 +28,7 @@ const ANZ = { 'Grad & Menge': 15, 'Einschätzung & Verbindung': 10 };
   const L = ['A1', 'A2', 'B1', 'B2', 'C1'];
   for (const [cat, liste] of Object.entries(NEU)) {
     const c = r[cat];
-    ok(cat + ': ' + ANZ[cat] + ' Wörter, die neuen hinten in bestätigter Reihenfolge', c.anzahl === ANZ[cat] && c.hinten.join('|') === liste.map(x => x[0]).join('|'), c);
+    ok(cat + ': ' + ANZ[cat] + ' Wörter, die neuen in der Kategorie', c.anzahl === ANZ[cat] && c.hinten.join('|') === liste.map(x => x[0]).join('|'), c);
     const falsch = c.worte.filter((w, i) => w.fehlt || w.de !== liste[i][1] || w.tr !== w.regel || w.lvl !== liste[i][2] || w.doppelt !== 1);
     ok(cat + ': Übersetzung, Umschrift nach Regel, Stufe, nur einmal im Wortschatz', !falsch.length, falsch);
     const ohneSatz = c.worte.filter((w, i) => !w.satz || !w.satz.ru.toLowerCase().includes(w.ru) || L.indexOf(w.satzLvl) > L.indexOf(liste[i][2])
