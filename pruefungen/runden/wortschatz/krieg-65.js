@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
     const NEU = { 'капитан': ['Hauptmann|Kapitän', 'A2', 'm'], 'пистолет': ['Pistole', 'A2', 'm'], 'сержант': ['Feldwebel|Sergeant', 'A2', 'm'],
       'лейтенант': ['Leutnant', 'A2', 'm'], 'офицер': ['Offizier', 'A2', 'm'], 'полковник': ['Oberst', 'A2', 'm'], 'майор': ['Major', 'A2', 'm'],
       'бой': ['Kampf|Gefecht', 'A2', 'm'], 'выстрел': ['Schuss', 'B1', 'm'], 'командир': ['Kommandeur|Befehlshaber', 'B1', 'm'], 'взрыв': ['Explosion', 'B1', 'm'],
-      'нападение': ['Überfall', 'B1', 'n'], 'защита': ['Schutz', 'B1', 'f'], 'пуля': ['Kugel|Patrone', 'B1', 'f'], 'битва': ['Schlacht', 'B2', 'f'], 'флот': ['Flotte|Marine', 'B2', 'm'] };
+      'нападение': ['Überfall', 'B1', 'n'], 'защита': ['Schutz', 'B1', 'f'], 'пуля': ['Kugel', 'B1', 'f'], 'битва': ['Schlacht', 'B2', 'f'], 'флот': ['Flotte|Marine', 'B2', 'm'] };
     const kl = getAllWordsOfCat('Krieg');
     Object.entries(NEU).forEach(([ru, [de, lv, g]]) => {
       const w = kl.find(x => x.ru === ru), s = w && getWordSentence(w);
