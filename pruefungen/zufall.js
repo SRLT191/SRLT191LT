@@ -2,6 +2,12 @@
 // Ersetzt Math.random in jeder Browserseite durch einen Zufallsgenerator mit festem Startwert,
 // damit jeder Lauf dieselben Wörter und Aufgaben zieht und Fehler nachstellbar sind.
 // Startwert aus der Umgebungsvariable SEED (Standard 1). SEED=aus → echter Zufall.
+// Passt der vorinstallierte Browser nicht zur Playwright-Version und ist kein Download möglich (Claude-Sitzung),
+// legt setup.sh den Pfad eines vorhandenen Chromium in .chromium-pfad ab (oder Umgebungsvariable PW_CHROMIUM).
+const fs = require('fs');
+const pfadDatei = require('path').join(__dirname, '.chromium-pfad');
+const CHROMIUM = process.env.PW_CHROMIUM || (fs.existsSync(pfadDatei) ? fs.readFileSync(pfadDatei, 'utf8').trim() : '');
+const mitPfad = args => CHROMIUM && !(args[0] && args[0].executablePath) ? [{ ...(args[0] || {}), executablePath: CHROMIUM }, ...args.slice(1)] : args;
 const SEED = process.env.SEED || '1';
 if (SEED !== 'aus') {
   const zahl = (parseInt(SEED, 10) >>> 0) || 1;
@@ -19,7 +25,7 @@ if (SEED !== 'aus') {
   const { chromium } = require('playwright');
   const launch = chromium.launch.bind(chromium);
   chromium.launch = async (...args) => {
-    const browser = await launch(...args);
+    const browser = await launch(...mitPfad(args));
     const newContext = browser.newContext.bind(browser);
     browser.newContext = async (...a) => {
       const ctx = await newContext(...a);
@@ -36,4 +42,9 @@ if (SEED !== 'aus') {
     };
     return browser;
   };
+}
+if (SEED === 'aus' && CHROMIUM) {
+  const { chromium } = require('playwright');
+  const launch = chromium.launch.bind(chromium);
+  chromium.launch = (...args) => launch(...mitPfad(args));
 }

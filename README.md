@@ -23,17 +23,19 @@ Der Lernstand liegt **nur im Browser** (localStorage) – nicht in diesem Reposi
 `pruefungen/` enthält Browser-Prüfungen (Playwright), die die App in einem echten Chromium durchklicken. Sie laufen bei jedem Pull Request und jedem Push auf `main` automatisch (GitHub Actions), vier gleichzeitig und mit festem Startwert für den Zufall, damit jeder Lauf dieselben Wörter und Aufgaben zieht. Zusätzlich läuft sonntags nachts eine Zufallsprüfung mit neuem Startwert; findet sie etwas, öffnet sie ein Issue mit dem Startwert. Lokal:
 
 ```bash
+bash pruefungen/setup.sh # npm install + Chromium (nimmt ein vorhandenes, wenn kein Download geht)
 cd pruefungen
-npm install
-npx playwright install chromium
 npm test                 # fester Startwert 1
+bash alle.sh --schnell   # Grundprüfungen + die im Zweig geänderten Prüfungen
+bash alle.sh --nur zahlen,sperrliste
+node zahlen.js --schreiben  # Zahlen in README und Wartungsplan aus der App eintragen
 SEED=48213 npm test      # einen gemeldeten Startwert nachstellen
 SEED=zufall npm test     # neuen Startwert ziehen
 ```
 
 ## Arbeitsweise
 
-Siehe `WARTUNGSPLAN.md`: Prüfbefehle, wann welcher Befehl, feste Regeln. Änderungen kommen über einen eigenen Zweig und einen Pull Request; eingebaut wird erst nach Bestätigung.
+Siehe `WARTUNGSPLAN.md` (Prüfbefehle, wann welcher Befehl), `CLAUDE.md` (feste Regeln) und `CHANGELOG.md` (was wann gebaut wurde). Änderungen kommen über einen eigenen Zweig und einen Pull Request; eingebaut wird erst nach Bestätigung.
 
 ## Quellen
 

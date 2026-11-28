@@ -35,10 +35,25 @@ pruefe() {  # $1 Nummer, $2 Name, Rest: Datei und Argumente
   mv "$tmp/$nr.txt.part" "$tmp/$nr.txt"
 }
 
+# Auswahl: --schnell = Grundprüfungen + in diesem Zweig geänderte/neue Prüfungen (gegen origin/main);
+#          --nur a,b = nur diese Prüfungen (Dateinamen ohne .js). Ohne Angabe: alle.
+GRUND="funktionen knopf-handler schutzschild sperrliste symbole zahlen sicherheit speicher-beschaedigt"
+auswahl=""
+case "$1" in
+  --schnell)
+    basis=$(git merge-base HEAD origin/main 2>/dev/null || echo origin/main)
+    geaendert=$( { git diff --name-only "$basis" -- . ; git ls-files --others --exclude-standard -- . ; } 2>/dev/null | grep -E '^(pruefungen/)?[^/]+\.js$' | sed 's#^pruefungen/##; s#\.js$##' | grep -v '^zufall$')
+    auswahl=" $GRUND $(echo $geaendert) "
+    echo "Schnelllauf: $auswahl" ;;
+  --nur) auswahl=" ${2//,/ } " ;;
+esac
+gewaehlt() { [ -z "$auswahl" ] || [[ "$auswahl" == *" $1 "* ]]; }
+
 # Liste der Läufe: Name und Aufruf
 namen=(); aufrufe=()
 neu() { namen+=("$1"); shift; aufrufe+=("$*"); }
 for f in *.js; do
+  gewaehlt "${f%.js}" || continue
   case "$f" in
     zufall.js) ;;
     richtungen.js) neu richtungen-ru "$f" ru; neu richtungen-de "$f" de ;;
