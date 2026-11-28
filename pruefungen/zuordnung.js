@@ -107,6 +107,8 @@ function zu(dateien) {
   const nimm = liste => liste.forEach(p => alle.includes(p) && treffer.add(p));
   for (const d of dateien) {
     const rel = path.relative(WURZEL, path.resolve(WURZEL, d)).replace(/\\/g, '/');
+    // Werkzeuge in werkzeuge/ haben eine gleichnamige Prüfung
+    if (rel.startsWith('werkzeuge/')) { nimm([path.basename(rel, '.js')]); continue; }
     if (!rel.startsWith('quelle/')) continue;
     if (/\.css$/.test(rel)) { nimm(STIL); continue; }
     if (/02-koerper\.html$/.test(rel)) {
@@ -134,8 +136,8 @@ function zu(dateien) {
 function geaenderteQuelle() {
   try {
     const basis = execSync('git merge-base HEAD origin/main', { cwd: WURZEL, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
-    const a = execSync('git diff --name-only ' + basis + ' -- quelle', { cwd: WURZEL }).toString();
-    const b = execSync('git ls-files --others --exclude-standard -- quelle', { cwd: WURZEL }).toString();
+    const a = execSync('git diff --name-only ' + basis + ' -- quelle werkzeuge', { cwd: WURZEL }).toString();
+    const b = execSync('git ls-files --others --exclude-standard -- quelle werkzeuge', { cwd: WURZEL }).toString();
     return (a + b).split('\n').filter(Boolean);
   } catch (e) { return []; }
 }
