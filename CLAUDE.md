@@ -14,6 +14,17 @@ Der Besitzer schreibt Deutsch, knapp und oft mit Tippfehlern; antworte auf Deuts
 8. Eine neue Funktion bekommt eine eigene Prüfung in `pruefungen/`; ein neues Werkzeug wird sofort in alle Prüfskripte eingetragen. Ein neuer Teil in `quelle/js/` oder eine Prüfung, deren Name nicht zum Bereich passt, kommt in BEREICHE in `pruefungen/zuordnung.js`. Prüfungen, die nur eine einzelne Runde absichern (Wortschatz +5, Satzrunde, Gesamtprüfung n), kommen in `pruefungen/runden/wortschatz|saetze|gesamtpruefung/` (laufen gesammelt als `runden-*`).
 9. Eintrag als eigene Datei: `node werkzeuge/changelog.js --neu "Titel"` legt `changelog/JJJJ-MM-TT-zweig.md` an (Datum, was, Prüfung, PR; Prüfung `changelog`) – nicht mehr in `CHANGELOG.md` schreiben. Dann Pull Request; erledigt er eine Vormerkung, „Erledigt #n“ in die Beschreibung. Selbst verursachte Fehler im Bericht nennen, auch wenn sie schon behoben sind.
 
+## Mehrere Chats gleichzeitig
+
+Es können mehrere Chats parallel arbeiten, jeder in seinem Bereich (z. B. Wortschatz oder Grammatikwerkzeuge). Damit sie sich nicht in die Quere kommen:
+
+1. **Vor dem Start nachsehen:** offene PRs und ihre Dateien abfragen – `gh api "repos/srlt191/srlt191lt/pulls?state=open" --jq '.[] | "#\(.number) \(if .draft then "Entwurf" else "bereit" end) \(.head.ref): \(.title)"'`, die Dateien eines PRs mit `gh api repos/srlt191/srlt191lt/pulls/<n>/files --jq '.[].filename'`. Ändert ein offener PR schon Dateien, die die eigene Aufgabe braucht, nicht loslegen, sondern dem Besitzer melden, welcher PR welche Dateien belegt.
+2. **Gleich zu Beginn reservieren:** Zweig anlegen, einen leeren Commit (`git commit --allow-empty -m "Reservierung: <Bereich>"`) pushen und sofort einen Entwurfs-PR öffnen (`gh api repos/srlt191/srlt191lt/pulls -f title='…' -f head='<zweig>' -f base=main -f body='…' -F draft=true`). In die Beschreibung: Bereich, Aufgabe und die Dateien in `quelle/`, die voraussichtlich geändert werden. Kommen später weitere Dateien dazu, Beschreibung ergänzen.
+3. **Bereich einhalten:** nur Dateien des eigenen Bereichs ändern. Braucht die Aufgabe eine Datei eines anderen Bereichs (z. B. neues Verb mit Sonderkonjugation → `14-daten-konjugation.js`), vorher nachsehen (Schritt 1) und das im PR vermerken. Gemeinsame Dateien (`02-koerper.html`, `01-stil.css`, `12-daten-texte.js`, README/Wartungsplan-Zahlen) so knapp wie möglich ändern.
+4. **Freigeben:** Wenn alles fertig und geprüft ist, Zweig auf den neuesten Stand von `main` bringen (Schritt 5), `bash pruefungen/alle.sh` erneut laufen lassen, dann den Entwurf auf bereit stellen (`gh api -X POST repos/srlt191/srlt191lt/pulls/<n>/ccr/ready_for_review`). Den Changelog-Eintrag (`changelog/`) hat jeder Zweig für sich, er verursacht keine Konflikte.
+5. **Nach einem Merge:** Meldet der eigene PR Konflikte oder ist `main` weitergezogen, `main` in den eigenen Zweig holen (`git fetch --depth=50 origin main` und `git merge origin/main`, dann normal pushen – kein Rebase, weil das einen Force-Push bräuchte), Konflikte lösen, alle Prüfungen erneut laufen lassen und dem Besitzer kurz melden.
+6. Der Besitzer mergt nacheinander; ein Chat mergt nie und ändert nie fremde Zweige.
+
 ## Inhalt
 
 - Pro Runde höchstens 5 neue Wörter, außer es wird ausdrücklich mehr verlangt.
