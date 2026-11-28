@@ -41,11 +41,14 @@ function rektionItems(mode) {
 function rektionTotal() { return rektionItems('choose').length + new Set(rektionItems('form').map(x => rektionEinheit(x.id))).size + rektionItems('satz').length; }
 // Erklärung nach dem Antworten: Fall + Vergleich mit dem Deutschen
 // Beispiel (8.11.): Wortgruppe aus dem ersten Substantiv mit Formtabelle, sonst das hinterlegte Beispiel
-function rektionExample(x) {
+function rektionExampleTeile(x) {
   const o = rkOpt(x.r), moegl = (x.n || []).filter(w => nounDeclensionData[w] && nounHas(w, 'sg'));
   const n = moegl.length ? moegl[Math.max(0, RK_VERBS.indexOf(x)) % moegl.length] : null;   // je Verb ein anderes Substantiv
-  return n ? x.v + ' ' + (o.prep ? rkPrep(o.prep, nounDeclensionData[n].sg[o.kasus]) + ' ' : '') + nounDeclensionData[n].sg[o.kasus] : (x.bsp || '');
+  if (!n) return null;
+  const form = nounDeclensionData[n].sg[o.kasus];
+  return { vor: x.v + ' ' + (o.prep ? rkPrep(o.prep, form) + ' ' : ''), n, form };
 }
+function rektionExample(x) { const t = rektionExampleTeile(x); return t ? t.vor + t.form : (x.bsp || ''); }
 // Rückmeldung in drei kurzen Zeilen (14.11.): Regel · Vergleich mit dem Deutschen · Beispiel zum Antippen (liest vor)
 function rektionExplain(x, mitBeispiel, eigenes) {
   const o = rkOpt(x.r), bsp = eigenes || (mitBeispiel ? rektionExample(x) : x.bsp);
@@ -58,6 +61,22 @@ function rektionExplain(x, mitBeispiel, eigenes) {
 // Rektion anders als im Deutschen? (aus dem Vergleichstext)
 function rkAnders(x) { return /anders als im Deutschen|Russisch/.test(x.dt); }
 function rkVergleichKurz(x) { return x.dt.replace(/ – (wie im Deutschen|anders als im Deutschen)$/, ''); }
+// Liste (28.11.): Vergleich nur als deutsche Wendung – „dt. warten auf + Akk.“, „dt. jemandem danken (Dat.)“
+function rkListVergleich(x) {
+  const m = /^(.*?)(?: – (.*))?$/.exec(x.dt), haupt = m[1], rest = m[2] || '';
+  if (!rkAnders(x)) return /^(wie|anders als) im Deutschen$/.test(rest) ? '' : rest;   // gleich: nur ein Hinweis wie bei нравиться
+  return 'dt. ' + haupt.replace(/ (\S+) \(\1 \+ ([^)]+)\)$/, ' $1 + $2');
+}
+// Endung im Beispiel hervorheben: gemeinsamer Anfang von Grundform und Form (брат → брат<b>а</b>)
+function rkEndungHtml(n, form) {
+  let i = 0; while (i < n.length && i < form.length && n[i] === form[i]) i++;
+  return i < form.length ? htmlEsc(form.slice(0, i)) + '<b class="rkl-end">' + htmlEsc(form.slice(i)) + '</b>' : htmlEsc(form);
+}
+const RKL_ORDER = ['Gen', 'Dat', 'Akk', 'Instr'];   // nur die Liste: Akkusativ nach Dativ; Präpositionen wie in RK_OPTIONS
+const rkListOptionen = () => RKL_ORDER.map(rkOpt).concat(RK_OPTIONS.filter(o => !RKL_ORDER.includes(o.k)));
+const RKL_FRAGE = { Akk: 'кого? что?', Gen: 'кого? чего?', Dat: 'кому? чему?', Instr: 'кем? чем?', oPraep: 'о ком? о чём?', naAkk: 'на кого? на что?',
+  naPraep: 'на ком? на чём?', vAkk: 'в кого? во что?', nadInstr: 'над кем? над чем?', otGen: 'от кого? от чего?', kDat: 'к кому? к чему?', vPraep: 'в ком? в чём?',
+  zaAkk: 'за кого? за что?', izGen: 'из кого? из чего?', sInstr: 'с кем? с чем?', poDat: 'по кому? по чему?', peredInstr: 'перед кем? перед чем?' };
 // Übersetzung vor der Antwort (14.11.): die Klammer verrät oft die Rektion („lachen (über)“, „glauben (jemandem)“).
 // Sie fällt weg bzw. wird neutral („Person“); was zur Unterscheidung nötig ist (Spiel/Instrument), bleibt.
 const RK_FRAGE = { 'верить:в': 'glauben (an etwas)', 'отвечать:на': 'antworten (Frage, Brief)', 'работать:кем': 'arbeiten (Beruf)', 'бороться за': 'kämpfen (Ziel)' };
@@ -80,12 +99,18 @@ function rkStaende() {
 const RK_STAND_TEXT = ['neu', 'geübt, noch nicht richtig', 'eines von beiden richtig (Fall wählen / Form bilden oder Im Satz)', 'sicher'];
 // Liste (9.11.): eigenes Fenster, alle Verben nach Fall bzw. Präposition + Fall; „≠ Deutsch“, Stand, Gruppe üben
 // 14.11.: Suche, Sprungmarken, „nur offene“, Sortierung, Aspektpartner, Beispiel liest vor, Stand als Punkt
+// 28.11.: Reihenfolge Gen · Dat · Akk · Instr, zwei Spalten, Vergleich kurz und nur bei ≠, Endung fett, Fragewörter, Legende
 const rkList = { nurAnders: false, nurOffen: false, sort: 'fall' };
 function openRektionList() { renderRektionList(); document.getElementById('overlay-rektionlist').classList.add('open'); }
 function toggleRektionListAnders() { rkList.nurAnders = !rkList.nurAnders; renderRektionList(); }
 function toggleRektionListOffen() { rkList.nurOffen = !rkList.nurOffen; renderRektionList(); }
 function setRektionListSort(v) { rkList.sort = v; renderRektionList(); }
-function rkListSprung(k) { const el = document.getElementById('rkl-g-' + k); if (el) el.scrollIntoView({ block: 'start' }); }
+function rkListSprung(k) {
+  const el = document.getElementById('rkl-g-' + k), sp = document.getElementById('rektion-list-sprung'), box = el && el.closest('.overlay-body'); if (!el) return;
+  if (!box || !sp) { el.scrollIntoView({ block: 'start' }); return; }
+  for (let i = 0; i < 2; i++)   // Leiste bricht um und ist verschieden hoch; nach dem ersten Schritt klebt sie oben
+    box.scrollTop += el.getBoundingClientRect().top - Math.max(box.getBoundingClientRect().top, sp.getBoundingClientRect().bottom) - 4;
+}
 function renderRektionList() {
   const body = document.getElementById('rektion-list-body'); if (!body) return;
   const stand = rkStaende(), paare = aspectPairs();
@@ -96,17 +121,19 @@ function renderRektionList() {
   const pf = x => (paare[x.v] || {}).pf || '';
   const passt = x => (!rkList.nurAnders || rkAnders(x)) && (!rkList.nurOffen || stand[rkVerbId(x)].s < 3)
     && (!such || (x.v + ' ' + pf(x) + ' ' + x.de + ' ' + rektionExample(x)).toLowerCase().replace(/ё/g, 'е').includes(such));
-  const zeile = (x, mitFall) => { const st = stand[rkVerbId(x)], bsp = rektionExample(x), o = rkOpt(x.r);
-    return '<div class="rkl-row" onclick="this.classList.toggle(\'open\')"><span class="rkl-v" lang="ru">' + x.v + (pf(x) ? '<span class="rkl-pf" title="vollendeter Partner"> / ' + pf(x) + '</span>' : '') + '</span>'
-      + '<span class="rkl-de">' + x.de + '</span>'
-      + '<button class="rkl-bsp" lang="ru" type="button" title="Anhören" data-t="' + htmlEsc(bsp) + '" onclick="event.stopPropagation(); speak(this.dataset.t)">' + bsp + '</button>'
-      + '<span class="rkl-vgl"><span class="rkl-chips">' + (mitFall ? '<span class="rkl-fall">' + o.label + '</span>' : '') + (rkAnders(x) ? '<span class="rkl-anders" title="Rektion anders als im Deutschen">≠ Deutsch</span>' : '') + '</span><span class="rkl-vgl-t">' + rkVergleichKurz(x) + '</span></span>'
+  // 28.11.: zwei Spalten – links Verb (Partner klein) und Übersetzung, rechts Beispiel (Endung fett) und Vergleich; ≠ als Rand links
+  const zeile = (x, mitFall) => { const st = stand[rkVerbId(x)], t = rektionExampleTeile(x), bsp = rektionExample(x), o = rkOpt(x.r), an = rkAnders(x), vgl = rkListVergleich(x);
+    const bspHtml = t ? htmlEsc(t.vor) + rkEndungHtml(t.n, t.form) : htmlEsc(bsp);
+    return '<div class="rkl-row' + (an ? ' anders' : '') + '"><span class="rkl-links"><span class="rkl-v" lang="ru">' + x.v + (pf(x) ? '<span class="rkl-pf" title="vollendeter Partner"> / ' + pf(x) + '</span>' : '') + '</span>'
+      + '<span class="rkl-de">' + x.de + '</span></span>'
+      + '<span class="rkl-rechts"><button class="rkl-bsp" lang="ru" type="button" title="Anhören" data-t="' + htmlEsc(bsp) + '" onclick="speak(this.dataset.t)">' + bspHtml + '</button>'
+      + (mitFall || vgl ? '<span class="rkl-vgl">' + (mitFall ? '<span class="rkl-fall">' + o.label + '</span>' : '') + (an ? '<span class="rkl-anders" title="Rektion anders als im Deutschen">≠</span>' : '') + (vgl ? '<span class="rkl-vgl-t">' + vgl + '</span>' : '') + '</span>' : '') + '</span>'
       + '<span class="rkl-st rk-dot s' + st.s + '" role="img" title="' + RK_STAND_TEXT[st.s] + '" aria-label="' + RK_STAND_TEXT[st.s] + '"></span></div>'; };
   const sprung = document.getElementById('rektion-list-sprung');
   if (rkList.sort === 'fall') {
-    const gruppen = RK_OPTIONS.map(o => ({ o, alle: RK_VERBS.filter(x => x.r === o.k) })).map(g => Object.assign(g, { vs: g.alle.filter(passt) })).filter(g => g.vs.length);
-    if (sprung) sprung.innerHTML = gruppen.length > 1 ? gruppen.map(g => '<button type="button" onclick="rkListSprung(\'' + g.o.k + '\')">' + g.o.label + '</button>').join('') : '';
-    body.innerHTML = gruppen.map(({ o, alle, vs }) => '<section class="rkl-group" id="rkl-g-' + o.k + '"><div class="rkl-head"><span class="rkl-title">' + (o.prep ? '<span lang="ru">' + o.prep + '</span> + ' : '') + RK_KASUS_NAME[o.kasus] + '</span>'
+    const gruppen = rkListOptionen().map(o => ({ o, alle: RK_VERBS.filter(x => x.r === o.k) })).map(g => Object.assign(g, { vs: g.alle.filter(passt) })).filter(g => g.vs.length);
+    if (sprung) sprung.innerHTML = gruppen.length > 1 ? gruppen.map(g => '<button type="button" onclick="rkListSprung(\'' + g.o.k + '\')">' + g.o.label + ' <span class="rkl-sprung-n">' + g.vs.length + '</span></button>').join('') : '';
+    body.innerHTML = gruppen.map(({ o, alle, vs }) => '<section class="rkl-group" id="rkl-g-' + o.k + '"><div class="rkl-head"><span class="rkl-title">' + (o.prep ? '<span lang="ru">' + o.prep + '</span> + ' : '') + RK_KASUS_NAME[o.kasus] + '</span><span class="rkl-frage" lang="ru">' + RKL_FRAGE[o.k] + '</span>'
       + '<span class="rkl-n">' + alle.filter(x => stand[rkVerbId(x)].s === 3).length + ' von ' + alle.length + ' sicher</span>'
       + '<button class="tool-btn rkl-ueben" type="button" onclick="practiceRektionGroup(\'' + o.k + '\')" title="Runde nur mit diesen Verben"><i class="ti ti-player-play"></i> üben</button></div>'
       + vs.map(x => zeile(x, false)).join('') + '</section>').join('') || '<p class="rkl-leer">Keine Verben für diese Auswahl.</p>';

@@ -3,6 +3,14 @@
 Was wann gebaut wurde und welche Prüfung in `pruefungen/` es absichert. Neue Einträge oben anfügen: Datum, kurz was, Prüfung in Klammern, PR-Nummer.
 Der `WARTUNGSPLAN.md` enthält nur noch Befehle, Regeln und das Grundgerüst.
 
+## 28.11.2026 – Rektion-Liste übersichtlicher
+
+- Liste „Rektion · alle Verben nach Fall“: Reihenfolge Genitiv · Dativ · Akkusativ · Instrumental, dann die Präpositionen (nur in der Liste; Antworttasten unverändert).
+- Zwei Spalten statt vier: links Verb (vollendeter Partner klein daneben) und Übersetzung, rechts Beispiel und Vergleich; Endung im Beispiel hervorgehoben (маме).
+- Vergleich nur noch als deutsche Wendung („dt. warten auf + Akk.“) und nur, wenn die Rektion abweicht; „≠ Deutsch“ ist jetzt ein oranger Rand mit kleinem ≠. Hinweis bei нравиться bleibt.
+- Abschnittskopf mit Fragewörtern (кому? чему?), Sprungleiste bricht um und zählt die Verben, Sprung landet unter der Leiste; Legende für die Punkte; Handy ohne Aufklappen, Sprungleiste dort nicht mehr festgeheftet. Erklärung angepasst.
+- Prüfung: rektion-liste-design (neu); rektion-verbesserungen ohne die beiden alten Handy-Checks (ersetzt). PR #PRNR
+
 ## 28.11.2026 – Texte überarbeitet
 
 - Alle 60 Texte Satz für Satz gelesen; 50 bestätigte Korrekturen in 31 Texten, vor allem auf der deutschen Seite (посёлок = Ort/Dorf statt „Siedlung“, стол im Büro = Schreibtisch, idiomatisches Deutsch), auf der russischen Seite Bezüge („их“, „Он“), Wiederholungen („теперь“, „Скоро“, „Муж“), Widersprüche (Auto/Bus im „Звёздное небо“) und Wendungen („до полуночи“, рюкзаки beim Wandern). Kennungen und Satzzahl unverändert, Lesestand bleibt. Jedes neue Wort hat eine Karte bis zur Stufe des Texts (texte-feinschliff).

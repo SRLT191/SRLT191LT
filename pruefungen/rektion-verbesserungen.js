@@ -112,19 +112,7 @@ const { chromium } = require('playwright');
   await p.reload(); await p.waitForTimeout(400);
   const n = await p.evaluate(() => { setAppView('grammar'); openRektion(); return [rektionState.kasus, rektionState.nurAnders, rektionState.pron, document.querySelector('#rektion-kasus-switcher .active').dataset.v, document.getElementById('rektion-anders-toggle').getAttribute('aria-pressed'), rektionState.queue.every(t => t.verb.r === 'Gen')]; });
   ok('Filter und Pronomen-Schalter bleiben nach dem Neuladen', n.join() === 'Gen,true,false,Gen,true,true', n.join());
-  // Handy: zwei Zeilen, Antippen zeigt den Vergleich
-  const ctx = await b.newContext({ viewport: { width: 360, height: 800 }, isMobile: true, hasTouch: true }); const m = await ctx.newPage(); m.on('pageerror', e => errs.push(e.message));
-  await m.goto('file://' + APP_PATH); await m.waitForTimeout(400);
-  const h = await m.evaluate(() => { setAppView('grammar'); openRektion(); openRektionList();
-    const z = [...document.querySelectorAll('#overlay-rektionlist .rkl-row')].find(x => /^звонить/.test(x.textContent)), R = s => z.querySelector(s).getBoundingClientRect();
-    const out = { hoehe: Math.round(z.getBoundingClientRect().height), gleich: Math.abs(R('.rkl-v').top - R('.rkl-de').top) < 6 && Math.abs(R('.rkl-bsp').top - R('.rkl-chips').top) < 8, zweite: R('.rkl-bsp').top > R('.rkl-v').bottom - 2, vgl: getComputedStyle(z.querySelector('.rkl-vgl-t')).display };
-    z.click(); out.offen = getComputedStyle(z.querySelector('.rkl-vgl-t')).display; out.ueber = document.documentElement.scrollWidth - innerWidth;
-    const sp = document.getElementById('rektion-list-sprung'); out.sprung = [getComputedStyle(sp).position, sp.scrollWidth > sp.clientWidth];
-    setRektionListSort('schwer'); document.querySelector('#overlay-rektionlist .rkl-row').click(); out.sort = document.querySelector('#rektion-list-sort .active').dataset.v;
-    return out; });
-  ok('Handy: Zeile zweizeilig (Verb · Übersetzung / Beispiel · Marken), höchstens 62 px', h.gleich && h.zweite && h.hoehe <= 62, JSON.stringify(h));
-  ok('Handy: Vergleich erst nach Antippen der Zeile; kein Überlauf; Sprungmarken bleiben oben und rollen seitlich', h.vgl === 'none' && h.offen === 'block' && h.ueber <= 0 && h.sprung[0] === 'sticky' && h.sprung[1] && h.sort === 'schwer', JSON.stringify(h));
-  await ctx.close();
+  // Handy-Ansicht der Liste: seit 28.11. in pruefungen/rektion-liste-design.js (zwei Spalten, Vergleich immer sichtbar)
   ok('Keine JS-Fehler', errs.length === 0, errs.slice(0, 2).join(' | '));
   R.forEach(x => console.log(x[0], x[1], x[2] ? '· ' + x[2] : ''));
   console.log('\n' + R.filter(x => x[0] === 'OK ').length + ' von ' + R.length + ' bestanden');
