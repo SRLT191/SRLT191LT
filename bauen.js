@@ -2,6 +2,8 @@
 // Baut index.html aus den Teilen in quelle/ – Bearbeitet wird nur quelle/, nie index.html direkt.
 //   node bauen.js          → schreibt index.html
 //   node bauen.js --pruefen → vergleicht nur; Exit-Code 1, wenn index.html nicht dem Bauergebnis entspricht
+//   node bauen.js --seite _site → baut die veröffentlichte Seite in einen Ordner: index.html, manifest.webmanifest,
+//                                 sw.js und icons/ (nur diese Dateien gehen online; Workflow seite.yml)
 // Reihenfolge: 00-kopf.html, <style> 01-stil.css </style>, 02-koerper.html,
 //              <script> quelle/js/*.js nach Dateiname </script>, 99-ende.html.
 // Die JS-Teile sind ein einziges Skript (gemeinsamer Gültigkeitsbereich); ihre Reihenfolge ist die des Dateinamens.
@@ -19,7 +21,27 @@ function bauen() {
   return teile.join('');
 }
 
+// Dateien der Seite außer index.html
+const SEITE = ['manifest.webmanifest', 'sw.js', 'icons'];
+
+function seite(ordner) {
+  const ziel = path.resolve(__dirname, ordner);
+  fs.rmSync(ziel, { recursive: true, force: true });
+  fs.mkdirSync(ziel, { recursive: true });
+  fs.writeFileSync(path.join(ziel, 'index.html'), bauen());
+  for (const f of SEITE) fs.cpSync(path.join(__dirname, f), path.join(ziel, f), { recursive: true });
+  return ziel;
+}
+
 if (require.main === module) {
+  const i = process.argv.indexOf('--seite');
+  if (i >= 0) {
+    const ordner = process.argv[i + 1];
+    if (!ordner) { console.log('Ordner fehlt: node bauen.js --seite _site'); process.exit(1); }
+    const ziel = seite(ordner);
+    console.log('Seite gebaut in ' + path.relative(__dirname, ziel) + ': ' + fs.readdirSync(ziel).join(', '));
+    process.exit(0);
+  }
   const neu = bauen();
   const ziel = path.join(__dirname, 'index.html');
   const alt = fs.existsSync(ziel) ? fs.readFileSync(ziel, 'utf8') : '';
@@ -33,4 +55,4 @@ if (require.main === module) {
   fs.writeFileSync(ziel, neu);
   console.log('index.html gebaut (' + Math.round(neu.length / 1024) + ' KB' + (alt === neu ? ', unverändert' : '') + ')');
 }
-module.exports = { bauen };
+module.exports = { bauen, seite, SEITE };

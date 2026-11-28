@@ -30,7 +30,7 @@ node bauen.js --pruefen  # nur vergleichen
 - `quelle/js/NN-*.js` – Programmcode nach Bereich; alle JS-Teile bilden in der Reihenfolge ihrer Nummer ein einziges Skript
 - `quelle/99-ende.html` – Abschluss
 
-Die Seite bleibt eine einzige Datei ohne Nachladen; GitHub Pages liefert `index.html` aus.
+Die Seite bleibt eine einzige Datei ohne Nachladen. Veröffentlicht wird sie vom Workflow `.github/workflows/seite.yml`: Sind die Prüfungen auf `main` grün, baut er mit `node bauen.js --seite _site` und lädt nur `index.html`, `manifest.webmanifest`, `sw.js` und `icons/` auf GitHub Pages.
 
 ## Lernstand
 

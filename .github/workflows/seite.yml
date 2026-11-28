@@ -1,0 +1,53 @@
+name: Seite veröffentlichen
+
+# Baut die Seite aus quelle/ (node bauen.js --seite _site) und veröffentlicht sie auf GitHub Pages.
+# Läuft erst, wenn die Prüfungen auf main grün sind – eine rote Fassung geht nie online.
+# Von Hand: Actions → „Seite veröffentlichen“ → Run workflow (baut den aktuellen Stand von main).
+# Voraussetzung: Settings → Pages → Source „GitHub Actions“.
+on:
+  workflow_run:
+    workflows: [Prüfungen]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+# Nur ein Veröffentlichen zur Zeit; kommt ein neuerer Stand, wird der ältere noch wartende abgebrochen
+concurrency:
+  group: seite
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  bauen:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # genau der geprüfte Stand (bei Handstart: main)
+          ref: ${{ github.event.workflow_run.head_sha || 'main' }}
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - run: node bauen.js --seite _site
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site
+
+  veroeffentlichen:
+    needs: bauen
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # nur dieser Schritt darf auf Pages schreiben
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.seite.outputs.page_url }}
+    steps:
+      - id: seite
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
