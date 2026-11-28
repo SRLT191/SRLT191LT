@@ -4,4 +4,4 @@
 - Online gehen nur noch `index.html`, `manifest.webmanifest`, `sw.js` und `icons/` – bisher lag über „Deploy from a branch“ das ganze Repository auf der Seite (Prüfungen, Wartungsplan, Quellen).
 - `bauen.js --seite <ordner>` neu; `index.html` bleibt in diesem Schritt noch im Repository (fällt erst in Schritt 2 weg, wenn die Seite über den Workflow läuft).
 - Voraussetzung: Settings → Pages → Source „GitHub Actions“ (vom Besitzer umzustellen).
-- Prüfung: seite (neu); zuordnung kennt jetzt bauen.js, sw.js, manifest, icons und seite.yml.
+- Prüfung: seite (neu); zuordnung kennt jetzt bauen.js, sw.js, manifest, icons und seite.yml. PR #244
