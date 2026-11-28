@@ -162,6 +162,7 @@ function applyRektionHint() {
   setGtToggle(document.getElementById('rektion-anders-toggle'), st.nurAnders);
   setGtToggle(document.getElementById('rektion-pron-toggle'), st.pron);
   markCaseSwitcher(document.getElementById('rektion-kasus-switcher'), st.kasus);
+  rkPraepAnzeige();
   // Hilfe (= verlangter Fall) und Pronomen gibt es nur bei „Form bilden“; die Filter gelten für beide Modi (14.11.)
   [['rektion-hint-toggle', tippen], ['rektion-pron-toggle', form]].forEach(([id, an]) => { const b = document.getElementById(id); if (b) b.style.display = an ? '' : 'none'; });
   const el = document.getElementById('rektion-hint');
@@ -176,13 +177,39 @@ function toggleRektionHint() {
 function toggleRektionAnders() { rektionState.nurAnders = !rektionState.nurAnders; saveToolSettings(); restartRektion(); }
 function toggleRektionPron() { rektionState.pron = !rektionState.pron; saveToolSettings(); restartRektion(); }
 function setRektionKasus(k) { rektionState.kasus = k; saveToolSettings(); restartRektion(); }
-const RK_KASUS_FILTER = ['Dat', 'Gen', 'Instr', 'Akk', 'praep'];
-function rektionKasusKlick(k) { setRektionKasus(mfKlick(rektionState.kasus, k, RK_KASUS_FILTER)); }
+// Präpositionen einzeln (28.11.): „mit Präposition“ klappt eine Zeile mit allen Präposition + Fall auf (Klick),
+// Doppelklick wählt alle an oder ab; gespeichert wird die Liste der Schlüssel („Dat,naAkk,kDat“). Altes „praep“ = alle.
+const RK_PRAEP_K = RK_OPTIONS.filter(o => o.prep).sort((a, b) => a.prep.localeCompare(b.prep, 'ru') || a.label.localeCompare(b.label)).map(o => o.k);
+const RK_KASUS_FILTER = ['Dat', 'Gen', 'Instr', 'Akk'].concat(RK_PRAEP_K);
+function rkKasusListe() { return mfListe(rektionState.kasus).flatMap(k => k === 'praep' ? RK_PRAEP_K : [k]); }
+function rkKasusSetzen(liste) { const g = RK_KASUS_FILTER.filter(k => liste.includes(k)); setRektionKasus(g.length ? g.join(',') : 'all'); }
+function rektionKasusKlick(k) {
+  if (k === 'all') { rektionState.praepOffen = false; setRektionKasus('all'); return; }
+  const l = rkKasusListe(); rkKasusSetzen(l.includes(k) ? l.filter(x => x !== k) : l.concat(k));
+}
+function rkPraepKlick() { rektionState.praepOffen = !rektionState.praepOffen; applyRektionHint(); }
+function rkPraepAlle() {
+  const l = rkKasusListe(), alle = RK_PRAEP_K.every(k => l.includes(k));
+  rektionState.praepOffen = true;
+  rkKasusSetzen(alle ? l.filter(k => !RK_PRAEP_K.includes(k)) : l.concat(RK_PRAEP_K));
+}
+function rkPraepAnzeige() {
+  const st = rektionState, l = rkKasusListe(), n = RK_PRAEP_K.filter(k => l.includes(k)).length, alle = n === RK_PRAEP_K.length;
+  if (st.praepOffen === undefined) st.praepOffen = n > 0 && !alle;   // nach dem Laden: Teilauswahl gleich sichtbar
+  const b = document.querySelector('#rektion-kasus-switcher [data-v="praep"]');
+  if (b) { b.classList.toggle('active', n > 0); b.setAttribute('aria-expanded', st.praepOffen ? 'true' : 'false');
+    b.dataset.sum = 'mit Präp.' + (n && !alle ? ' (' + n + ')' : '');
+    b.innerHTML = 'mit Präposition' + (n && !alle ? ' <span class="rk-praep-n">' + n + '/' + RK_PRAEP_K.length + '</span>' : '') + ' <i class="ti ' + (st.praepOffen ? 'ti-chevron-up' : 'ti-chevron-down') + '" aria-hidden="true"></i>'; }
+  const feld = document.getElementById('rektion-praep-feld'), sw = document.getElementById('rektion-praep-switcher'); if (!feld || !sw) return;
+  feld.hidden = !st.praepOffen;
+  sw.innerHTML = '<button class="mode-btn rk-praep-alle' + (alle ? ' active' : '') + '" type="button" onclick="rkPraepAlle()" title="Alle Präpositionen an/aus (auch Doppelklick auf „mit Präposition“)">alle</button>'
+    + RK_PRAEP_K.map(k => '<button class="mode-btn' + (l.includes(k) ? ' active' : '') + '" type="button" lang="ru" data-v="' + k + '" onclick="rektionKasusKlick(\'' + k + '\')">' + rkOpt(k).label + '</button>').join('');
+}
 // Filter der Einstellungen; passt nichts, gilt alles
 function rkPasst(x) {
-  const st = rektionState, o = rkOpt(x.r);
+  const st = rektionState;
   if (st.nurAnders && !rkAnders(x)) return false;
-  return st.kasus === 'all' || mfListe(st.kasus).some(k => k === 'praep' ? !!o.prep : x.r === k);
+  return st.kasus === 'all' || rkKasusListe().includes(x.r);
 }
 function rektionPool(mode) { const alle = rektionItems(mode), p = alle.filter(t => rkPasst(t.verb)); return p.length ? p : alle; }
 // „Form bilden“ ab und zu mit Pronomen (14.11.): bei Personen statt мама/брат ein Personalpronomen –
