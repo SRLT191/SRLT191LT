@@ -7,4 +7,4 @@
 - Änderungsprotokoll je Zweig in `changelog/` (`werkzeuge/changelog.js`), `CHANGELOG.md` ist ab jetzt Archiv – keine Zusammenführ-Konflikte mehr durch den Eintrag oben.
 - `.gitattributes`: `index.html` im PR-Diff auf GitHub zugeklappt. `.github/dependabot.yml`: monatliche PRs für Actions und Playwright.
 - Vormerkungen als Issues #232–#241 (Label `vorgemerkt` + Bereich), Vorlage „Vormerkung“; Abschnitt im Wartungsplan verweist darauf.
-- Prüfung: zuordnung (über `--schnell`), neue-woerter (neu), changelog (neu), runden-wortschatz, runden-saetze, runden-gesamtpruefung (neu, gesammelt), zahlen (angepasst).
+- Prüfung: zuordnung (über `--schnell`), neue-woerter (neu), changelog (neu), runden-wortschatz, runden-saetze, runden-gesamtpruefung (neu, gesammelt), zahlen (angepasst). PR #242
