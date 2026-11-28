@@ -17,15 +17,15 @@ module.exports = function lauf(gruppe) {
   for (const f of dateien) {
     const r = spawnSync(process.execPath, ['-r', zufall, path.join(ordner, f)], { encoding: 'utf8', env: process.env, timeout: 280000 });
     const aus = (r.stdout || '') + (r.stderr || '');
-    const m = aus.match(/(\d+) von (\d+) bestanden\s*$/m);
-    if (m) { ok += +m[1]; gesamt += +m[2]; }
-    const schlecht = r.status !== 0 || /^XX /m.test(aus) || !m;
+    // ohne Zeile „n von m bestanden“ (ältere Prüfungen) zählen die OK-/XX-Zeilen
+    const m = aus.match(/(\d+) von (\d+) bestanden\s*$/m) || [null, (aus.match(/^OK /gm) || []).length, (aus.match(/^(OK|XX) /gm) || []).length];
+    ok += +m[1]; gesamt += +m[2];
+    const schlecht = r.status !== 0 || /^XX /m.test(aus) || !+m[2];
     if (schlecht) {
       fehler.push(f);
       console.log('== ' + f);
       aus.split('\n').filter(z => z.trim() && !/ bestanden\s*$/.test(z)).forEach(z => console.log(z));
       if (r.status !== 0 && !/^XX /m.test(aus)) console.log('XX ' + f + ': Exit-Code ' + (r.status === null ? 'Zeitüberschreitung' : r.status));
-      if (!m) gesamt++;
     } else console.log('OK  ' + f.replace(/\.js$/, '') + ' · ' + m[1] + ' von ' + m[2]);
   }
   console.log('\n' + dateien.length + ' Dateien' + (fehler.length ? ', Fehler in ' + fehler.join(', ') : '') + ': ' + ok + ' von ' + gesamt + ' bestanden');
