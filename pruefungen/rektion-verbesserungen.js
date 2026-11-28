@@ -69,6 +69,9 @@ const { chromium } = require('playwright');
     rkArt('fall'); out.paarKette = rektionState.queue.length;                       // Gegenstück selbst falsch: keine weitere Einfügung
     gtChoiceNext(RK_CHOICE); gtChoiceNext(RK_CHOICE); out.skip = rektionState.queue.map(t => rkVerbId(t.verb)).join(',');   // помогать übersprungen: nichts eingefügt
     rkArt('fall'); out.paarNeu = rektionState.queue.map(t => rkVerbId(t.verb)).join(',');   // думать falsch: мечтать kommt neu dazu
+    // Gegenstück außerhalb des Fall-Filters kommt nicht (слушать Akk. → разговаривать с + Instr. nur ohne Filter)
+    const lauf = k => { setRektionKasus(k); setRektionMode('choose'); startRektionRound([W('слушать'), W('ждать')]); rkArt('praep'); return rektionState.queue.map(t => rkVerbId(t.verb)).join(','); };
+    out.paarFilter = [lauf('Akk'), lauf('all')];
     out.partner = [rkPartner('звонить'), rkPartner('звать'), rkPartner('состоять')];
     out.paareOk = RK_PAARE.every(pp => pp.every(id => RK_VERBS.some(x => rkVerbId(x) === id)));
     // 13 Pronomen
@@ -102,6 +105,7 @@ const { chromium } = require('playwright');
   ok('Einstellungen: Kurzfassung nennt Abweichungen, sonst „Standard“; Hilfe und Pronomen nur bei „Form bilden“', /mit Präp\./.test(r.sum) && /nur ≠ Deutsch/.test(r.sum) && r.sumStd === 'Standard' && r.sichtbar.join() === 'false,false,true' && r.sichtbarForm.join() === 'true,true', JSON.stringify([r.sum, r.sumStd, r.sichtbar, r.sichtbarForm]));
   ok('Verwechslungspaar: nach Fehler rückt das Gegenstück direkt nach, mit Hinweis', r.paar1[0] === 'играть:в,играть:на,помогать,думать' && r.paar1[1] && /Gegenstück zu играть/.test(r.paar1[2]), JSON.stringify(r.paar1));
   ok('Verwechslungspaar: keine Kette, nichts beim Überspringen, fehlendes Gegenstück kommt neu dazu', r.paarKette === 4 && r.skip === 'играть:в,играть:на,помогать,думать' && r.paarNeu === 'играть:в,играть:на,помогать,думать,мечтать', JSON.stringify([r.paarKette, r.skip, r.paarNeu]));
+  ok('Verwechslungspaar: Gegenstück nur, wenn es zum Fall-Filter passt', r.paarFilter[0] === 'слушать,ждать' && r.paarFilter[1] === 'слушать,разговаривать,ждать', JSON.stringify(r.paarFilter));
   ok('Verwechslungspaare beidseitig, nur vorhandene Verben', r.partner.join() === 'звать,звонить,' && r.paareOk, JSON.stringify(r.partner));
   ok('Pronomen: ему · обо мне · о ней · надо мной · ко мне · их · за него · её', r.pron.join('|') === 'ему|обо мне|о ней|надо мной|ко мне|их|за него|её', r.pron.join('|'));
   ok('Pronomen: nur bei Personen, nicht bei становиться/работать; zählt zur Einheit des Verbs', r.pronMoegl.join() === 'true,false,false,false' && r.pronId[1] === 'f:болеть за', JSON.stringify([r.pronMoegl, r.pronId]));

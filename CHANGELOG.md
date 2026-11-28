@@ -3,6 +3,12 @@
 Was wann gebaut wurde und welche Prüfung in `pruefungen/` es absichert. Neue Einträge oben anfügen: Datum, kurz was, Prüfung in Klammern, PR-Nummer.
 Der `WARTUNGSPLAN.md` enthält nur noch Befehle, Regeln und das Grundgerüst.
 
+## 28.11.2026 – Rektion: Gegenstück hält den Fall-Filter ein
+
+- Verwechslungspaare: Nach einem Fehler kam das Gegenstück auch dann, wenn es nicht zum gewählten Fall passte (Filter Dat./Gen./Akk. → разговаривать с + Instr. als Gegenstück zu слушать). Jetzt nur noch, wenn es zum Filter (Fall, nur ≠ Deutsch) passt. Erklärung ergänzt.
+- Ursache: Seit den Verwechslungspaaren (14.11.) wurde das Gegenstück aus allen Verben gezogen, ohne den Filter der Einstellungen zu beachten.
+- Prüfung: rektion-verbesserungen (neuer Check). PR #PRNR
+
 ## 28.11.2026 – Rektion-Liste übersichtlicher
 
 - Liste „Rektion · alle Verben nach Fall“: Reihenfolge Genitiv · Dativ · Akkusativ · Instrumental, dann die Präpositionen (nur in der Liste; Antworttasten unverändert).
