@@ -7,7 +7,7 @@ Der `WARTUNGSPLAN.md` enthält nur noch Befehle, Regeln und das Grundgerüst.
 
 - Verwechslungspaare: Nach einem Fehler kam das Gegenstück auch dann, wenn es nicht zum gewählten Fall passte (Filter Dat./Gen./Akk. → разговаривать с + Instr. als Gegenstück zu слушать). Jetzt nur noch, wenn es zum Filter (Fall, nur ≠ Deutsch) passt. Erklärung ergänzt.
 - Ursache: Seit den Verwechslungspaaren (14.11.) wurde das Gegenstück aus allen Verben gezogen, ohne den Filter der Einstellungen zu beachten.
-- Prüfung: rektion-verbesserungen (neuer Check). PR #PRNR
+- Prüfung: rektion-verbesserungen (neuer Check). PR #243
 
 ## 28.11.2026 – Rektion-Liste übersichtlicher
 
