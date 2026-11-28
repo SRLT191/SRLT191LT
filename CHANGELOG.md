@@ -9,7 +9,7 @@ Der `WARTUNGSPLAN.md` enthält nur noch Befehle, Regeln und das Grundgerüst.
 - Zwei Spalten statt vier: links Verb (vollendeter Partner klein daneben) und Übersetzung, rechts Beispiel und Vergleich; Endung im Beispiel hervorgehoben (маме).
 - Vergleich nur noch als deutsche Wendung („dt. warten auf + Akk.“) und nur, wenn die Rektion abweicht; „≠ Deutsch“ ist jetzt ein oranger Rand mit kleinem ≠. Hinweis bei нравиться bleibt.
 - Abschnittskopf mit Fragewörtern (кому? чему?), Sprungleiste bricht um und zählt die Verben, Sprung landet unter der Leiste; Legende für die Punkte; Handy ohne Aufklappen, Sprungleiste dort nicht mehr festgeheftet. Erklärung angepasst.
-- Prüfung: rektion-liste-design (neu); rektion-verbesserungen ohne die beiden alten Handy-Checks (ersetzt). PR #PRNR
+- Prüfung: rektion-liste-design (neu); rektion-verbesserungen ohne die beiden alten Handy-Checks (ersetzt). PR #231
 
 ## 28.11.2026 – Texte überarbeitet
 
