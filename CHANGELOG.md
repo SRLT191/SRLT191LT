@@ -1,7 +1,8 @@
 # Änderungsprotokoll
 
-Was wann gebaut wurde und welche Prüfung in `pruefungen/` es absichert. Neue Einträge oben anfügen: Datum, kurz was, Prüfung in Klammern, PR-Nummer.
-Der `WARTUNGSPLAN.md` enthält nur noch Befehle, Regeln und das Grundgerüst.
+Was wann gebaut wurde und welche Prüfung in `pruefungen/` es absichert.
+
+**Neue Einträge stehen seit 28.11.2026 in `changelog/`** – eine Datei je Zweig (`changelog/JJJJ-MM-TT-zweig.md`, anlegen mit `node werkzeuge/changelog.js --neu "Titel"`), damit offene Pull Requests sich nicht gegenseitig blockieren. Diese Datei hier bleibt das Archiv bis dahin und wird nicht mehr ergänzt. Das ganze Protokoll, neueste zuerst: `node werkzeuge/changelog.js` (oder `--letzte 5`).
 
 ## 28.11.2026 – Rektion-Liste übersichtlicher
 

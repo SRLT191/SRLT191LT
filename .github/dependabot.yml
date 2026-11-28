@@ -1,0 +1,17 @@
+# Hält die festgepinnten GitHub Actions und Playwright (pruefungen/package.json) aktuell.
+# Dependabot öffnet dafür einmal im Monat Pull Requests; die Prüfungen laufen darauf wie immer,
+# gemergt wird nur vom Besitzer.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: "Actions"
+  - package-ecosystem: npm
+    directory: /pruefungen
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: "Prüfungen"

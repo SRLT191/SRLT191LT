@@ -6,3 +6,5 @@ pruefungen/node_modules/
 lernstand.json
 pruefungen/.chromium-pfad
 pruefungen/package-lock.json
+# persönliche Claude-Einstellungen
+.claude/settings.local.json
