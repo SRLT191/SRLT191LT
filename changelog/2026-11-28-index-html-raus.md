@@ -4,4 +4,4 @@
 - Prüfungen bauen selbst: `alle.sh` baut vor dem Lauf, jede einzeln gestartete Prüfung über `zufall.js` (`bauenWennNoetig`: nur wenn `index.html` fehlt oder ein Teil in `quelle/` neuer ist). `bauen.js` schreibt über eine Hilfsdatei, damit gleichzeitig laufende Prüfungen nie eine halbe Datei lesen.
 - `.gitattributes` entfernt (nichts mehr zum Zuklappen).
 - `CLAUDE.md`, README, Wartungsplan (Ort, *Überprüfe das Repository*) angepasst: kein „danach node bauen.js“ mehr, Sicherungskopie aus der gebauten Fassung, Datei zum Mitnehmen über *Seite speichern unter*.
-- Prüfung: gebaut (neu: index.html und _site/ nicht im Repository, in .gitignore), seite, ganzer Lauf.
+- Prüfung: gebaut (neu: index.html und _site/ nicht im Repository, in .gitignore), seite, ganzer Lauf. PR #246
