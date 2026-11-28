@@ -8,3 +8,7 @@ pruefungen/.chromium-pfad
 pruefungen/package-lock.json
 # persönliche Claude-Einstellungen
 .claude/settings.local.json
+# gebaute Seite – entsteht aus quelle/ (node bauen.js), online baut sie der Workflow seite.yml
+/index.html
+_site/
+*.tmp

@@ -8,6 +8,8 @@ JOBS=${JOBS:-$(nproc 2>/dev/null || echo 2)}
 SEED=${SEED:-1}
 [ "$SEED" = zufall ] && SEED=$(( (RANDOM << 15 | RANDOM) % 1000000 + 1 ))
 export SEED
+# index.html liegt nicht im Repository – vor den Prüfungen aus quelle/ bauen
+node ../bauen.js || exit 1
 echo "Startwert: $SEED · $JOBS gleichzeitig"
 [ -n "$GITHUB_OUTPUT" ] && echo "seed=$SEED" >> "$GITHUB_OUTPUT"
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT

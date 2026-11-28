@@ -1,6 +1,6 @@
 # Russisch Sprachtool
 
-Ein Russisch-Trainer in einer einzigen Datei: **`index.html`** im Browser öffnen, fertig – keine Installation, kein Server; wahlweise als App installierbar.
+Ein Russisch-Trainer in einer einzigen Datei – keine Installation, kein Server; wahlweise als App installierbar. Die Datei `index.html` liegt nicht im Repository, sondern wird aus `quelle/` gebaut: online über die Seite, lokal mit `node bauen.js`. Wer sie als Datei haben will, öffnet die Seite und speichert sie im Browser (*Seite speichern unter*).
 
 **Online:** https://srlt191.github.io/SRLT191LT/
 
@@ -16,12 +16,14 @@ Ein Russisch-Trainer in einer einzigen Datei: **`index.html`** im Browser öffne
 
 ## Aufbau
 
-`index.html` wird aus den Teilen in `quelle/` gebaut und nie direkt bearbeitet:
+`index.html` wird aus den Teilen in `quelle/` gebaut und nicht im Repository gespeichert (`.gitignore`):
 
 ```bash
-node bauen.js            # quelle/ → index.html
-node bauen.js --pruefen  # nur vergleichen
+node bauen.js               # quelle/ → index.html (zum Ansehen im Browser)
+node bauen.js --seite _site # die veröffentlichte Seite in einen Ordner (wie der Workflow)
 ```
+
+Die Prüfungen bauen selbst, vorher muss nichts gebaut werden.
 
 - `quelle/00-kopf.html` – Kopf mit Content-Security-Policy und eingebetteten Schriften
 - `quelle/01-stil.css` – Stile
