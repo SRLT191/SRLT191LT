@@ -281,6 +281,7 @@ function renderRektionTask(behalteArt) {
   st.current = t || null;
   gtSetDone('rektion-practice-view', !t);
   document.getElementById('rektion-result').textContent = '';
+  rkKasusTafel(null);
   if (!t) {
     q.innerHTML = gtRoundEndHtml(st.rCorrect, st.queue.length, st.fehler.map(f => ({ satz: f.satz
       ? '<span lang="ru">' + htmlEsc(f.satz.ru).replace('___', '<b>' + htmlEsc(f.obj) + '</b>') + '</span>' : f.noun
@@ -365,10 +366,19 @@ const REKTION_DRILL = {
   srs: () => 'rektion', id: t => t.id, restart: () => rektionAdvance(),
   answers: t => [t.obj, t.answer], ohneAuch: true,   // ganze Wortgruppe zählt auch, wird aber nicht als Alternative genannt
   extra: t => rektionExplain(t.verb, false, t.satz ? t.answer : ''),
-  after: (t, ok) => rektionNoteResult(t, ok),
+  after: (t, ok) => { rektionNoteResult(t, ok); if (ok !== true) rkKasusTafel(t); },
   score: () => rektionScoreText(),
   rated: (t, ok) => { if (ok) { gtDropFehler(rektionState.fehler, t); rektionState.rCorrect++; document.getElementById('rektion-score').textContent = rektionScoreText(); } },
 };
+// 28.11.: Lösung gezeigt oder falsch – gesuchter Fall groß über dem Eingabefeld (Dativ · кому? чему?)
+function rkKasusTafel(t) {
+  const el = document.getElementById('rektion-kasus-tafel'); if (!el) return;
+  if (!t) { el.hidden = true; el.innerHTML = ''; return; }
+  const o = rkOpt(t.verb.r);
+  el.innerHTML = '<span class="rk-kt-label">gesucht</span><b>' + (o.prep ? '<span lang="ru">' + o.prep + '</span> + ' : '') + RK_KASUS_NAME[o.kasus] + '</b>'
+    + '<span class="rk-kt-frage" lang="ru">' + RKL_FRAGE[o.k] + '</span>';
+  el.hidden = false;
+}
 function checkRektion() {
   if (rektionState.mode === 'choose') { if (RK_CHOICE.answered) gtChoiceNext(RK_CHOICE); return; }
   const st = rektionState, vorher = st.answered;
