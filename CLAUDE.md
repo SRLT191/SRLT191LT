@@ -29,7 +29,7 @@ Der Besitzer schreibt Deutsch, knapp und oft mit Tippfehlern; antworte auf Deuts
 
 ## Abgelehnt (nicht wieder vorschlagen)
 
-Betonungszeichen (auch in Tabellen), zweispaltige Konjugationstabelle, Zeitabstände im Übungsstand (einmal richtig = erledigt bis zum Zurücksetzen), Knopf „Langsam“ im Hörquiz, Tagespaket auf der Startseite, Lückentext, Zweitbedeutungen bei Verben (считать, готовить, мешать …), Klammern im Beispielsatz ausblenden, Zahlen in eine Wortartgruppe, Geräteprotokoll/Zähldienst, PR-Vorschau (vorerst).
+Betonungszeichen (auch in Tabellen), zweispaltige Konjugationstabelle, Zeitabstände im Übungsstand (einmal richtig = erledigt bis zum Zurücksetzen), Tagespaket auf der Startseite, Lückentext, Zweitbedeutungen bei Verben (считать, готовить, мешать …), Klammern im Beispielsatz ausblenden, Zahlen in eine Wortartgruppe, Geräteprotokoll/Zähldienst, PR-Vorschau (vorerst).
 
 ## Sicherheit und Daten
 

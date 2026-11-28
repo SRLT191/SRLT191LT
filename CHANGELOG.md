@@ -3,6 +3,11 @@
 Was wann gebaut wurde und welche Prüfung in `pruefungen/` es absichert. Neue Einträge oben anfügen: Datum, kurz was, Prüfung in Klammern, PR-Nummer.
 Der `WARTUNGSPLAN.md` enthält nur noch Befehle, Regeln und das Grundgerüst.
 
+## 28.11.2026 – Dokumentation nach der Gesamtprüfung
+
+- `CLAUDE.md`: Knopf „Langsam“ im Hörquiz nicht mehr unter „Abgelehnt“ – er ist seit #221 eingebaut und bleibt (Entscheidung 28.11.).
+- Eintrag Hörwerkzeuge-Design nennt den Knopf „Kategorien wählen …“; die Prüfungen deklination-substantive, kasus-bilden und zahl-substantiv stehen jetzt im Verlauf.
+
 ## 28.11.2026 – index.html aus quelle/ gebaut
 
 - `index.html` (33.909 Zeilen) in 32 Teile unter `quelle/` aufgeteilt: Kopf, Stile, Oberfläche, Abschluss und 28 JS-Teile (11 mit Daten, 17 mit Code), geschnitten an Deklarationsgrenzen, Reihenfolge unverändert. `node bauen.js` setzt sie wieder zusammen; das erste Bauergebnis ist Byte für Byte gleich der vorherigen Datei (gebaut).
@@ -18,6 +23,9 @@ Der `WARTUNGSPLAN.md` enthält nur noch Befehle, Regeln und das Grundgerüst.
 ## Bis 28.11.2026 (aus dem Wartungsplan übernommen, nach Prüfung geordnet)
 
 - Zurücksetzen (zuruecksetzen, zuruecksetzen-taste, zuruecksetzen-geraete)
+- Deklination Substantive (12.11.): Nominativ Singular vorgegeben, Nur Endungen, Muster, gleiche Formen, Beispielsatz und „Tabelle anhören“, Beide (Sg + Pl), Punkte je Fall, Fragewörter, Enter → nächstes leeres Feld (deklination-substantive)
+- Kasus bilden – Substantive (12.11.): Abzeichen der Form, Fragewörter, Rahmen mit об/со, Runden nach Lernstand, ohne Nominativ Singular, gemeinsame Punkte mit der Deklination, nur regelmäßige, mehrere Fälle, Rundenende nach Fall (kasus-bilden)
+- Zahl + Substantiv (12.11.): Zahl vor dem Feld, Regel als Hilfe, drei Formen danach, Runden nach Lernstand, vier Regelfälle, Zahlbereich, Regelfälle wählbar, Zahl ausschreiben, Zählform und nur regelmäßige (zahl-substantiv)
 - Lernlogik ohne Zeit (lernlogik)
 - Wiederholungsstufen mit Abstand (wiederholung-abstaende)
 - Richtungen RU/DE (richtungen)
@@ -161,7 +169,7 @@ Der `WARTUNGSPLAN.md` enthält nur noch Befehle, Regeln und das Grundgerüst.
 - Hörtrainer-Ausbau 15.11.: Startauswahl aus Vokabeln, eigener Stufenumschalter, Richtung DE → RU, Beispielsatz, Zurück/Vor, Tasten Leertaste/←/→/N, zwei Spalten am PC (hoertrainer-ausbau)
 - Satzdiktat-Ausbau 15.11.: Stufe, Kategorien, nur gelernte Wörter, Sätze aus Texten, Langsam/2. Hälfte, Wörterzahl + Tipp, 15er-Runden mit Fehlerliste, Lösung zeigen + Selbstbewertung (1/2), Strg+Leertaste, Enter weiter (diktat-ausbau)
 - Hörquiz-Ausbau 15.11.: 15er-Runden mit Fehlerliste, Stufe, neue Kategorienauswahl in „Einstellungen“, „Antwort: Russisch / Deutsch“, Lösung zeigen + Selbstbewertung (1/2), Lösung groß mit Beispielsatz, Tasten 1–4 und Strg+Leertaste, leeres Feld überspringt (hoerquiz-ausbau)
-- Hörwerkzeuge-Design (26.11.): Kategorien von Hörtrainer, Hörquiz und Satzdiktat in einem eigenen Fenster (overlay-hoercats, Zeile „Kategorien … Ändern“ mit Kurzfassung der Auswahl), Bewertungsknöpfe groß grün / rot mit Tasten 1 / 2, Lösung mit großem russischem Wort in Literata und Beispielsatz mit nur „Satz anhören“, Fortschrittsbalken (grün richtig, rot falsch; Hörtrainer: Stelle in der Liste) statt Zahlenkasten, Kennzahlen klein im Kopf, runder Abspielknopf mit „Langsam“, Tempo in den Einstellungen, Modus-Zeile mit „Art“ und „Antwort“ (hoeren-design)
+- Hörwerkzeuge-Design (26.11.): Kategorien von Hörtrainer, Hörquiz und Satzdiktat in einem eigenen Fenster (overlay-hoercats, Zeile „Kategorien“ mit Kurzfassung und Knopf „Kategorien wählen …“ der Auswahl), Bewertungsknöpfe groß grün / rot mit Tasten 1 / 2, Lösung mit großem russischem Wort in Literata und Beispielsatz mit nur „Satz anhören“, Fortschrittsbalken (grün richtig, rot falsch; Hörtrainer: Stelle in der Liste) statt Zahlenkasten, Kennzahlen klein im Kopf, runder Abspielknopf mit „Langsam“, Tempo in den Einstellungen, Modus-Zeile mit „Art“ und „Antwort“ (hoeren-design)
 - Startseite-Ausbau 15.11.: Prozent = Fortschritt über die Wiederholungsstufen, Grammatik je Werkzeug aufklappbar, „Wiederholen“ als Hauptknopf bei fälligen Wörtern, Top 5 / Grammatikfehler üben, Antworten je Bereich und Lernzeit (vokabeltrainer-daystats), Zuletzt geübt mit Uhrzeit und Menge, Wochentag antippen, schmaler GitHub-Hinweis (heute-ausbau)
 - Startseite „Heute“ (startseite) und ihre Erweiterungen: Vorschau Fällige, klickbare Karten, Weiterlernen-Zeile, Oft falsch, Wochenzahlen, GitHub-Hinweis, Handy kompakt (heute-seite)
 - Fehlerzähler für „Oft falsch“ (fehlerzaehler)
