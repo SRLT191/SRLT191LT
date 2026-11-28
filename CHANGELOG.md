@@ -7,7 +7,7 @@ Was wann gebaut wurde und welche Prüfung in `pruefungen/` es absichert.
 ## 28.11.2026 – Rektion: Rückmeldung mit kurzem Vergleich
 
 - Rückmeldung nach der Antwort: Vergleich wie in der Liste nur noch als deutsche Wendung mit ≠ („dt. warten auf + Akk.“) und nur bei abweichender Rektion; bei gleicher Rektion entfällt die Zeile („Deutsch: … – wie im Deutschen“ fällt weg). Hinweis bei нравиться bleibt. Erklärung angepasst; rkVergleichKurz entfernt.
-- Prüfung: rektion-verbesserungen (Checks angepasst und ergänzt). PR #PRNR
+- Prüfung: rektion-verbesserungen (Checks angepasst und ergänzt). PR #245
 
 ## 28.11.2026 – Rektion: Gegenstück hält den Fall-Filter ein
 
