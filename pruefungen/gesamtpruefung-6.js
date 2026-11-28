@@ -13,7 +13,7 @@ const { chromium } = require('playwright');
     return { ok: !/\d/.test(a.de + b2.de) && /Million/.test(a.de) && /Milliarde/.test(b2.de) && /^Один грамм/.test(c.ru), info: a.de + ' / ' + b2.de + ' / ' + c.ru };
   });
   await check('Sätze überarbeitet (встречать, слышать, ой, столько, средневековье, обещание)', async () => {
-    const t = { 'встречать': /соседа/, 'слышать': /море/, 'ой': /больно/, 'столько': /унести/ };
+    const t = { 'встречать': /соседа/, 'слышать': /море/, 'ой': /больно/, 'столько': /столько работы/ }; // seit Beispielsätze Runde 2 (28.11.) leichterer A1-Satz
     const de = { 'средневековье': /ist eine lange Epoche/, 'обещание': /sein Versprechen/, 'мыть': /abwaschen/, 'стеклянный': /aus Glas/, 'металлический': /aus Metall/ };
     const bad = [];
     for (const w in t) { const s = await sent(w); if (!t[w].test(s.ru)) bad.push(w); }
