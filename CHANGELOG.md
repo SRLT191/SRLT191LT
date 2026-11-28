@@ -3,6 +3,10 @@
 Was wann gebaut wurde und welche Prüfung in `pruefungen/` es absichert. Neue Einträge oben anfügen: Datum, kurz was, Prüfung in Klammern, PR-Nummer.
 Der `WARTUNGSPLAN.md` enthält nur noch Befehle, Regeln und das Grundgerüst.
 
+## 28.11.2026 – Texte überarbeitet
+
+- Alle 60 Texte Satz für Satz gelesen; 50 bestätigte Korrekturen in 31 Texten, vor allem auf der deutschen Seite (посёлок = Ort/Dorf statt „Siedlung“, стол im Büro = Schreibtisch, idiomatisches Deutsch), auf der russischen Seite Bezüge („их“, „Он“), Wiederholungen („теперь“, „Скоро“, „Муж“), Widersprüche (Auto/Bus im „Звёздное небо“) und Wendungen („до полуночи“, рюкзаки beim Wandern). Kennungen und Satzzahl unverändert, Lesestand bleibt. Jedes neue Wort hat eine Karte bis zur Stufe des Texts (texte-feinschliff).
+
 ## 28.11.2026 – Dokumentation nach der Gesamtprüfung
 
 - `CLAUDE.md`: Knopf „Langsam“ im Hörquiz nicht mehr unter „Abgelehnt“ – er ist seit #221 eingebaut und bleibt (Entscheidung 28.11.).
