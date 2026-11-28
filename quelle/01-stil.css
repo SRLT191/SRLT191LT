@@ -770,17 +770,32 @@
   .rkl-title { font-size: 16px; font-weight: 700; color: var(--c-accent-strong); }
   .rkl-n { color: var(--c-text-muted); font-size: 13px; }
   .rkl-ueben { margin-left: auto; padding: 4px 10px; min-height: 30px; }
-  .rkl-row { display: grid; grid-template-columns: 170px 170px 1fr 1.3fr 22px; gap: 4px 14px; align-items: baseline; padding: 7px 2px; border-bottom: 1px solid var(--c-border); font-size: 14px; }
-  .rkl-pf { display: block; font-size: 12px; font-weight: 400; color: var(--c-text-muted); }
+  /* 28.11.: zwei Spalten – links Verb + Übersetzung, rechts Beispiel + Vergleich; „≠“ als oranger Rand */
+  .rkl-row { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr) 16px; gap: 2px 14px; align-items: center; padding: 6px 4px 6px 8px; border-bottom: 1px solid var(--c-border); border-left: 3px solid transparent; font-size: 14px; }
+  .rkl-row.anders { border-left-color: var(--c-warn); }
+  .rkl-links, .rkl-rechts { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
+  .rkl-pf { font-size: 12px; font-weight: 400; color: var(--c-text-muted); }
+  .rkl-de { font-size: 13px; }
+  .rkl-vgl { font-size: 12.5px; }
+  .rkl-end { color: var(--c-accent-strong); }
+  .rkl-frage { color: var(--c-text-muted); font-size: 13px; font-family: var(--ru-font), 'Noto Sans', system-ui, sans-serif; }
+  .rkl-legende { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 2px 0 4px; color: var(--c-text-muted); font-size: 12.5px; }
+  .rkl-legende > span { display: inline-flex; align-items: center; gap: 5px; }
+  .rkl-legende .rk-dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--c-border-input); box-sizing: border-box; }
+  .rkl-legende .rk-dot.s1 { border-color: var(--c-warn); background: var(--c-warn); }
+  .rkl-legende .rk-dot.s2 { border-color: var(--c-st5); background: linear-gradient(90deg, var(--c-st5) 50%, transparent 50%); }
+  .rkl-legende .rk-dot.s3 { border-color: var(--c-st5); background: var(--c-st5); }
+  .rkl-legende-ne, .rkl-row .rkl-anders { display: inline-block; border: 0; padding: 0; margin: 0 4px 0 0; color: var(--c-warn); font-weight: 700; font-size: 13px; }
+  .rkl-legende-ne { border-left: 3px solid var(--c-warn); padding-left: 5px; margin: 0; }
   button.rkl-bsp { background: none; border: 0; padding: 0; margin: 0; text-align: left; font-size: inherit; color: inherit; cursor: pointer; }
   button.rkl-bsp:hover, button.rkl-bsp:focus-visible { color: var(--c-accent-strong); text-decoration: underline; }
   .rkl-fall { display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: 999px; border: 1px solid var(--c-border-input); font-size: 11.5px; font-weight: 600; white-space: nowrap; color: var(--c-text-secondary); }
   .rkl-leer { color: var(--c-text-muted); padding: 14px 2px; }
-  .rkl-sprung { position: sticky; top: -0.75rem; z-index: 2; display: flex; gap: 6px; overflow-x: auto; padding: 8px 0; margin-bottom: 4px; background: var(--c-surface); scrollbar-width: none; }
+  .rkl-sprung { position: sticky; top: -0.75rem; z-index: 2; display: flex; flex-wrap: wrap; gap: 5px; padding: 8px 0; margin-bottom: 4px; background: var(--c-surface); }
   .rkl-sprung:empty { display: none; }
-  .rkl-sprung button { flex: 0 0 auto; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--c-border-input); background: var(--c-surface); color: var(--c-text-secondary); font-size: 12.5px; cursor: pointer; white-space: nowrap; }
+  .rkl-sprung button { flex: 0 0 auto; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--c-border-input); background: var(--c-surface); color: var(--c-text-secondary); font-size: 12.5px; cursor: pointer; white-space: nowrap; }
+  .rkl-sprung-n { color: var(--c-text-muted); font-weight: 400; }
   .rkl-sprung button:hover, .rkl-sprung button:focus-visible { border-color: var(--c-accent); color: var(--c-accent-strong); }
-  .rkl-group { scroll-margin-top: 44px; }
   .rkl-toolbar { align-items: center; }
   .rkl-toolbar .tool-btn.active { border-color: var(--c-accent); color: var(--c-accent-strong); }
   .rkl-st.ok { color: var(--c-st5); }
@@ -903,18 +918,13 @@
   .rkl-bsp { font-family: var(--ru-font), 'Noto Sans', system-ui, sans-serif; }
   .rkl-de, .rkl-vgl { color: var(--c-text-muted); }
   .rkl-anders { display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: 999px; border: 1px solid var(--c-warn); color: var(--c-warn); font-size: 11.5px; font-weight: 600; white-space: nowrap; }
-  @media (max-width: 800px) {   /* Handy: je Verb ein Block statt Spalten */
-    /* 14.11.: zwei kompakte Zeilen – Verb · Übersetzung · Stand, darunter Beispiel und Marken; Antippen zeigt den Vergleich */
-    .rkl-row { grid-template-columns: minmax(0, auto) minmax(0, 1fr) 14px; gap: 1px 8px; padding: 6px 2px; cursor: pointer; }
-    .rkl-v { grid-column: 1; grid-row: 1; white-space: nowrap; } .rkl-pf { display: inline; }
-    .rkl-de { grid-column: 2; grid-row: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .rkl-st { grid-column: 3; grid-row: 1; justify-self: end; }
-    .rkl-bsp { grid-column: 1; grid-row: 2; }
-    .rkl-vgl { display: contents; }
-    .rkl-chips { grid-column: 2 / 4; grid-row: 2; justify-self: end; white-space: nowrap; }
-    .rkl-chips .rkl-anders, .rkl-chips .rkl-fall { margin-right: 0; margin-left: 4px; }
-    .rkl-vgl-t { grid-column: 1 / -1; grid-row: 3; display: none; color: var(--c-text-muted); font-size: 13px; }
-    .rkl-row.open .rkl-vgl-t { display: block; } .rkl-row.open .rkl-de { white-space: normal; }
+  @media (max-width: 800px) {   /* Handy: dieselben zwei Spalten, enger */
+    .rkl-row { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) 12px; gap: 1px 8px; padding: 5px 2px 5px 6px; }
+    .rkl-v { font-size: 14.5px; } .rkl-de { font-size: 12.5px; }
+    .rkl-head { flex-wrap: wrap; row-gap: 2px; }
+    .rkl-sprung { position: static; gap: 4px; }   /* bricht auf dem Handy auf mehrere Zeilen um: nicht mitrollen */
+    .rkl-sprung button { font-size: 12px; padding: 1px 7px; }
+    .rkl-pf { font-size: 11px; } .rkl-vgl { font-size: 12px; }
   }
   .gt-rate { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 10px 0 6px; }
   .gt-rate-q { font-weight: 600; }
