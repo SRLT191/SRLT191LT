@@ -146,6 +146,8 @@ function revealPronounRow(i) {
   input.value = input.dataset.answer;
   input.classList.remove('correct', 'wrong');
   input.classList.add('revealed');
+  // Aufgedeckte Form vorlesen (Schalter „Vorlesen“); н-Variante in Klammern nicht mitsprechen
+  wgAutoSpeak(String(input.dataset.answer).replace(/\s*\([^)]*\)/, ''));
   gtTableAllRevealed(input);
 }
 
