@@ -1825,6 +1825,20 @@
   #overlay-hoercats .ht-cats { border: none; padding: 0; }
   #overlay-hoercats .list-search { width: 100%; box-sizing: border-box; margin-bottom: 8px; }
   #overlay-hoercats #hoertrainer-cat-body, #overlay-hoercats #hearquiz-cat-body, #overlay-hoercats #dict-cat-body { max-height: none; overflow: visible; }
+  /* Kategorienfenster als Baum (28.11.): Kategorien unter ihrer Gruppe eingerückt, Linie links, Wortzahl rechtsbündig */
+  #overlay-hoercats .cat-group-title { border-radius: 8px; }
+  #overlay-hoercats .cat-group-title:not(.cat-subgroup-title) { margin-top: 8px; padding: 14px 8px 6px; border-top: 1px solid var(--c-surface-soft); border-radius: 0; }
+  #overlay-hoercats .cat-group-title:first-child { margin-top: 0; padding-top: 2px; border-top: none; }
+  #overlay-hoercats .cat-subgroup-title { min-height: 30px; box-sizing: border-box; padding: 2px 6px 2px 26px; }
+  #overlay-hoercats .cat-subgroup-title:hover { background: var(--c-surface-alt); }
+  #overlay-hoercats .cat-check-row { margin: 0 0 0 33px; min-height: 32px; box-sizing: border-box; padding: 5px 12px 5px 18px; gap: 10px;
+    border-bottom: none; border-left: 2px solid var(--c-border-light); border-radius: 0 8px 8px 0; }
+  #overlay-hoercats .cat-check-row:last-of-type { margin-bottom: 4px; }
+  #overlay-hoercats .cat-check-row:has(input:checked) { border-left-color: var(--c-accent); }
+  #overlay-hoercats .cat-check-row span { font-size: 14px; }
+  #overlay-hoercats .cat-check-row:has(input:checked) span:not(.cat-count) { color: var(--c-text-primary); }
+  #overlay-hoercats .cat-check-row .cat-count { flex: none; margin-left: auto; font-size: 12px; font-variant-numeric: tabular-nums; }
+  @media (hover: none) { #overlay-hoercats .cat-check-row, #overlay-hoercats .cat-subgroup-title { min-height: 44px; } }
   /* Fortschritt der Runde: Zeile mit Balken (grün richtig, rot falsch) */
   .hoer-fort { display: flex; align-items: center; gap: 10px; margin: 6px 0 4px; font-size: 12px; color: var(--c-text-muted); font-variant-numeric: tabular-nums; }
   .hoer-fort > div:first-child { margin: 0 !important; text-align: left !important; white-space: nowrap; font-size: 12px; color: var(--c-text-muted); }
