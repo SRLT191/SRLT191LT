@@ -206,6 +206,9 @@ function rkPartner(id) { for (const [a, b] of RK_PAARE) { if (a === id) return b
 function rkGegenstueck(t) {
   const st = rektionState, pid = rkPartner(rkVerbId(t.verb)); if (!pid || t.paar) return;
   const istP = q => rkVerbId(q.verb) === pid;
+  // 28.11.: Gegenstück nur, wenn es zum gewählten Fall passt (Filter Fall / nur ≠ Deutsch); gilt der Filter mangels Treffer nicht, dann immer
+  const pv = RK_VERBS.find(x => rkVerbId(x) === pid);
+  if (pv && !rkPasst(pv) && RK_VERBS.some(rkPasst)) return;
   if (st.queue.slice(0, st.index).some(istP)) return;   // in dieser Runde schon dran gewesen
   const i = st.queue.findIndex((q, j) => j > st.index && istP(q));
   let neu;
