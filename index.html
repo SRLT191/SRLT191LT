@@ -11837,7 +11837,6 @@ const SENTENCE_OVERRIDES = {
   "день":       [ { ru: 'Сегодня хороший ___.',           de: 'Heute ist ein guter ___.', isAI: true } ],
   "неделя":     [ { ru: 'Эта ___ была трудной.',          de: 'Diese ___ war schwer.', isAI: true } ],
   // Lagerlogistik
-  "доставка":   [ { ru: '___ прибывает завтра.',          de: 'Die ___ kommt morgen an.', isAI: true } ],
   "грузовик":   [ { ru: '___ стоит у склада.',            de: 'Der ___ steht am Lager.', isAI: true } ],
   // ── 100 weitere Claude-generierte Beispielsätze (Chat, 01.07.2026, Batch 6) ──
   // Essen
@@ -12210,7 +12209,6 @@ const SENTENCE_OVERRIDES = {
   "операция":   [ { ru: '___ прошла успешно.',            de: 'Die ___ verlief erfolgreich.', isAI: true } ],
   "кашель":     [ { ru: '___ не проходит уже неделю.',    de: 'Der ___ geht seit einer Woche nicht weg.', isAI: true } ],
   "аллергия":   [ { ru: 'У меня ___ на кошек.',           de: 'Ich habe eine ___ gegen Katzen.', isAI: true } ],
-  "терапевт":   [ { ru: '___ выписал рецепт.',            de: 'Der ___ hat ein Rezept ausgestellt.', isAI: true } ],
   "диета":      [ { ru: '___ помогает похудеть.',         de: 'Die ___ hilft beim Abnehmen.', isAI: true } ],
   "скорая помощь": [ { ru: '___ приехала быстро.',        de: 'Der ___ kam schnell.', isAI: true } ],
 
@@ -12719,7 +12717,6 @@ const SENTENCE_OVERRIDES = {
   "волейбол":   [ { ru: 'В ___ играют на пляже.',           de: '___ spielt man am Strand.', isAI: true } ],
   "хоккей":     [ { ru: '___ — зимний вид спорта.',       de: '___ ist eine Wintersportart.', isAI: true } ],
   "лыжи":       [ { ru: '___ стоят у двери.',             de: 'Die ___ stehen an der Tür.', isAI: true } ],
-  "бассейн":    [ { ru: '___ был переполнен.',            de: 'Das ___ war überfüllt.', isAI: true } ],
   "скалолазание": [ { ru: '___ требует силы.',            de: 'Das ___ erfordert Kraft.', isAI: true } ],
   "борьба":     [ { ru: '___ — древний вид спорта.',      de: 'Das ___ ist eine alte Sportart.', isAI: true } ],
   "гимнастика": [ { ru: '___ развивает гибкость.',        de: 'Die ___ fördert die Beweglichkeit.', isAI: true } ],
@@ -12820,7 +12817,6 @@ const SENTENCE_OVERRIDES = {
   "следствие":  [ { ru: 'Это ___ его ошибки.',            de: 'Das ist die ___ seines Fehlers.', isAI: true } ],
   "фактор":     [ { ru: 'Время — важный ___.',            de: 'Zeit ist ein wichtiger ___.', isAI: true } ],
   "газета":     [ { ru: '___ лежит на столе.',            de: 'Die ___ liegt auf dem Tisch.', isAI: true } ],
-  "язык":       [ { ru: '___ трудно выучить.',            de: 'Die ___ ist schwer zu lernen.', isAI: true } ],
   "бизнес":     [ { ru: 'Его ___ растёт быстро.',         de: 'Sein ___ wächst schnell.', isAI: true } ],
   "качество":   [ { ru: '___ этого товара высокое.',      de: 'Die ___ dieses Produkts ist hoch.', isAI: true } ],
   "количество": [ { ru: '___ гостей было большим.',       de: 'Die ___ der Gäste war groß.', isAI: true } ],
@@ -12868,7 +12864,6 @@ const SENTENCE_OVERRIDES = {
 
   // Büro (Lückenschluss)
   "экран":      [ { ru: '___ компьютера сломан.',         de: 'Der ___ des Computers ist kaputt.', isAI: true } ],
-  "сотрудник":  [ { ru: '___ работает эффективно.',       de: 'Der ___ arbeitet effizient.', isAI: true } ],
   "отдел":      [ { ru: '___ находится на третьем этаже.', de: 'Die ___ befindet sich im zweiten Stock.', isAI: true } ],
   "подпись":    [ { ru: '___ стоит внизу документа.',     de: 'Die ___ steht unten auf dem Dokument.', isAI: true } ],
   "приложение": [ { ru: '___ работает медленно.',         de: 'Die ___ funktioniert langsam.', isAI: true } ],
@@ -12942,7 +12937,6 @@ const SENTENCE_OVERRIDES = {
   "отгрузка":   [ { ru: '___ запланирована на завтра.',   de: 'Der ___ ist für morgen geplant.', isAI: true } ],
   "экспедитор": [ { ru: '___ организует доставку.',       de: 'Der ___ organisiert die Lieferung.', isAI: true } ],
   "остаток":    [ { ru: '___ товара небольшой.',          de: 'Der ___ der Ware ist gering.', isAI: true } ],
-  "учёт":       [ { ru: '___ ведётся ежедневно.',         de: 'Die ___ wird täglich geführt.', isAI: true } ],
   "заказ":      [ { ru: '___ был отправлен вчера.',       de: 'Die ___ wurde gestern versendet.', isAI: true } ],
   "клиент":     [ { ru: '___ доволен качеством.',         de: 'Der ___ ist mit der Qualität zufrieden.', isAI: true } ],
   "тариф":      [ { ru: '___ вырос в этом году.',         de: 'Der ___ ist dieses Jahr gestiegen.', isAI: true } ],
@@ -14128,8 +14122,8 @@ const SENTENCE_PAIRS = [
     targets: ['регион', 'богатый'],
   },
   {
-    ru: 'Моя цель — выучить русский.',
-    de: 'Mein Ziel ist es, Russisch zu lernen.',
+    ru: 'Какая у тебя цель?',
+    de: 'Was ist dein Ziel?',
     targets: ['цель'],
   },
   {
@@ -14160,7 +14154,7 @@ const SENTENCE_PAIRS = [
   {
     ru: 'Помидор красный и сочный.',
     de: 'Die Tomate ist rot und saftig.',
-    targets: ['помидор', 'красный'],
+    targets: ['красный'],
   },
   {
     ru: 'Огурец зелёный и свежий.',
@@ -14450,7 +14444,7 @@ const SENTENCE_PAIRS = [
   {
     ru: 'Президент подписывает договор.',
     de: 'Der Präsident unterzeichnet den Vertrag.',
-    targets: ['договор', 'президент'],
+    targets: ['президент'],
   },
   {
     ru: 'Официант приносит меню.',
@@ -14505,7 +14499,7 @@ const SENTENCE_PAIRS = [
   {
     ru: 'Логистика — важная часть бизнеса.',
     de: 'Die Logistik ist ein wichtiger Teil des Geschäfts.',
-    targets: ['логистика', 'часть'],
+    targets: ['логистика'],
   },
   {
     ru: 'В дождь он носит плащ.',
@@ -14600,7 +14594,7 @@ const SENTENCE_PAIRS = [
   {
     ru: 'Юрист изучает договор.',
     de: 'Der Jurist prüft den Vertrag.',
-    targets: ['юрист', 'договор'],
+    targets: ['юрист'],
   },
   {
     ru: 'Синоптик предсказал дождь.',
@@ -15346,8 +15340,7 @@ const SENTENCE_PAIRS = [
   { ru: 'Мой свёкор — врач.', de: 'Mein Schwiegervater ist Arzt.', targets: ['свёкор'] },
   { ru: 'Это моя мачеха.', de: 'Das ist meine Stiefmutter.', targets: ['мачеха'] },
   { ru: 'Мой отчим работает в банке.', de: 'Mein Stiefvater arbeitet bei der Bank.', targets: ['отчим'] },
-  { ru: 'Рис, картофель и макароны — это гарниры.', de: 'Reis, Kartoffeln und Nudeln sind Beilagen.', targets: ['рис', 'картофель', 'макароны'] },
-  { ru: 'Сахар сладкий, соль солёная, а специя острая.', de: 'Zucker ist süß, Salz ist salzig, und ein Gewürz ist scharf.', targets: ['сахар', 'соль', 'специя'] },
+  { ru: 'Сахар сладкий, соль солёная, а специя острая.', de: 'Zucker ist süß, Salz ist salzig, und ein Gewürz ist scharf.', targets: ['сахар', 'специя'] },
   { ru: 'Утром я пью чай, кофе или сок.', de: 'Am Morgen trinke ich Tee, Kaffee oder Saft.', targets: ['чай', 'кофе', 'сок'] },
   { ru: 'Вода — самый полезный напиток.', de: 'Wasser ist das gesündeste Getränk.', targets: ['вода', 'напиток'] },
   { ru: 'В супе есть лук, морковь, капуста и чеснок.', de: 'In der Suppe sind Zwiebel, Karotte, Kohl und Knoblauch.', targets: ['лук', 'морковь', 'капуста', 'чеснок'] },
@@ -15579,7 +15572,7 @@ const SENTENCE_PAIRS = [
   { ru: 'Плотность населения здесь высокая.', de: 'Die Dichte der Bevölkerung ist hier hoch.', targets: ['плотность'] },
   { ru: 'Это хорошая мысль.', de: 'Das ist ein guter Gedanke.', targets: ['мысль'] },
   { ru: 'В этом нет смысла.', de: 'Das hat keinen Sinn.', targets: ['смысл'] },
-  { ru: 'Правда и ложь — противоположности.', de: 'Wahrheit und Lüge sind Gegensätze.', targets: ['правда', 'ложь'] },
+  { ru: 'Правда и ложь — противоположности.', de: 'Wahrheit und Lüge sind Gegensätze.', targets: ['ложь'] },
   { ru: 'Вывод был очень важным.', de: 'Die Schlussfolgerung war sehr wichtig.', targets: ['вывод'] },
   { ru: 'Кабель и антенна лежат на полу.', de: 'Kabel und Antenne liegen auf dem Fußboden.', targets: ['кабель', 'антенна'] },
   { ru: 'Датчик и кнопка не работают.', de: 'Sensor und Knopf funktionieren nicht.', targets: ['датчик', 'кнопка'] },
@@ -15809,7 +15802,7 @@ const SENTENCE_PAIRS = [
   { ru: 'Это главная достопримечательность города.', de: 'Das ist die wichtigste Sehenswürdigkeit der Stadt.', targets: ['достопримечательность'] },
   { ru: 'Колхоз работал двадцать лет.', de: 'Die Kolchose arbeitete zwanzig Jahre.', targets: ['колхоз'] },
   { ru: 'Все платят налоги.', de: 'Alle zahlen Steuern.', targets: ['налог'] },
-  { ru: 'Тепло идёт от печки.', de: 'Die Wärme kommt vom Ofen.', targets: ['тепло'] },
+  { ru: 'Я люблю тепло.', de: 'Ich liebe die Wärme.', targets: ['тепло'] },
   { ru: 'Я буду думать об этом.', de: 'Ich werde darüber nachdenken.', targets: ['думать'] },
   { ru: 'Мы будем смотреть на закат.', de: 'Wir werden uns den Sonnenuntergang ansehen.', targets: ['смотреть'] },
   { ru: 'Иммунитет ослаблен после болезни.', de: 'Das Immunsystem ist nach der Krankheit geschwächt.', targets: ['иммунитет'] },
@@ -16152,6 +16145,51 @@ const SENTENCE_PAIRS = [
   { ru: 'Сегодня довольно холодно.', de: 'Heute ist es ziemlich kalt.', targets: ['довольно'] },
   { ru: 'Может быть, он дома.', de: 'Vielleicht ist er zu Hause.', targets: ['может быть'] },
   { ru: 'По-моему, это хороший фильм.', de: 'Meiner Meinung nach ist das ein guter Film.', targets: ['по-моему'] },
+  // Beispielsätze für die Redewendungen und leichtere Sätze für A1-Wörter (Gesamtprüfung 27.11., Runde 1)
+  { ru: '«Спасибо!» – «Не за что.»', de: '„Danke!“ – „Keine Ursache.“', targets: ['не за что'] },
+  { ru: '«Ты можешь прийти завтра?» – «Без проблем!»', de: '„Kannst du morgen kommen?“ – „Kein Problem!“', targets: ['без проблем'] },
+  { ru: 'Не волнуйся, всё в порядке.', de: 'Mach dir keine Sorgen, alles in Ordnung.', targets: ['всё в порядке'] },
+  { ru: '«Извините, я опоздал.» – «Ничего страшного.»', de: '„Entschuldigung, ich bin zu spät.“ – „Nicht schlimm.“', targets: ['ничего страшного'] },
+  { ru: '«Пойдём в кино?» – «С удовольствием!»', de: '„Gehen wir ins Kino?“ – „Gern!“', targets: ['с удовольствием'] },
+  { ru: '«Завтра у меня экзамен.» – «Удачи!»', de: '„Morgen habe ich eine Prüfung.“ – „Viel Glück!“', targets: ['удачи'] },
+  { ru: '«Апчхи!» – «Будьте здоровы!»', de: '„Hatschi!“ – „Gesundheit!“', targets: ['будьте здоровы'] },
+  { ru: '«Завтра мы едем на море.» – «Счастливого пути!»', de: '„Morgen fahren wir ans Meer.“ – „Gute Reise!“', targets: ['счастливого пути'] },
+  { ru: '«Как фильм?» – «Так себе.»', de: '„Wie war der Film?“ – „So lala.“', targets: ['так себе'] },
+  { ru: 'С Новым годом, мама!', de: 'Frohes neues Jahr, Mama!', targets: ['с Новым годом'] },
+  { ru: 'Алло! Кто это?', de: 'Hallo? Wer ist da?', targets: ['алло'] },
+  { ru: 'Меня зовут Иван, а как вас зовут?', de: 'Ich heiße Iwan, und wie heißen Sie?', targets: ['меня зовут'] },
+  { ru: 'Давайте познакомимся! Меня зовут Анна.', de: 'Lassen Sie uns uns kennenlernen! Ich heiße Anna.', targets: ['давайте познакомимся'] },
+  { ru: '«Это моя жена Анна.» – «Очень приятно!»', de: '„Das ist meine Frau Anna.“ – „Freut mich!“', targets: ['очень приятно'] },
+  { ru: 'Простите, где здесь метро?', de: 'Entschuldigung, wo ist hier die U-Bahn?', targets: ['простите'] },
+  { ru: 'К сожалению, я не могу прийти.', de: 'Leider kann ich nicht kommen.', targets: ['к сожалению'] },
+  { ru: '«Я не могу прийти на день рождения.» – «Очень жаль!»', de: '„Ich kann nicht zum Geburtstag kommen.“ – „Sehr schade!“', targets: ['очень жаль'] },
+  { ru: 'До свидания и всего хорошего!', de: 'Auf Wiedersehen und alles Gute!', targets: ['всего хорошего'] },
+  { ru: 'С праздником, дорогие коллеги!', de: 'Frohes Fest, liebe Kollegen!', targets: ['с праздником'] },
+  { ru: 'Будьте добры, дайте мне воды.', de: 'Seien Sie so gut, geben Sie mir Wasser.', targets: ['будьте добры'] },
+  { ru: 'Уважаемые пассажиры, наш поезд стоит здесь десять минут.', de: 'Sehr geehrte Fahrgäste, unser Zug hält hier zehn Minuten.', targets: ['уважаемые пассажиры'] },
+  { ru: 'Я говорю по-русски, но не очень хорошо.', de: 'Ich spreche Russisch, aber nicht sehr gut.', targets: ['я говорю по-русски'] },
+  { ru: 'Моя фамилия – Петров.', de: 'Mein Nachname ist Petrow.', targets: ['моя фамилия'] },
+  { ru: 'Здравствуйте, Ольга! Рад вас видеть.', de: 'Guten Tag, Olga! Schön, Sie zu sehen.', targets: ['рад вас видеть'] },
+  { ru: 'Как вы себя чувствуете сегодня?', de: 'Wie fühlen Sie sich heute?', targets: ['как вы себя чувствуете'] },
+  { ru: 'Минуточку, я сейчас посмотрю.', de: 'Einen Moment, ich schaue gleich nach.', targets: ['минуточку'] },
+  { ru: 'Познакомьтесь, это мой брат.', de: 'Darf ich vorstellen, das ist mein Bruder.', targets: ['познакомьтесь'] },
+  { ru: 'Мы живём рядом. Приходите в гости!', de: 'Wir wohnen in der Nähe. Kommen Sie zu Besuch!', targets: ['приходите в гости'] },
+  { ru: 'Дорогие друзья, спасибо, что вы пришли!', de: 'Liebe Freunde, danke, dass ihr gekommen seid!', targets: ['дорогие друзья'] },
+  { ru: 'Бабушка, как здоровье?', de: 'Oma, wie geht es gesundheitlich?', targets: ['как здоровье'] },
+  { ru: 'Доставка сегодня бесплатно.', de: 'Die Lieferung ist heute kostenlos.', targets: ['доставка'] },
+  { ru: 'Учёт – это моя работа.', de: 'Die Bestandsführung ist meine Arbeit.', targets: ['учёт'] },
+  { ru: 'Это наш новый сотрудник.', de: 'Das ist unser neuer Mitarbeiter.', targets: ['сотрудник'] },
+  { ru: 'Вот ваш договор.', de: 'Hier ist Ihr Vertrag.', targets: ['договор'] },
+  { ru: 'В нашем доме есть бассейн.', de: 'In unserem Haus gibt es einen Pool.', targets: ['бассейн'] },
+  { ru: 'Терапевт работает до шести часов.', de: 'Der Hausarzt arbeitet bis sechs Uhr.', targets: ['терапевт'] },
+  { ru: 'Русский язык очень красивый.', de: 'Die russische Sprache ist sehr schön.', targets: ['язык'] },
+  { ru: 'Это часть моей работы.', de: 'Das ist ein Teil meiner Arbeit.', targets: ['часть'] },
+  { ru: 'Это правда.', de: 'Das ist die Wahrheit.', targets: ['правда'] },
+  { ru: 'На ужин у нас рыба и рис.', de: 'Zum Abendessen gibt es Fisch und Reis.', targets: ['рис'] },
+  { ru: 'Я покупаю картофель.', de: 'Ich kaufe Kartoffeln.', targets: ['картофель'] },
+  { ru: 'Дети любят макароны.', de: 'Kinder mögen Nudeln.', targets: ['макароны'] },
+  { ru: 'Помидор красный.', de: 'Die Tomate ist rot.', targets: ['помидор'] },
+  { ru: 'Где соль?', de: 'Wo ist das Salz?', targets: ['соль'] },
 ];
 
 let mcOptions = []; // aktuell angezeigte MC-Optionen
