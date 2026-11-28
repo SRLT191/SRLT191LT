@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Baut index.html aus den Teilen in quelle/ – Bearbeitet wird nur quelle/, nie index.html direkt.
+// Baut index.html aus den Teilen in quelle/ – bearbeitet wird nur quelle/. index.html liegt nicht im Repository
+// (.gitignore): die Seite baut der Workflow seite.yml, lokal entsteht sie mit diesem Skript (Prüfungen bauen selbst).
 //   node bauen.js          → schreibt index.html
 //   node bauen.js --pruefen → vergleicht nur; Exit-Code 1, wenn index.html nicht dem Bauergebnis entspricht
 //   node bauen.js --seite _site → baut die veröffentlichte Seite in einen Ordner: index.html, manifest.webmanifest,
@@ -21,6 +22,23 @@ function bauen() {
   return teile.join('');
 }
 
+// Schreibt erst in eine Hilfsdatei und benennt sie dann um – gleichzeitig laufende Prüfungen lesen nie eine halbe Datei
+function schreibe(ziel, inhalt) {
+  const tmp = ziel + '.' + process.pid + '.tmp';
+  fs.writeFileSync(tmp, inhalt); fs.renameSync(tmp, ziel);
+}
+
+// index.html bauen, wenn sie fehlt oder ein Teil in quelle/ (bzw. bauen.js) neuer ist
+function bauenWennNoetig() {
+  const ziel = path.join(__dirname, 'index.html');
+  const zeit = f => fs.statSync(f).mtimeMs;
+  const teile = [__filename, ...['00-kopf.html', '01-stil.css', '02-koerper.html', '99-ende.html'].map(f => path.join(Q, f)),
+    ...fs.readdirSync(path.join(Q, 'js')).map(f => path.join(Q, 'js', f)), path.join(Q, 'js')];
+  if (fs.existsSync(ziel) && teile.every(f => zeit(f) <= zeit(ziel))) return false;
+  schreibe(ziel, bauen());
+  return true;
+}
+
 // Dateien der Seite außer index.html
 const SEITE = ['manifest.webmanifest', 'sw.js', 'icons'];
 
@@ -28,7 +46,7 @@ function seite(ordner) {
   const ziel = path.resolve(__dirname, ordner);
   fs.rmSync(ziel, { recursive: true, force: true });
   fs.mkdirSync(ziel, { recursive: true });
-  fs.writeFileSync(path.join(ziel, 'index.html'), bauen());
+  schreibe(path.join(ziel, 'index.html'), bauen());
   for (const f of SEITE) fs.cpSync(path.join(__dirname, f), path.join(ziel, f), { recursive: true });
   return ziel;
 }
@@ -52,7 +70,7 @@ if (require.main === module) {
     console.log('XX index.html weicht ab Zeile ' + (i + 1) + ' von quelle/ ab – in quelle/ ändern und `node bauen.js` ausführen');
     process.exit(1);
   }
-  fs.writeFileSync(ziel, neu);
+  schreibe(ziel, neu);
   console.log('index.html gebaut (' + Math.round(neu.length / 1024) + ' KB' + (alt === neu ? ', unverändert' : '') + ')');
 }
-module.exports = { bauen, seite, SEITE };
+module.exports = { bauen, bauenWennNoetig, seite, SEITE };

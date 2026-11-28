@@ -1,3 +1,0 @@
-# index.html wird aus quelle/ gebaut (node bauen.js): im Pull-Request-Diff auf GitHub zugeklappt,
-# damit nur die echten Änderungen in quelle/ zu sehen sind; nicht in der Sprachstatistik.
-index.html linguist-generated=true
