@@ -4,3 +4,5 @@ sprachtool-sicherung-*.json
 node_modules/
 pruefungen/node_modules/
 lernstand.json
+pruefungen/.chromium-pfad
+pruefungen/package-lock.json
