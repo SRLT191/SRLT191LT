@@ -18,7 +18,7 @@ const NEU = [["Allgemeine Begriffe", "интерес", "Interesse", "A2"], ["All
       if (w.tr !== trLetters(ru) || w.de.join('|') !== de) fehler.push('Karte ' + w.tr + ' ' + w.de.join(', '));
       if (wordLevel(w) !== lv) fehler.push('Stufe ' + wordLevel(w));
       if (!s || !s.ru.toLowerCase().includes(ru.toLowerCase()) || !s.de.includes(de.replace(/\s*\(.*\)$/, '')) || L(sentenceLevel(s.ru, [ru])) > L(lv)) fehler.push('Satz ' + (s ? s.ru + ' / ' + s.de + ' · ' + sentenceLevel(s.ru, [ru]) : 'fehlt'));
-      if (i < kl.length - 15) fehler.push('nicht hinten (Platz ' + (i + 1) + ')');
+      if (i < 0) fehler.push('fehlt'); // seit 29.11.2026 (#234) nach Stufe sortiert, nicht mehr zwingend hinten
       return [ru, fehler];
     });
     const groessen = Object.values(SUBSTANTIVE_GROUPS).flat().map(c => [c, getAllWordsOfCat(c).length]);

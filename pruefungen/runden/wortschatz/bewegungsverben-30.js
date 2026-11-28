@@ -11,8 +11,8 @@ const NEU = [['ехать', 'поехать', 'losfahren|fahren (perfektiv)', 'A
   await p.goto('file://' + APP_PATH); await p.waitForTimeout(400);
   const r = await p.evaluate(async NEU => {
     const out = { fehler: [] }; const kl = getAllWordsOfCat('Bewegungsverben');
-    NEU.forEach(([i, pf, de, lv], k) => { const name = i + ' / ' + pf, w = kl[25 + k], s = w && getWordSentence(w);
-      if (!w || w.ru !== name) { out.fehler.push(name + ' fehlt oder nicht hinten'); return; }
+    NEU.forEach(([i, pf, de, lv], k) => { const name = i + ' / ' + pf, w = kl.find(x => x.ru === name), s = w && getWordSentence(w);
+      if (!w || w.ru !== name) { out.fehler.push(name + ' fehlt'); return; }
       if (w.tr !== trLetters(i) + ' / ' + trLetters(pf) || w.de.join('|') !== de) out.fehler.push(name + ' Form');
       if (wordLevel(w) !== lv) out.fehler.push(name + ' Stufe ' + wordLevel(w));
       if (!s || !s.ru.toLowerCase().includes(pf) || !s.de.includes(de.split('|')[0].replace(/ \(.*\)$/, '')) || sentenceLevel(s.ru, [i, pf]) !== lv) out.fehler.push(name + ' Satz ' + (s && s.ru));
@@ -23,7 +23,7 @@ const NEU = [['ехать', 'поехать', 'losfahren|fahren (perfektiv)', 'A
     for (const t of ['приносить', 'принести']) { currentWord = w; answered = false; delete scores[getKey(w)]; document.getElementById('answer-input').value = t; await checkAnswer(); out.antwort.push((scores[getKey(w)] || {}).correct || 0); }
     return out;
   }, NEU);
-  ok('5 neue Karten hinten: Umschrift, Übersetzung, Stufe, Satz, MERGED_CARDS', r.fehler.length === 0, r.fehler.join(' | '));
+  ok('5 neue Karten in der Kategorie: Umschrift, Übersetzung, Stufe, Satz, MERGED_CARDS', r.fehler.length === 0, r.fehler.join(' | '));
   ok('Bewegungsverben 30', r.n === 30, String(r.n));
   ok('DE → RU: приносить und принести gelten', r.antwort.join() === '1,1', r.antwort.join());
   ok('Keine JS-Fehler', errs.length === 0, errs.slice(0, 2).join(' | '));

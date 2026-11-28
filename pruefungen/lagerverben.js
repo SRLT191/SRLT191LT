@@ -12,7 +12,7 @@ const NEU = [['хранить', '', 'lagern', 'A2'], ['грузить', 'пог�
   const r = await p.evaluate(NEU => {
     const out = { fehler: [] }; const kl = getAllWordsOfCat('Lagerverben'); const P = aspectPairs();
     out.n = kl.length;
-    NEU.forEach(([i, pf, de, lv], k) => { const name = pf ? i + ' / ' + pf : i, w = kl[k], s = w && getWordSentence(w), t = pf ? [i, pf] : [i];
+    NEU.forEach(([i, pf, de, lv], k) => { const name = pf ? i + ' / ' + pf : i, w = kl.find(x => x.ru === name), s = w && getWordSentence(w), t = pf ? [i, pf] : [i];
       if (!w || w.ru !== name) { out.fehler.push(name + ' fehlt'); return; }
       if (w.tr !== t.map(trLetters).join(' / ') || w.de.join('|') !== de) out.fehler.push(name + ' Form');
       if (wordLevel(w) !== lv) out.fehler.push(name + ' Stufe ' + wordLevel(w));

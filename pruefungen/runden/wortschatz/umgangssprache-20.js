@@ -15,14 +15,14 @@ const NEU = [['ладно', 'okay|na gut', 'A1'], ['ага', 'ja (ugs.)|aha', 'A
   const r = await page.evaluate(NEU => {
     const ws = getAllWordsOfCat('Umgangssprache'), L = ['A1', 'A2', 'B1', 'B2', 'C1'];
     const alle = Object.keys(vocab).flatMap(c => getAllWordsOfCat(c).map(w => w.ru));
-    return { anzahl: ws.length, hinten: ws.slice(-10).map(w => w.ru), worte: NEU.map(([ru]) => {
+    return { anzahl: ws.length, hinten: NEU.map(x => x[0]).filter(ru => ws.some(w => w.ru === ru)), /* seit 29.11. nach Stufe sortiert */ worte: NEU.map(([ru]) => {
       const w = ws.find(x => x.ru === ru); const satz = w ? getWordSentence(w) : null;
       return w ? { ru, de: w.de.join('|'), tr: w.tr, regel: trLetters(ru), lvl: wordLevel(w), doppelt: alle.filter(x => x === ru).length,
         satz, satzLvl: satz ? sentenceLevel(satz.ru, [ru]) : null } : { ru, fehlt: true };
     }) };
   }, NEU);
   ok('Umgangssprache hat 20 Wörter', r.anzahl === 20, r.anzahl);
-  ok('die 10 neuen stehen hinten in der bestätigten Reihenfolge', r.hinten.join(' ') === NEU.map(x => x[0]).join(' '), r.hinten);
+  ok('die 10 neuen stehen in der Kategorie', r.hinten.join(' ') === NEU.map(x => x[0]).join(' '), r.hinten);
   const falsch = r.worte.filter((w, i) => w.fehlt || w.de !== NEU[i][1] || w.tr !== w.regel || w.lvl !== NEU[i][2] || w.doppelt !== 1);
   ok('Übersetzung, Umschrift nach Regel, Stufe, nur einmal im Wortschatz', !falsch.length, falsch);
   const L = ['A1', 'A2', 'B1', 'B2', 'C1'];

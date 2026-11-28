@@ -17,8 +17,8 @@ const NEU = [['отгружать','отгрузить','versenden','C1'],['ко
   await p.goto('file://' + APP_PATH); await p.waitForTimeout(400);
   const r = await p.evaluate(NEU => {
     const out = { fehler: [] }; const kl = getAllWordsOfCat('Lagerverben'); const P = aspectPairs(); out.n = kl.length;
-    NEU.forEach(([i, pf, de, lv], k) => { const name = pf ? i + ' / ' + pf : i, w = kl[5 + k], s = w && getWordSentence(w), t = pf ? [i, pf] : [i];
-      if (!w || w.ru !== name) { out.fehler.push(name + ' fehlt oder nicht hinten'); return; }
+    NEU.forEach(([i, pf, de, lv], k) => { const name = pf ? i + ' / ' + pf : i, w = kl.find(x => x.ru === name), s = w && getWordSentence(w), t = pf ? [i, pf] : [i];
+      if (!w || w.ru !== name) { out.fehler.push(name + ' fehlt'); return; }
       if (w.tr !== t.map(trLetters).join(' / ') || w.de.join('|') !== de) out.fehler.push(name + ' Form');
       if (wordLevel(w) !== lv) out.fehler.push(name + ' Stufe ' + wordLevel(w));
       if (!s || !s.ru.toLowerCase().includes(t[t.length - 1]) || !s.de.includes(de) || sentenceLevel(s.ru, t) !== lv) out.fehler.push(name + ' Satz');
