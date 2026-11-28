@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && nohup bash pruefungen/setup.sh > /tmp/sprachtool-setup.log 2>&1 & echo 'Prüfungen werden im Hintergrund eingerichtet (Protokoll: /tmp/sprachtool-setup.log).'"
+          }
+        ]
+      }
+    ]
+  }
+}

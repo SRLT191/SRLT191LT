@@ -15,7 +15,8 @@ tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 pruefe() {  # $1 Nummer, $2 Name, Rest: Datei und Argumente
   local nr="$1" name="$2"; shift 2
   local out code grund=""
-  out=$(timeout 300 node -r ./zufall.js "$@" 2>&1); code=$?
+  local zeit=300; [[ "$name" == runden-* ]] && zeit=1200  # Sammelprüfungen laufen viele Dateien nacheinander
+  out=$(timeout $zeit node -r ./zufall.js "$@" 2>&1); code=$?
   [ $code -ne 0 ] && grund="Exit-Code $code"
   echo "$out" | grep -q '^XX ' && grund="fehlgeschlagene Einzelprüfung"
   echo "$out" | grep -qE "\[ ?'" && grund="JS-Fehler oder Fund"
@@ -35,15 +36,18 @@ pruefe() {  # $1 Nummer, $2 Name, Rest: Datei und Argumente
   mv "$tmp/$nr.txt.part" "$tmp/$nr.txt"
 }
 
-# Auswahl: --schnell = Grundprüfungen + in diesem Zweig geänderte/neue Prüfungen (gegen origin/main);
+# Auswahl: --schnell = Grundprüfungen + in diesem Zweig geänderte/neue Prüfungen + die zu den geänderten
+#          Stellen in quelle/ gehörenden Prüfungen (zuordnung.js), jeweils gegen origin/main;
 #          --nur a,b = nur diese Prüfungen (Dateinamen ohne .js). Ohne Angabe: alle.
 GRUND="gebaut funktionen knopf-handler schutzschild sperrliste symbole zahlen sicherheit speicher-beschaedigt"
 auswahl=""
 case "$1" in
   --schnell)
     basis=$(git merge-base HEAD origin/main 2>/dev/null || echo origin/main)
-    geaendert=$( { git diff --name-only "$basis" -- . ; git ls-files --others --exclude-standard -- . ; } 2>/dev/null | grep -E '^(pruefungen/)?[^/]+\.js$' | sed 's#^pruefungen/##; s#\.js$##' | grep -v '^zufall$')
-    auswahl=" $GRUND $(echo $geaendert) "
+    geaendert=$( { git diff --name-only "$basis" -- . ; git ls-files --others --exclude-standard -- . ; } 2>/dev/null | grep -E '^(pruefungen/)?[^/]+\.js$' | sed 's#^pruefungen/##; s#\.js$##' | grep -vE '^(zufall|zuordnung)$')
+    # dazu die Prüfungen, die zu den geänderten Stellen in quelle/ gehören (zuordnung.js)
+    zugeordnet=$(node zuordnung.js 2>/dev/null)
+    auswahl=" $GRUND $(echo $geaendert) $zugeordnet "
     echo "Schnelllauf: $auswahl" ;;
   --nur) auswahl=" ${2//,/ } " ;;
 esac
@@ -55,7 +59,7 @@ neu() { namen+=("$1"); shift; aufrufe+=("$*"); }
 for f in *.js; do
   gewaehlt "${f%.js}" || continue
   case "$f" in
-    zufall.js) ;;
+    zufall.js|zuordnung.js) ;;
     richtungen.js) neu richtungen-ru "$f" ru; neu richtungen-de "$f" de ;;
     aufgaben-erzeugt.js) for t in 1 2 3 4; do neu "aufgaben-erzeugt-$t" "$f" $t; done ;;
     *) neu "${f%.js}" "$f" ;;
@@ -64,8 +68,8 @@ done
 
 # Langsame Läufe zuerst starten, die Ausgabe bleibt trotzdem in der Reihenfolge der Liste
 reihe=()
-for i in "${!namen[@]}"; do case "${namen[$i]}" in aufgaben-erzeugt-*|speicher-beschaedigt|einstufungstest|pc-design|klickdurchlauf) reihe+=("$i") ;; esac; done
-for i in "${!namen[@]}"; do case "${namen[$i]}" in aufgaben-erzeugt-*|speicher-beschaedigt|einstufungstest|pc-design|klickdurchlauf) ;; *) reihe+=("$i") ;; esac; done
+for i in "${!namen[@]}"; do case "${namen[$i]}" in runden-*|aufgaben-erzeugt-*|speicher-beschaedigt|einstufungstest|pc-design|klickdurchlauf) reihe+=("$i") ;; esac; done
+for i in "${!namen[@]}"; do case "${namen[$i]}" in runden-*|aufgaben-erzeugt-*|speicher-beschaedigt|einstufungstest|pc-design|klickdurchlauf) ;; *) reihe+=("$i") ;; esac; done
 
 gedruckt=0
 drucke() { while [ $gedruckt -lt ${#namen[@]} ] && [ -f "$tmp/$gedruckt.txt" ]; do cat "$tmp/$gedruckt.txt"; gedruckt=$((gedruckt + 1)); done; }
