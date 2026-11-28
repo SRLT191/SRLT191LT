@@ -75,6 +75,8 @@ Die Einzelheiten (Aufbau, gegen den geprüft wird, und was jeder Befehl prüft) 
 
 Vorgemerktes steht seit 28.11.2026 als GitHub-Issue mit Label `vorgemerkt` (dazu ein Bereichslabel); wird erst nach ausdrücklichem Auftrag umgesetzt. Ein Pull Request, der eine Vormerkung erledigt, schließt das Issue mit „Erledigt #n“ in der Beschreibung.
 
+Übernommen am 28.11.: #232 Grammatik B1–C1 · #233 fällige Wörter wieder offen · #234 Substantivkategorien nach Stufe sortieren · #235 Wortschatz-Lücken A1/A2 · #236 neue Kategorien und Kurzformen · #237 Englisch · #238 Präpositionen-Drill вследствие/согласно/вопреки · #239 weitere Texte · #240 Textthemen · #241 kleineres Speicherformat. Liste: https://github.com/srlt191/SRLT191LT/issues?q=is%3Aopen+label%3Avorgemerkt
+
 ## Feste Regeln
 
 Die festen Regeln stehen in `CLAUDE.md` (wird von Claude bei jeder Sitzung automatisch gelesen).

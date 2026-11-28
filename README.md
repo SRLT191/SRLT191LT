@@ -44,7 +44,8 @@ Der Lernstand liegt **nur im Browser** (localStorage) – nicht in diesem Reposi
 bash pruefungen/setup.sh # npm install + Chromium (nimmt ein vorhandenes, wenn kein Download geht)
 cd pruefungen
 npm test                 # fester Startwert 1
-bash alle.sh --schnell   # Grundprüfungen + die im Zweig geänderten Prüfungen
+bash alle.sh --schnell   # Grundprüfungen + geänderte Prüfungen + Prüfungen zu den geänderten Stellen in quelle/
+node zuordnung.js        # zeigt, welche Prüfungen zu den Änderungen gehören
 bash alle.sh --nur zahlen,sperrliste
 node zahlen.js --schreiben  # Zahlen in README und Wartungsplan aus der App eintragen
 SEED=48213 npm test      # einen gemeldeten Startwert nachstellen
@@ -53,7 +54,18 @@ SEED=zufall npm test     # neuen Startwert ziehen
 
 ## Arbeitsweise
 
-Siehe `WARTUNGSPLAN.md` (Prüfbefehle, wann welcher Befehl), `CLAUDE.md` (feste Regeln) und `CHANGELOG.md` (was wann gebaut wurde). Änderungen kommen über einen eigenen Zweig und einen Pull Request; eingebaut wird erst nach Bestätigung.
+Siehe `WARTUNGSPLAN.md` (Prüfbefehle, wann welcher Befehl; Einzelheiten je Bereich in `wartung/`), `CLAUDE.md` (feste Regeln) und das Änderungsprotokoll (`node werkzeuge/changelog.js`: Einträge je Zweig in `changelog/`, Archiv bis 28.11.2026 in `CHANGELOG.md`). Vormerkungen sind Issues mit Label `vorgemerkt`. Änderungen kommen über einen eigenen Zweig und einen Pull Request; eingebaut wird erst nach Bestätigung.
+
+Helfer in `werkzeuge/`:
+
+```bash
+node werkzeuge/neue-woerter.js eintrag.txt              # Probe: zeigt, was eingetragen würde
+node werkzeuge/neue-woerter.js eintrag.txt --schreiben  # Wortschatz + Beispielsatz + Stufe, dann bauen
+node werkzeuge/changelog.js --neu "Titel"               # Protokolleintrag für diesen Zweig anlegen
+node werkzeuge/changelog.js --letzte 5                  # letzte Einträge lesen
+```
+
+In Claude-Sitzungen mit dem Repository gibt es die Prüfbefehle auch als Slash-Befehle (`.claude/commands/`), und die Prüfungen werden beim Start von selbst eingerichtet.
 
 ## Quellen
 
