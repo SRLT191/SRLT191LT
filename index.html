@@ -12205,7 +12205,6 @@ const SENTENCE_OVERRIDES = {
 
   // Medizin (Lückenschluss)
   "диагностика": [ { ru: '___ заняла много времени.',     de: 'Die ___ hat lange gedauert.', isAI: true } ],
-  "стоматолог": [ { ru: '___ лечит зубы.',                de: 'Der ___ behandelt Zähne.', isAI: true } ],
   "операция":   [ { ru: '___ прошла успешно.',            de: 'Die ___ verlief erfolgreich.', isAI: true } ],
   "кашель":     [ { ru: '___ не проходит уже неделю.',    de: 'Der ___ geht seit einer Woche nicht weg.', isAI: true } ],
   "аллергия":   [ { ru: 'У меня ___ на кошек.',           de: 'Ich habe eine ___ gegen Katzen.', isAI: true } ],
@@ -12933,7 +12932,6 @@ const SENTENCE_OVERRIDES = {
   "инвентаризация": [ { ru: '___ проходит раз в год.',    de: 'Die ___ findet einmal im Jahr statt.', isAI: true } ],
   "сортировка": [ { ru: '___ товаров занимает время.',    de: 'Die ___ der Ware braucht Zeit.', isAI: true } ],
   "стеллаж":    [ { ru: '___ полон коробок.',             de: 'Das ___ ist voller Kartons.', isAI: true } ],
-  "кладовщик":  [ { ru: '___ проверяет запасы.',          de: 'Der ___ überprüft die Bestände.', isAI: true } ],
   "отгрузка":   [ { ru: '___ запланирована на завтра.',   de: 'Der ___ ist für morgen geplant.', isAI: true } ],
   "экспедитор": [ { ru: '___ организует доставку.',       de: 'Der ___ organisiert die Lieferung.', isAI: true } ],
   "остаток":    [ { ru: '___ товара небольшой.',          de: 'Der ___ der Ware ist gering.', isAI: true } ],
@@ -15340,14 +15338,14 @@ const SENTENCE_PAIRS = [
   { ru: 'Мой свёкор — врач.', de: 'Mein Schwiegervater ist Arzt.', targets: ['свёкор'] },
   { ru: 'Это моя мачеха.', de: 'Das ist meine Stiefmutter.', targets: ['мачеха'] },
   { ru: 'Мой отчим работает в банке.', de: 'Mein Stiefvater arbeitet bei der Bank.', targets: ['отчим'] },
-  { ru: 'Сахар сладкий, соль солёная, а специя острая.', de: 'Zucker ist süß, Salz ist salzig, und ein Gewürz ist scharf.', targets: ['сахар', 'специя'] },
+  { ru: 'Сахар сладкий, соль солёная, а специя острая.', de: 'Zucker ist süß, Salz ist salzig, und ein Gewürz ist scharf.', targets: ['специя'] },
   { ru: 'Утром я пью чай, кофе или сок.', de: 'Am Morgen trinke ich Tee, Kaffee oder Saft.', targets: ['чай', 'кофе', 'сок'] },
   { ru: 'Вода — самый полезный напиток.', de: 'Wasser ist das gesündeste Getränk.', targets: ['вода', 'напиток'] },
   { ru: 'В супе есть лук, морковь, капуста и чеснок.', de: 'In der Suppe sind Zwiebel, Karotte, Kohl und Knoblauch.', targets: ['лук', 'морковь', 'капуста', 'чеснок'] },
   { ru: 'Груша, клубника и арбуз — сладкие.', de: 'Birne, Erdbeere und Wassermelone sind süß.', targets: ['груша', 'клубника', 'арбуз'] },
   { ru: 'На столе лежат ложка, вилка и тарелка.', de: 'Auf dem Tisch liegen Löffel, Gabel und Teller.', targets: ['ложка', 'вилка', 'тарелка'] },
   { ru: 'Кастрюля и сковорода стоят на плите.', de: 'Der Topf und die Pfanne stehen auf dem Herd.', targets: ['кастрюля', 'сковорода'] },
-  { ru: 'Масло, сметана и варенье стоят в холодильнике.', de: 'Butter, Schmand und Marmelade stehen im Kühlschrank.', targets: ['масло', 'сметана', 'варенье'] },
+  { ru: 'Масло, сметана и варенье стоят в холодильнике.', de: 'Butter, Schmand und Marmelade stehen im Kühlschrank.', targets: ['сметана', 'варенье'] },
   { ru: 'Официант несёт блюдо: большая порция и вкусный гарнир.', de: 'Der Kellner bringt das Gericht: eine große Portion und eine leckere Beilage.', targets: ['блюдо', 'порция', 'гарнир'] },
   { ru: 'В тесто не кладут уксус.', de: 'In den Teig kommt kein Essig.', targets: ['тесто', 'уксус'] },
   // Kleidung — Sammelsätze
@@ -16190,6 +16188,10 @@ const SENTENCE_PAIRS = [
   { ru: 'Дети любят макароны.', de: 'Kinder mögen Nudeln.', targets: ['макароны'] },
   { ru: 'Помидор красный.', de: 'Die Tomate ist rot.', targets: ['помидор'] },
   { ru: 'Где соль?', de: 'Wo ist das Salz?', targets: ['соль'] },
+  { ru: 'Мой брат – кладовщик.', de: 'Mein Bruder ist Lagerist.', targets: ['кладовщик'] },
+  { ru: 'Мой стоматолог очень хороший.', de: 'Mein Zahnarzt ist sehr gut.', targets: ['стоматолог'] },
+  { ru: 'Масло на столе.', de: 'Die Butter ist auf dem Tisch.', targets: ['масло'] },
+  { ru: 'Где сахар?', de: 'Wo ist der Zucker?', targets: ['сахар'] },
 ];
 
 let mcOptions = []; // aktuell angezeigte MC-Optionen
