@@ -4,6 +4,11 @@ Was wann gebaut wurde und welche Prüfung in `pruefungen/` es absichert.
 
 **Neue Einträge stehen seit 28.11.2026 in `changelog/`** – eine Datei je Zweig (`changelog/JJJJ-MM-TT-zweig.md`, anlegen mit `node werkzeuge/changelog.js --neu "Titel"`), damit offene Pull Requests sich nicht gegenseitig blockieren. Diese Datei hier bleibt das Archiv bis dahin und wird nicht mehr ergänzt. Das ganze Protokoll, neueste zuerst: `node werkzeuge/changelog.js` (oder `--letzte 5`).
 
+## 28.11.2026 – Rektion: Rückmeldung mit kurzem Vergleich
+
+- Rückmeldung nach der Antwort: Vergleich wie in der Liste nur noch als deutsche Wendung mit ≠ („dt. warten auf + Akk.“) und nur bei abweichender Rektion; bei gleicher Rektion entfällt die Zeile („Deutsch: … – wie im Deutschen“ fällt weg). Hinweis bei нравиться bleibt. Erklärung angepasst; rkVergleichKurz entfernt.
+- Prüfung: rektion-verbesserungen (Checks angepasst und ergänzt). PR #PRNR
+
 ## 28.11.2026 – Rektion: Gegenstück hält den Fall-Filter ein
 
 - Verwechslungspaare: Nach einem Fehler kam das Gegenstück auch dann, wenn es nicht zum gewählten Fall passte (Filter Dat./Gen./Akk. → разговаривать с + Instr. als Gegenstück zu слушать). Jetzt nur noch, wenn es zum Filter (Fall, nur ≠ Deutsch) passt. Erklärung ergänzt.

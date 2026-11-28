@@ -49,18 +49,17 @@ function rektionExampleTeile(x) {
   return { vor: x.v + ' ' + (o.prep ? rkPrep(o.prep, form) + ' ' : ''), n, form };
 }
 function rektionExample(x) { const t = rektionExampleTeile(x); return t ? t.vor + t.form : (x.bsp || ''); }
-// Rückmeldung in drei kurzen Zeilen (14.11.): Regel · Vergleich mit dem Deutschen · Beispiel zum Antippen (liest vor)
+// Rückmeldung in drei kurzen Zeilen (14.11.): Regel · Vergleich mit dem Deutschen (seit 28.11. nur bei ≠) · Beispiel zum Antippen (liest vor)
 function rektionExplain(x, mitBeispiel, eigenes) {
-  const o = rkOpt(x.r), bsp = eigenes || (mitBeispiel ? rektionExample(x) : x.bsp);
+  const o = rkOpt(x.r), bsp = eigenes || (mitBeispiel ? rektionExample(x) : x.bsp), vgl = rkListVergleich(x);
   return '<span class="rk-fb"><span class="rk-fb-regel"><b lang="ru">' + x.v + '</b> + ' + (o.prep ? '<span lang="ru">' + o.prep + '</span> + ' : '') + RK_KASUS_NAME[o.kasus]
     + ' <span class="rk-fb-de">· ' + htmlEsc(x.de) + '</span></span>'
-    + '<span class="rk-fb-vgl">' + (rkAnders(x) ? '<span class="rkl-anders">≠ Deutsch</span>' + rkVergleichKurz(x) : 'Deutsch: ' + x.dt) + '</span>'
+    + (vgl ? '<span class="rk-fb-vgl">' + (rkAnders(x) ? '<span class="rkl-anders" title="Rektion anders als im Deutschen">≠</span>' : '') + vgl + '</span>' : '')   // 28.11.: kurz wie in der Liste, bei gleicher Rektion keine Zeile
     + (bsp ? '<button type="button" class="rk-fb-bsp" lang="ru" title="Anhören" onmousedown="event.preventDefault()" onclick="speak(this.dataset.t)" data-t="' + htmlEsc(bsp) + '"><i class="ti ti-volume"></i> ' + htmlEsc(bsp) + '</button>' : '')
     + '</span>';
 }
 // Rektion anders als im Deutschen? (aus dem Vergleichstext)
 function rkAnders(x) { return /anders als im Deutschen|Russisch/.test(x.dt); }
-function rkVergleichKurz(x) { return x.dt.replace(/ – (wie im Deutschen|anders als im Deutschen)$/, ''); }
 // Liste (28.11.): Vergleich nur als deutsche Wendung – „dt. warten auf + Akk.“, „dt. jemandem danken (Dat.)“
 function rkListVergleich(x) {
   const m = /^(.*?)(?: – (.*))?$/.exec(x.dt), haupt = m[1], rest = m[2] || '';
