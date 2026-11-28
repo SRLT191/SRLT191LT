@@ -37,7 +37,7 @@ pruefe() {  # $1 Nummer, $2 Name, Rest: Datei und Argumente
 
 # Auswahl: --schnell = Grundprüfungen + in diesem Zweig geänderte/neue Prüfungen (gegen origin/main);
 #          --nur a,b = nur diese Prüfungen (Dateinamen ohne .js). Ohne Angabe: alle.
-GRUND="funktionen knopf-handler schutzschild sperrliste symbole zahlen sicherheit speicher-beschaedigt"
+GRUND="gebaut funktionen knopf-handler schutzschild sperrliste symbole zahlen sicherheit speicher-beschaedigt"
 auswahl=""
 case "$1" in
   --schnell)

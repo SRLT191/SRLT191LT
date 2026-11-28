@@ -3,6 +3,11 @@
 Was wann gebaut wurde und welche Prüfung in `pruefungen/` es absichert. Neue Einträge oben anfügen: Datum, kurz was, Prüfung in Klammern, PR-Nummer.
 Der `WARTUNGSPLAN.md` enthält nur noch Befehle, Regeln und das Grundgerüst.
 
+## 28.11.2026 – index.html aus quelle/ gebaut
+
+- `index.html` (33.909 Zeilen) in 32 Teile unter `quelle/` aufgeteilt: Kopf, Stile, Oberfläche, Abschluss und 28 JS-Teile (11 mit Daten, 17 mit Code), geschnitten an Deklarationsgrenzen, Reihenfolge unverändert. `node bauen.js` setzt sie wieder zusammen; das erste Bauergebnis ist Byte für Byte gleich der vorherigen Datei (gebaut).
+- Prüfung `gebaut`: index.html entspricht quelle/, jeder JS-Teil für sich syntaktisch gültig, Teile fortlaufend nummeriert; läuft auch im Schnelllauf.
+
 ## 28.11.2026 – Arbeitsablauf
 
 - Wartungsplan entschlackt: Verlauf (Liste in „Überprüfe alle Funktionen“, Gesamtprüfung 16.11.) nach `CHANGELOG.md`, feste Regeln nach `CLAUDE.md`; der Plan im Repository ist die einzige Fassung, das Projektdokument nur noch ein Verweis.

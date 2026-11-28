@@ -1,6 +1,6 @@
 # Russisch Sprachtool – Arbeitsregeln für Claude
 
-Der Besitzer schreibt Deutsch, knapp und oft mit Tippfehlern; antworte auf Deutsch. Die App ist eine einzige Datei `index.html` (GitHub Pages aus `main`). Prüfbefehle („Überprüfe …“, „Prüfe …“, „Mach eine Gesamtprüfung“) stehen in `WARTUNGSPLAN.md`, der Verlauf steht in `CHANGELOG.md`.
+Der Besitzer schreibt Deutsch, knapp und oft mit Tippfehlern; antworte auf Deutsch. Die App ist eine einzige Datei `index.html` (GitHub Pages aus `main`), gebaut aus den Teilen in `quelle/`: **bearbeitet wird nur `quelle/`, danach `node bauen.js`** – nie `index.html` direkt (Prüfung `gebaut`). Daten liegen in `quelle/js/NN-daten-*.js` (Wortschatz, Beispielsätze, Stufen, Texte, Tabellen …), Code in den übrigen `quelle/js/NN-*.js`; alle JS-Teile bilden zusammen ein Skript in der Reihenfolge ihrer Nummer, Stile in `quelle/01-stil.css`, Oberfläche in `quelle/02-koerper.html`. Prüfbefehle („Überprüfe …“, „Prüfe …“, „Mach eine Gesamtprüfung“) stehen in `WARTUNGSPLAN.md`, der Verlauf steht in `CHANGELOG.md`.
 
 ## Ablauf jeder Änderung
 
@@ -8,10 +8,11 @@ Der Besitzer schreibt Deutsch, knapp und oft mit Tippfehlern; antworte auf Deuts
 2. Eigener Zweig von `main` mit sprechendem Namen (z. B. `adverbien-plus3`). Nie direkt nach `main` pushen, kein Force-Push, nie selbst mergen – das macht nur der Besitzer.
 3. Vorschläge (Wörter, Übersetzungen, Sätze, Texte, Umbauten) erst im Chat bestätigen lassen, dann einbauen. Nur das Bestätigte eintragen, nichts dazuerfinden.
 4. Vor einem Umbau eine Sicherungskopie (`*.backup*.html`, steht in `.gitignore`).
-5. Prüfen: während der Arbeit `bash pruefungen/alle.sh --schnell` (nur die zur Änderung passenden Prüfungen), vor dem Pull Request einmal ganz `bash pruefungen/alle.sh`. `node --check` allein reicht nie. Nach einem Umbau Funktionsliste und Knopf-Handler mit der Sicherungskopie vergleichen (Prüfung `knopf-handler`).
-6. Zahlen in README und Wartungsplan: `node pruefungen/zahlen.js --schreiben` (die Prüfung `zahlen` meldet veraltete Zahlen).
-7. Eine neue Funktion bekommt eine eigene Prüfung in `pruefungen/`; ein neues Werkzeug wird sofort in alle Prüfskripte eingetragen.
-8. Eintrag oben in `CHANGELOG.md` (Datum, was, Prüfung, PR), dann Pull Request. Selbst verursachte Fehler im Bericht nennen, auch wenn sie schon behoben sind.
+5. Nach jeder Änderung in `quelle/`: `node bauen.js` (vor dem Prüfen, sonst prüfen die Prüfungen den alten Stand). Ein neuer JS-Teil beginnt an einer Deklarationsgrenze, bekommt die passende Nummer und die folgenden rücken nach.
+6. Prüfen: während der Arbeit `bash pruefungen/alle.sh --schnell` (nur die zur Änderung passenden Prüfungen), vor dem Pull Request einmal ganz `bash pruefungen/alle.sh`. `node --check` allein reicht nie. Nach einem Umbau Funktionsliste und Knopf-Handler mit der Sicherungskopie vergleichen (Prüfung `knopf-handler`).
+7. Zahlen in README und Wartungsplan: `node pruefungen/zahlen.js --schreiben` (die Prüfung `zahlen` meldet veraltete Zahlen).
+8. Eine neue Funktion bekommt eine eigene Prüfung in `pruefungen/`; ein neues Werkzeug wird sofort in alle Prüfskripte eingetragen.
+9. Eintrag oben in `CHANGELOG.md` (Datum, was, Prüfung, PR), dann Pull Request. Selbst verursachte Fehler im Bericht nennen, auch wenn sie schon behoben sind.
 
 ## Inhalt
 
