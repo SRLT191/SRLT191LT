@@ -185,7 +185,8 @@ function renderReading() {
   const el = document.getElementById('reading-body'); if (!el) return;
   const t = readState.id ? readingText(readState.id) : null;
   const rv = document.getElementById('reading-view'); if (rv) rv.classList.toggle('rd-liste', !t);
-  if (!t) { readState.id = null; el.innerHTML = readingListHtml(); return; }
+  if (!t) { readState.id = null; readState.vorab = null; el.innerHTML = readingListHtml(); return; }
+  if (readState.vorab) { el.innerHTML = readVorabHtml(t); return; }
   el.innerHTML = readingTextHtml(t);
   if (readState.modus === 'hoer' && readState.autoHoer && !readState.offen && !readState.ende) { readState.autoHoer = false; setTimeout(readSpeak, 120); }
 }
@@ -224,7 +225,9 @@ function readingListHtml() {
     + '<button type="button" class="conj-info-btn rd-info-btn" onclick="readState.info = !readState.info; renderReading()" aria-expanded="' + info + '" aria-controls="rd-intro" title="Was ist das?" aria-label="Erklärung ' + (info ? 'ausblenden' : 'zeigen') + '"><i class="ti ti-info-circle"></i></button></span>'
     + '<span class="rd-prog">' + (texte.length ? gelesen + ' von ' + texte.length + ' ' + (modus === 'hoer' ? 'gehört' : modus === 'de' ? 'übersetzt' : 'gelesen') : '') + '</span></div><div class="overlay-body">'
     + (info ? '<p class="rd-intro" id="rd-intro">Kurze Texte, nach Sprachniveau geordnet. <strong>Lesen:</strong> du übersetzt Satz für Satz ins Deutsche, <strong>Übersetzen:</strong> vom Deutschen ins Russische, <strong>Hören:</strong> du hörst den Satz, ohne ihn zu sehen. Jede Übungsart hat eigene Texte. Danach vergleichst du mit der Lösung und bewertest dich selbst. Wörter im aktuellen Satz kannst du antippen.</p>' : '')
-    + readModusSeg() + weiter
+    + readModusSeg()
+    + (modus === 'hoer' ? '<label class="rd-vorab-schalter"><input type="checkbox"' + (readVorabAn() ? ' checked' : '') + ' onchange="setReadVorab(this.checked)"> Hörtexte zuerst einmal ganz anhören</label>' : '')
+    + weiter
     + (stufen.length ? '<div class="rd-spalten">' + stufen.map(g => { const gl = g.ts.filter(t => readingStand(t, m).d).length;
         return '<section class="rd-gruppe"><h3 class="rd-stufe" data-lv="' + g.l + '">' + lvlBadge(g.l) + '<small>' + gl + ' von ' + g.ts.length + (g.ts.length === 1 ? ' Text' : ' Texten') + ' gelesen</small>'
         + (mein >= 0 && LEVELS.indexOf(g.l) > mein ? '<span class="rd-ausblick">über deinem Niveau</span>' : '') + '</h3>' + g.ts.map(karte).join('') + '</section>'; }).join('') + '</div>'
@@ -310,6 +313,7 @@ function openText(id) {
   if (textArt(t) === 'hoer' && !AUDIO_SUPPORTED) return;
   if (readState.modus !== textArt(t)) { readState.modus = textArt(t); readModusMerken(readState.modus); }
   Object.assign(readState, { id, i: offen >= 0 ? offen : 0, offen: false, ende: false, ganz: false, eigene: {}, wort: null, autoHoer: true });
+  readState.vorab = null; if (!st.bew) readVorabStart(t);
   const m = loadReading(); m[id] = Object.assign({ s: {}, d: 0 }, m[id], { z: Date.now() }); saveReading(m);
   renderReading(); readFokus();
 }
@@ -341,7 +345,7 @@ function readRate(ok) {
 function readNeu() {
   const t = readingText(readState.id); if (!t) return;
   const m = loadReading(), k = t.id; m[k] = Object.assign({ d: 0 }, m[k], { s: {}, z: Date.now() }); delete m[k].w; saveReading(m);
-  Object.assign(readState, { i: 0, offen: false, ende: false, eigene: {}, wort: null, autoHoer: true }); renderReading(); readFokus();
+  Object.assign(readState, { i: 0, offen: false, ende: false, eigene: {}, wort: null, autoHoer: true }); readVorabStart(t); renderReading(); readFokus();
 }
 function readWiederholen() {
   const t = readingText(readState.id); if (!t) return;
@@ -351,8 +355,51 @@ function readWiederholen() {
   Object.assign(readState, { i: i >= 0 ? i : 0, offen: false, ende: false, eigene: {}, wort: null, autoHoer: true }); renderReading(); readFokus();
 }
 function toggleReadGanz() { readState.ganz = !readState.ganz; renderReading(); }
-function readSpeak(langsam) { const t = readingText(readState.id); if (t && t.saetze[readState.i]) speak(t.saetze[readState.i].ru, langsam === true ? Math.max(0.5, speakRate * 0.7) : undefined); }
-function readSpeakAll() { const t = readingText(readState.id); if (t) speak(t.saetze.map(x => x.ru).join(' ')); }
+function readSpeak(langsam) {
+  const t = readingText(readState.id), s = t && t.saetze[readState.i]; if (!s) return;
+  const rate = langsam === true ? Math.max(0.5, speakRate * 0.7) : undefined;
+  if (s.sp && typeof hoerKette === 'function') hoerKette(satzTeile(s).map(x => ({ t: x.t, v2: x.v2, pause: 150 })), { rate });   // Dialog: zweite Stimme (29.11.)
+  else speak(s.ru, rate);
+}
+function readSpeakAll() {
+  const t = readingText(readState.id); if (!t) return;
+  if (hatDialog(t) && typeof hoerKette === 'function') hoerKette(textKette(t));   // nur Texte mit Dialog werden in Stücken gelesen
+  else speak(t.saetze.map(x => x.ru).join(' '));
+}
+// ── Hörtexte zuerst einmal ganz anhören (29.11.) ──
+// Beim Öffnen eines noch nicht begonnenen Hörtexts (und bei „Nochmal von vorn“) läuft der Text erst am Stück,
+// ohne Anzeige; danach Satz für Satz wie bisher. Abschaltbar (Speicher vokabeltrainer-texte-vorab, '0' = aus).
+const READ_VORAB_KEY = 'vokabeltrainer-texte-vorab';
+function readVorabAn() { try { return localStorage.getItem(READ_VORAB_KEY) !== '0'; } catch (e) { return true; } }
+function setReadVorab(an) { try { localStorage.setItem(READ_VORAB_KEY, an ? '1' : '0'); } catch (e) {} renderReading(); }
+function readVorabStart(t) { readState.vorab = textArt(t) === 'hoer' && readVorabAn() && AUDIO_SUPPORTED ? { i: 0, laeuft: false, pause: false, fertig: false } : null; }
+function readVorabHtml(t) {
+  const v = readState.vorab, n = t.saetze.length;
+  const knopf = v.laeuft
+    ? '<button type="button" class="tool-btn tool-btn-primary hq-play" id="rd-vorab-play" onclick="readVorabPlay()"><i class="ti ' + (v.pause ? 'ti-player-play' : 'ti-player-pause') + '"></i><span>' + (v.pause ? 'Weiter' : 'Pause') + '</span></button>'
+    : '<button type="button" class="tool-btn tool-btn-primary hq-play" id="rd-vorab-play" onclick="readVorabPlay()"><i class="ti ti-player-play"></i><span>' + (v.fertig ? 'Nochmal anhören' : 'Abspielen') + '</span></button>';
+  return '<div class="grammar-panel open" id="reading-text"><div class="grammar-panel-header"><span class="overlay-title-group"><button type="button" class="tool-btn rd-back" onclick="closeText()" title="Zurück zur Liste der Texte">← Texte</button>'
+    + '<span class="overlay-title"><span lang="ru">' + htmlEsc(t.titel) + '</span> ' + lvlBadge(t.lvl) + '</span></span><span class="rd-prog">' + n + ' Sätze</span></div>'
+    + '<div class="overlay-body"><div class="rd-art"><i class="ti ' + READ_MODI.hoer.icon + '" aria-hidden="true"></i> ' + READ_MODI.hoer.name + ' · ' + READ_MODI.hoer.lang + '</div>'
+    + '<div class="rd-vorab"><h3>Einmal ganz anhören</h3><p>Hör dir den Text erst am Stück an, ohne ihn zu sehen – was verstehst du insgesamt? Danach geht es Satz für Satz weiter.</p>'
+    + '<div class="hoer-play-row">' + knopf + '</div>'
+    + '<div class="hoer-fort" id="rd-vorab-fort"><div id="rd-vorab-n">' + (v.laeuft || v.fertig ? 'Satz ' + Math.min(n, v.i + 1) + ' von ' + n : '') + '</div><div class="hoer-fort-bar" aria-hidden="true"><i class="ok" style="width:' + (v.fertig ? 100 : Math.round(v.i / n * 100)) + '%"></i><i class="nok"></i></div><div class="hoer-fort-n"></div></div>'
+    + '<div class="rd-actions"><button type="button" class="tool-btn' + (v.fertig ? ' gt-primary' : '') + '" id="rd-vorab-weiter" onclick="readVorabWeiter()">' + (v.fertig ? 'Jetzt Satz für Satz' : 'Überspringen') + ' <i class="ti ti-arrow-right"></i> <kbd aria-hidden="true" class="gt-kbd">⏎</kbd></button></div>'
+    + '<label class="rd-vorab-schalter"><input type="checkbox" checked onchange="setReadVorab(this.checked)"> Hörtexte zuerst ganz anhören</label></div></div></div>';
+}
+function readVorabPlay() {
+  const t = readingText(readState.id), v = readState.vorab; if (!t || !v) return;
+  const fokus = () => { const b = document.getElementById('rd-vorab-play'); if (b) { try { b.focus({ preventScroll: true }); } catch (e) {} } };
+  if (v.laeuft) { v.pause = hoerKettePause(); renderReading(); fokus(); return; }
+  Object.assign(v, { laeuft: true, pause: false, fertig: false, i: 0 });
+  hoerKette(textKette(t), {
+    onTeil: it => { if (readState.vorab !== v) return; v.i = it.satz; const el = document.getElementById('rd-vorab-n'), n = t.saetze.length; if (el) el.textContent = 'Satz ' + (it.satz + 1) + ' von ' + n; const b = document.querySelector('#rd-vorab-fort .ok'); if (b) b.style.width = Math.round(it.satz / n * 100) + '%'; },
+    onEnde: () => { if (readState.vorab !== v) return; Object.assign(v, { laeuft: false, pause: false, fertig: true }); renderReading(); const w = document.getElementById('rd-vorab-weiter'); if (w) w.focus(); },
+    onAbbruch: () => { if (readState.vorab !== v) return; Object.assign(v, { laeuft: false, pause: false }); renderReading(); }
+  });
+  renderReading(); fokus();
+}
+function readVorabWeiter() { haltAllAudio(); readState.vorab = null; readState.autoHoer = true; renderReading(); readFokus(); }
 // Wörter dieses Texts als eigene Runde in den Vokabeln (wie „Fällige“ und „Oft falsch“)
 let textPoolTitel = '';
 function readWoerterUeben(id) {
@@ -390,6 +437,12 @@ function keyReading(e) {
     }
     return false;
   }
+  if (readState.vorab) {   // „Einmal ganz anhören“: Enter weiter, 4 / Leertaste abspielen bzw. Pause
+    if (imFeld) return false;
+    if (e.key === 'Enter' && !(el && el.closest && el.closest('button'))) { e.preventDefault(); if (!e.repeat) readVorabWeiter(); return true; }
+    if ((e.key === '4' || e.key === ' ') && !(el && el.closest && el.closest('button'))) { e.preventDefault(); if (!e.repeat) readVorabPlay(); return true; }
+    return false;
+  }
   if (readState.ende) return false;
   if (e.key === 'Enter' && !e.shiftKey && !readState.offen && (tag === 'textarea' || tag === 'body' || !el || !el.closest || !el.closest('button, a'))) { e.preventDefault(); if (!e.repeat) readZeigen(); return true; }
   if (imFeld) return false;
@@ -410,9 +463,15 @@ function showListeningPanel(name) {
   document.getElementById('lchip-hoertrainer').classList.toggle('active', name === 'hoertrainer');
   document.getElementById('lchip-dictation').classList.toggle('active', name === 'dictation');
   document.getElementById('lchip-hearquiz').classList.toggle('active', name === 'hearquiz');
+  ['zahlen', 'laute'].forEach(n => {   // 29.11.: Zahlen hören, Laute unterscheiden
+    document.getElementById('listening-' + n).classList.toggle('open', name === n);
+    document.getElementById('lchip-' + n).classList.toggle('active', name === n);
+  });
   try { localStorage.setItem(LISTENING_PANEL_KEY, name); } catch (e) {}
   if (name === 'hoertrainer') openHoertrainer();
   else if (name === 'hearquiz') openHearquiz();
+  else if (name === 'zahlen') openZahlen();
+  else if (name === 'laute') openLaute();
   else openDictation();
 }
 

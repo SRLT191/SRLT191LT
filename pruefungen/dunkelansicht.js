@@ -57,7 +57,7 @@ const FILE = 'file://' + (process.argv[2] || APP_PATH);
       steps.push(['Textverständnis Text', () => { setAppView('reading'); openText(probeText()); }]);
       steps.push(['Textverständnis Übersetzung', () => { setAppView('reading'); openText(probeText()); readZeigen(); toggleReadGanz(); }]);
       steps.push(['Textverständnis Abschluss', () => { setAppView('reading'); openText(probeText()); readNeu(); readZeigen(); readRate(false); readZeigen(); readRate(true); }]);
-      ['hoertrainer','dictation','hearquiz'].forEach(n => steps.push(['Hören ' + n, () => { setAppView('listening'); showListeningPanel(n); }]));
+      ['hoertrainer','dictation','hearquiz','zahlen','laute'].forEach(n => steps.push(['Hören ' + n, () => { setAppView('listening'); showListeningPanel(n); }]));
       steps.push(['Diktat geprüft', () => { document.getElementById('dictation-input').value = 'нет да'; checkDictation(); }]);
       const dialogs = [['Einstellungen', "openSettings(); document.querySelectorAll('.set-sec').forEach(s => s.classList.add('open', 'active'))", 'overlay-settings'], ['Kürzel', 'openShortcuts()', 'overlay-settings'], ['Vokabelliste', 'openVocabList()', 'overlay-vocab'], ['Kategorien', 'openCategoryPicker()', 'overlay-categories'], ['Wortansicht', 'openWordDetail(currentWord)', 'overlay-worddetail'], ['Runde', 'openSessionSummary()', 'overlay-session'], ['Verbliste', "setAppView('grammar');showGrammarPanel('conjugate');openFormPicker('conj')", 'overlay-formpicker'], ['Stufen', 'openLevelOverview()', 'overlay-levels'], ['Einstufung', 'openPlacement();startPlacement()', 'overlay-placement'], ['Alphabet', 'openAlphabet()', 'overlay-alphabet'], ['Alphabet A–Я', "setAlphaOrder('abc')", 'overlay-alphabet']];
       return (async () => {

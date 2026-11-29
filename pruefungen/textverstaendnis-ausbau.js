@@ -48,7 +48,7 @@ const { chromium } = require('playwright');
     readZeigen(); out.deLoesung = [(body.querySelector('.rd-loesung-ru') || {}).textContent, body.querySelectorAll('.rd-loesung .rd-w').length > 0];
     readRate(true);
     // Hören: eigene Texte
-    closeText(); setReadModus('hoer'); openText('probe-hoer');
+    closeText(); setReadModus('hoer'); openText('probe-hoer'); if (readState.vorab) readVorabWeiter();   // seit 29.11. erst „Einmal ganz anhören“
     gesprochen.length = 0;
     out.hoer = [body.querySelectorAll('.rd-s.verdeckt').length, !!body.querySelector('.rd-hoer-btn'), body.querySelector('.rd-s.cur').getAttribute('aria-label')];
     taste('4'); out.vorgelesen = gesprochen.map(x => x[0]).pop() === 'Это кот.';
