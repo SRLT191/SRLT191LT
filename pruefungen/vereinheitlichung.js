@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
   await p.goto('file://' + APP_PATH); await p.waitForTimeout(400);
   const r = await p.evaluate(() => {
     const out = {}; setAppView('grammar'); updateGrammarTileProgress(); updateGtSettingsSummary();
-    const RUNDE = ['aspect', 'motion', 'transform', 'rektion', 'caseform', 'numnoun', 'gender', 'caseadj', 'adjform', 'pronform', 'casedrill', 'wordgroup', 'sentencebuild'];
+    const RUNDE = ['aspect', 'motion', 'transform', 'rektion', 'caseform', 'numnoun', 'gender', 'caseadj', 'adjform', 'pronform', 'ni', 'casedrill', 'wordgroup', 'sentencebuild'];
     out.runden = []; out.menue = []; out.hilfe = []; out.label = []; out.sum = []; out.breit = [];
     GRAMMAR_PANELS.forEach(n => {
       GRAMMAR_PANEL_OPENERS[n](); const pn = document.getElementById('overlay-' + n);
@@ -43,8 +43,8 @@ const { chromium } = require('playwright');
     toggleTransformReg(); openTransform(); if (!transformState.queue.every(transformIstRegel)) reg = false; toggleTransformReg();
     out.reg = reg;
     // Abzeichen und Platzhalter
-    openPronForm(); openAdjForm(); openTransform(); openWordgroup(); for (let i = 0; i < 40 && !wgState.current.hint; i++) restartWordgroup();
-    out.chip = ['pronform', 'adjform', 'transform', 'aspect', 'wordgroup'].map(n => !!document.querySelector('#overlay-' + n + ' .cf-form-chip'));
+    openPronForm(); openNi(); openAdjForm(); openTransform(); openWordgroup(); for (let i = 0; i < 40 && !wgState.current.hint; i++) restartWordgroup();
+    out.chip = ['pronform', 'ni', 'adjform', 'transform', 'aspect', 'wordgroup'].map(n => !!document.querySelector('#overlay-' + n + ' .cf-form-chip'));
     out.platz = [document.getElementById('pronform-input').placeholder, document.getElementById('adjform-input').placeholder, document.getElementById('caseadj-input').placeholder];
     // Kurzfassung nennt Abweichung; Sitzungszeile; Muster-Abzeichen
     openCaseForm('noun'); toggleCaseFormHint('noun'); updateGtSettingsSummary(); out.sumAb = document.querySelector('#overlay-caseform .gt-settings-sum').textContent; toggleCaseFormHint('noun');

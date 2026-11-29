@@ -117,7 +117,7 @@ const FILE = 'file://' + (process.argv[2] || APP_PATH);
     }, [open, panel, reveal, checkFn, next]));
   };
   await check('G Oberkategorien', () => ev(() => {
-    setAppView('grammar'); const exp = { verb: 5, noun: 4, adj: 3, pron: 2, prep: 0, syntax: 2 }; const bad = [];
+    setAppView('grammar'); const exp = { verb: 5, noun: 4, adj: 3, pron: 3, prep: 0, syntax: 2 }; const bad = [];
     Object.keys(exp).forEach(c => { openGrammarCategory(c);
       const vis = [...document.querySelectorAll('#grammar-nav .grammar-chip')].filter(b => b.offsetParent !== null).length;
       const act = document.querySelector('#grammar-cats .grammar-chip.active');
@@ -127,7 +127,7 @@ const FILE = 'file://' + (process.argv[2] || APP_PATH);
     const n = document.querySelectorAll('#grammar-nav .grammar-chip').length;
     openPronForm(); openGrammarCategory('verb'); openGrammarCategory('pron');
     const keep = document.getElementById('overlay-pronform').classList.contains('open');
-    return { ok: !bad.length && n === 17 && keep && !document.getElementById('gchip-overview'), info: bad.join(',') + ' Werkzeuge ' + n + (keep ? '' : ' letztes Werkzeug vergessen') };
+    return { ok: !bad.length && n === 18 && keep && !document.getElementById('gchip-overview'), info: bad.join(',') + ' Werkzeuge ' + n + (keep ? '' : ' letztes Werkzeug vergessen') };
   }));
   await gtool('Konjugieren', "openConjugate()", 'overlay-conjugate', 'revealConjugationTable()', 'checkConjugationTable()', 'nextConjugationVerb()');
   await check('G Konjugieren: richtige Tabelle = alles richtig', () => ev(() => {
@@ -155,6 +155,8 @@ const FILE = 'file://' + (process.argv[2] || APP_PATH);
   await check('G Kasus Adjektive: Genus/Zahl/Fall + richtige Antwort', () => ev(() => { setCaseFormGenus('fem'); setCaseFormNumber('sg', 'adj'); setCaseFormCase('Gen.', 'adj'); const t = caseAdjState.current; const inp = document.getElementById('caseadj-input'); inp.value = t.answer; checkCaseForm('adj'); const ok = caseAdjState.correct === 1 && /weiblich/.test(t.frage) && /Genitiv/.test(t.frage); setCaseFormGenus('all'); setCaseFormNumber('mixed', 'adj'); setCaseFormCase('all', 'adj'); return { ok, info: t.word + ' → ' + t.answer }; }));
   await gtool('Pronomen umformen', "openPronForm()", 'overlay-pronform', 'revealPronForm()', 'checkPronForm()', 'nextPronForm()');
   await check('G Pronomen umformen: alle Typen + richtige Antwort', () => ev(() => { const r = []; ['case', 'prep', 'poss', 'all'].forEach(sc => { setPronFormScope(sc); const t = pronFormState.current; const inp = document.getElementById('pronform-input'); const c0 = pronFormState.correct; inp.value = t.answer; checkPronForm(); r.push(pronFormState.correct === c0 + 1); checkPronForm(); }); togglePronFormHint(); togglePronFormHint(); return { ok: r.every(Boolean), info: r.join(',') }; }));
+  await gtool('ни-Wörter', "openNi()", 'overlay-ni', 'revealNi()', 'checkNi()', 'nextNi()');
+  await check('G ни-Wörter: beide Bereiche + richtige Antwort', () => ev(() => { const r = []; ['antwort', 'form', 'all'].forEach(sc => { setNiScope(sc); const t = niState.current; const c0 = niState.correct; document.getElementById('ni-input').value = t.answer; checkNi(); r.push(niState.correct === c0 + 1 && (sc === 'all' || t.typ === sc)); checkNi(); }); return r.every(Boolean); }));
   await gtool('Wortgruppen', "openWordgroup()", 'overlay-wordgroup', 'revealWordgroup()', 'checkWordgroup()', 'nextWordgroup()');
   await check('G Wortgruppen alle Typen + Bausteine', () => ev(() => { ['adjnoun', 'detnoun', 'numadjnoun', 'prepphrase'].forEach(t => { setWgType(t); restartWordgroup(); }); setWgAnswerMode('click'); restartWordgroup(); setWgAnswerMode('type'); return true; }));
   await gtool('Satzbau', "openSentenceBuild()", 'overlay-sentencebuild', 'revealWordgroup()', 'checkWordgroup()', 'nextWordgroup()');

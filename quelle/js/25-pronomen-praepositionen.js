@@ -706,3 +706,102 @@ function revealCaseWord() {
   gtRateOffer(res, ok => caseWordBewerten(t, ok), nextCaseWord);
 }
 
+
+// ── Pronomen · ни-Wörter (29.11.2026, Inhalt bestätigt) ─────────
+// Verneint antworten: Frage → verneinte Antwort (doppelte Verneinung: ни-Wort + не vor dem Verb).
+// Form bilden: никто/ничто im Fall, mit Präposition zwischen ни und dem Pronomen (ни с кем).
+// Liste aller ни-Karten im ⋯-Menü. Daten: NI_ANTWORTEN, NI_FORMEN, NI_LISTE (24-daten-pronomen.js).
+const niState = { scope: 'all', hintVisible: true, current: null, done: 0, correct: 0, answered: false, lastCorrect: false, lastInput: '' };
+const NI_SCOPES = ['antwort', 'form'];
+const NI_SCOPE_NAME = { antwort: 'Verneint antworten', form: 'Form bilden' };
+function niTasks() {
+  return [
+    ...NI_ANTWORTEN.map((x, i) => ({ typ: 'antwort', id: 'antwort:' + i, from: x.f, say: x.f, answer: x.a, de: x.de, task: 'verneint antworten', ohneNe: !!x.ohneNe, w: x.w })),
+    ...NI_FORMEN.map(x => ({ typ: 'form', id: 'form:' + (x.p ? x.p + ':' : '') + x.von + ':' + x.k, from: (x.p ? x.p + ' + ' : '') + x.von, say: x.von,
+      answer: x.a, de: x.von === 'никто' ? 'niemand' : 'nichts', task: x.p ? 'mit Präposition (' + CF_KASUS_NAME[x.k] + ')' : CF_KASUS_NAME[x.k], p: x.p || '' })),
+  ];
+}
+function niTotal() { return niTasks().length; }
+function niPool() { return niTasks().filter(t => niState.scope === 'all' || mfHat(niState.scope, t.typ)); }
+function buildNiTask() { const pool = niPool(); return pool[Math.floor(Math.random() * pool.length)]; }
+// Satzzeichen, Groß-/Kleinschreibung und ё zählen beim Vergleich nicht
+function niNorm(s) { return normalizeYo(String(s || '').toLowerCase()).replace(/[.,!?;:–—-]/g, ' ').replace(/\s+/g, ' ').trim(); }
+// Tipp bei typischen Fehlern: не vergessen, не ohne Verb, Präposition vor ни
+function niTipp(val, t) {
+  const v = ' ' + niNorm(val) + ' ', a = ' ' + niNorm(t.answer) + ' ';
+  if (!v.trim()) return '';
+  const m = t.answer.match(/ни (\S+) (кем|ком|кого|кому|чём|чем|что|чего|чему)(?![а-яё])/);
+  if (m && v.includes(' ' + m[1] + ' ни')) return 'Die Präposition steht zwischen ни und dem Pronomen: ' + m[0] + '.';
+  if (t.ohneNe && v.includes(' не ')) return 'Ohne Verb steht kein не: ' + t.answer;
+  if (t.typ === 'antwort' && a.includes(' не ') && !v.includes(' не ')) return 'Zum ни-Wort gehört zusätzlich не vor dem Verb (doppelte Verneinung).';
+  return '';
+}
+function niExtra(t, ok) {
+  const tipp = ok === false ? niTipp(document.getElementById('ni-input').value, t) : '';
+  const note = t.ohneNe && !tipp ? 'Hier steht kein Verb – deshalb ohne не.' : '';
+  return tipp || note ? '<span class="case-tipp">' + htmlEsc(tipp || note) + '</span>' : '';
+}
+function toggleNiInfo() { const el = document.getElementById('ni-info-panel'); el.style.display = el.style.display === 'none' ? 'block' : 'none'; }
+function applyNiHint() {
+  setGtToggle(document.getElementById('ni-hint-toggle'), niState.hintVisible);
+  const el = document.getElementById('ni-de'); if (el) el.style.visibility = niState.hintVisible ? '' : 'hidden';
+}
+function toggleNiHint() { niState.hintVisible = !niState.hintVisible; saveToolSettings(); applyNiHint(); }
+function niScopeKlick(v) { setNiScope(mfKlick(niState.scope, v, NI_SCOPES)); }
+function setNiScope(v) {
+  if (!v || (v !== 'all' && !mfListe(v).every(x => NI_SCOPES.includes(x)))) v = 'all';
+  niState.scope = v;
+  mfKnoepfe(Object.fromEntries(['all', ...NI_SCOPES].map(x => [x, 'ni-scope-' + x])), v);
+  saveToolSettings();
+  restartNi();
+}
+function openNi() { niState.done = 0; niState.correct = 0; setNiScope(niState.scope); showGrammarPanel('ni'); }
+function restartNi() {
+  const st = niState;
+  st.current = gtRundeZwang('ni') || gtBesteAufgabe(buildNiTask, 'ni', x => x.id);
+  st.answered = false; st.lastCorrect = false; st.lastInput = '';
+  const t = st.current;
+  const input = document.getElementById('ni-input');
+  if (input) { input.value = ''; input.className = 'conj-input'; clearPartialFeedback(input); input.placeholder = t.typ === 'antwort' ? 'Verneinte Antwort…' : t.p ? 'Form mit Präposition…' : t.task + ' eingeben…'; }
+  const q = document.getElementById('ni-q');
+  if (q) q.innerHTML = '<span class="case-prep' + (t.typ === 'antwort' ? ' ni-satz' : '') + '" lang="ru">' + htmlEsc(t.from) + '</span>'
+    + '<span id="ni-de">' + htmlEsc(t.de) + '</span>'
+    + '<span class="cf-form-chip">' + t.task + '</span>';
+  applyNiHint();
+  document.getElementById('ni-result').textContent = '';
+  document.getElementById('ni-score').textContent = st.done ? st.correct + ' von ' + st.done + ' richtig' : '';
+  gtRundeAnzeige('ni');
+}
+const NI_DRILL = {
+  p: 'ni', st: niState, task: () => niState.current,
+  srs: () => 'ni', id: t => t.id, restart: () => restartNi(), zufall: true, extra: niExtra,
+  runde: gtRundeRegistrieren('ni', { gruppe: x => NI_SCOPE_NAME[x.typ] || x.typ, restart: () => restartNi(), panel: 'overlay-ni', q: 'ni-q', score: 'ni-score',
+    zeile: t => gtRundeZeile('<span lang="ru">' + htmlEsc(t.from) + '</span>' + (t.typ === 'form' ? ' → ' + t.task : ''), t.answer) }) && 'ni',
+};
+// Eingabe, die sich nur in Satzzeichen oder Großschreibung unterscheidet, gilt als genau richtig
+function checkNi() {
+  const t = niState.current, input = document.getElementById('ni-input');
+  if (t && input && !niState.answered && niNorm(input.value) && niNorm(input.value) === niNorm(t.answer)) input.value = t.answer;
+  gtCheck(NI_DRILL);
+}
+function revealNi() { gtReveal(NI_DRILL); }
+function nextNi() { gtNext(NI_DRILL); }
+function speakNi() { const t = niState.current; if (t) speak(niState.answered ? t.answer : t.say); }
+// Liste (⋯-Menü): alle ни-Karten mit Bedeutung und Beispielsatz
+function niListeSatz(ru) {
+  const x = NI_ANTWORTEN.find(y => y.w === ru);
+  if (x) return { ru: x.a, de: x.de };
+  const w = findVocabEntry(ru); return w ? getWordSentence(w) : null;
+}
+function openNiListe() { renderNiListe(); document.getElementById('overlay-niliste').classList.add('open'); }
+function renderNiListe() {
+  const body = document.getElementById('ni-liste-body'); if (!body) return;
+  body.innerHTML = '<section class="rkl-group">' + NI_LISTE.map(ru => {
+    const w = findVocabEntry(ru), s = niListeSatz(ru);
+    return '<div class="ppl-row"><span class="ppl-p" lang="ru">' + htmlEsc(ru) + '</span>'
+      + '<span class="ppl-de">' + htmlEsc(w ? w.de.join(', ') : '') + '</span>'
+      + '<span class="ppl-bsp"><span lang="ru">' + htmlEsc(s ? s.ru : '') + '</span>' + (s ? '<br><span class="ppl-de">' + htmlEsc(s.de) + '</span>' : '') + '</span>'
+      + (s ? '<button aria-label="Beispiel anhören" class="tool-btn gt-icon-btn" onclick="speak(' + htmlEsc(JSON.stringify(s.ru)) + ')" title="Anhören" type="button"><i class="ti ti-volume"></i></button>' : '<span></span>')
+      + '<span></span></div>';
+  }).join('') + '</section>';
+}

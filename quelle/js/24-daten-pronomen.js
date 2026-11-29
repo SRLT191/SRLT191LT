@@ -94,3 +94,38 @@ const PRONOUN_GROUPS = [
   ['весь · этот · тот', () => Object.keys(demonstrativeData)],
   ['который (B1)', () => Object.keys(relativeData)],
 ];
+
+// ── Verneinung · ни-Wörter (29.11.2026, Inhalt bestätigt) ──
+// Verneint antworten: Frage → verneinte Antwort. w = geübtes ни-Wort (Karte im Wortschatz),
+// de = deutsche Antwort (Hilfe), ohneNe = Antwort ohne не (kein Verb), alt = weitere richtige Antworten.
+const NI_ANTWORTEN = [
+  { f: 'Кто пришёл?', a: 'Никто не пришёл.', w: 'никто', de: 'Niemand ist gekommen.' },
+  { f: 'Кого ты видел?', a: 'Я никого не видел.', w: 'никто', de: 'Ich habe niemanden gesehen.' },
+  { f: 'Кому ты звонил?', a: 'Я никому не звонил.', w: 'никто', de: 'Ich habe niemanden angerufen.' },
+  { f: 'С кем ты говорил?', a: 'Я ни с кем не говорил.', w: 'никто', de: 'Ich habe mit niemandem gesprochen.' },
+  { f: 'О ком ты думаешь?', a: 'Я ни о ком не думаю.', w: 'никто', de: 'Ich denke an niemanden.' },
+  { f: 'Что ты купил?', a: 'Я ничего не купил.', w: 'ничего', de: 'Ich habe nichts gekauft.' },
+  { f: 'Чем ты занимаешься?', a: 'Я ничем не занимаюсь.', w: 'ничто', de: 'Ich beschäftige mich mit nichts.' },
+  { f: 'О чём вы говорите?', a: 'Мы ни о чём не говорим.', w: 'ничто', de: 'Wir sprechen über nichts.' },
+  { f: 'Где ты был?', a: 'Я нигде не был.', w: 'нигде', de: 'Ich war nirgends.' },
+  { f: 'Куда вы идёте?', a: 'Мы никуда не идём.', w: 'никуда', de: 'Wir gehen nirgendwohin.' },
+  { f: 'Когда ты был в Москве?', a: 'Я никогда не был в Москве.', w: 'никогда', de: 'Ich war niemals in Moskau.' },
+  { f: 'Какие у тебя вопросы?', a: 'У меня нет никаких вопросов.', w: 'никакой', de: 'Ich habe keinerlei Fragen.' },
+  { f: 'Как я могу тебе помочь?', a: 'Ты никак не можешь мне помочь.', w: 'никак', de: 'Du kannst mir auf keine Weise helfen.' },
+  { f: 'Ты устал?', a: 'Я нисколько не устал.', w: 'нисколько / ничуть', de: 'Ich bin kein bisschen müde.' },
+  { f: 'Кто пришёл – брат или сестра?', a: 'Не пришёл ни брат, ни сестра.', w: 'ни', de: 'Weder der Bruder noch die Schwester ist gekommen.' },
+  { f: 'Чья это сумка?', a: 'Это ничья сумка.', w: 'ничей', de: 'Das ist niemandes Tasche.', ohneNe: true },
+];
+// Form bilden: Vorgabe (mit Präposition „к + никто“) → Form. p = Präposition (dann steht sie zwischen ни und dem Pronomen)
+const NI_FORMEN = [
+  { von: 'никто', k: 'Gen.', a: 'никого' }, { von: 'никто', k: 'Dat.', a: 'никому' },
+  { von: 'никто', k: 'Akk.', a: 'никого' }, { von: 'никто', k: 'Instr.', a: 'никем' },
+  { von: 'ничто', k: 'Gen.', a: 'ничего' }, { von: 'ничто', k: 'Dat.', a: 'ничему' }, { von: 'ничто', k: 'Instr.', a: 'ничем' },
+  { von: 'никто', p: 'у', k: 'Gen.', a: 'ни у кого' }, { von: 'никто', p: 'к', k: 'Dat.', a: 'ни к кому' },
+  { von: 'никто', p: 'с', k: 'Instr.', a: 'ни с кем' }, { von: 'никто', p: 'о', k: 'Präp.', a: 'ни о ком' },
+  { von: 'никто', p: 'для', k: 'Gen.', a: 'ни для кого' },
+  { von: 'ничто', p: 'о', k: 'Präp.', a: 'ни о чём' }, { von: 'ничто', p: 'с', k: 'Instr.', a: 'ни с чем' },
+  { von: 'ничто', p: 'на', k: 'Akk.', a: 'ни на что' },
+];
+// Liste: alle ни-Karten in dieser Reihenfolge; Satz aus „Verneint antworten“, sonst der Beispielsatz der Karte
+const NI_LISTE = ['никто', 'ничто', 'ничего', 'никогда', 'нигде', 'никуда', 'ниоткуда', 'никакой', 'ничей', 'никак', 'нисколько / ничуть', 'ни'];
