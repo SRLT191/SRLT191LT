@@ -343,6 +343,8 @@ const FILE = 'file://' + (process.argv[2] || APP_PATH);
   await check('H Hörquiz Auswahl', () => ev(() => { setHearquizMode('choice'); restartHearquiz(); const b2 = document.querySelector('#listening-hearquiz [onclick^="answerHearquizChoice"]'); if (b2) b2.click(); return !!b2; }));
   await check('H Hörquiz Aufdecken + Zurücknehmen', () => ev(() => { setHearquizMode('flip'); restartHearquiz(); revealHearquizFlip(); rateHearquiz(true); undoHearquizRate(); setHearquizMode('type'); return true; }));
   await check('H Hörquiz DE', () => ev(() => { setHearquizLang('de'); restartHearquiz(); setHearquizLang('ru'); return true; }));
+  await check('H Zahlen hören richtig/falsch', () => ev(() => { showListeningPanel('zahlen'); setZahlenArt('preis'); const a = zlState.aktuell; document.getElementById('zl-input').value = a.soll; zahlenPruefen(); const ok1 = zlState.ok; zahlenPruefen(); document.getElementById('zl-input').value = 'x'; zahlenPruefen(); return { ok: ok1 === true && zlState.ok === false && zlState.fehler.length === 1, info: [ok1, zlState.ok].join() }; }));
+  await check('H Laute unterscheiden', () => ev(() => { showListeningPanel('laute'); const x = lauteAktuell(); lauteWahl(x.b); const r = lpState.richtig; lauteWeiter(); const y = lauteAktuell(); lauteWahl(!y.b); return { ok: r === 1 && lpState.fehler.length === 1, info: r + ' ' + lpState.fehler.length }; }));
 
   // ── Sicherung einlesen ──
   await check('S Sicherung einlesen', async () => {

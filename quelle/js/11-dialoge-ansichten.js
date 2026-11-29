@@ -423,6 +423,7 @@ function applyViewVisibility(view) {
 function haltAllAudio() {
   if (typeof htState.playing !== 'undefined') htState.playing = false;
   if (typeof htState.timer !== 'undefined') clearTimeout(htState.timer);
+  if (typeof hoerKetteStopp === 'function') hoerKetteStopp();   // Abspielkette (Dialoge, ganzer Text)
   try { speechSynthesis.cancel(); } catch (e) {}
   if (typeof setHoertrainerPlayButton === 'function') { try { setHoertrainerPlayButton(false); } catch (e) {} }
 }
@@ -440,7 +441,7 @@ function setAppView(view) {
   }
   if (view === 'listening') {
     const last = readStoredPanel(LISTENING_PANEL_KEY, 'listeningPanel');
-    showListeningPanel(['dictation','hearquiz'].includes(last) ? last : 'hoertrainer');
+    showListeningPanel(['dictation','hearquiz','zahlen','laute'].includes(last) ? last : 'hoertrainer');
   }
   if (view === 'reading') renderReading();
 }
