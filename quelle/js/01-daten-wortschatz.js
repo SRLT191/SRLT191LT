@@ -2728,7 +2728,8 @@ const vocab = {
         {ru:"хоть", tr:"chot'", de:["wenigstens","zumindest"]},
         {ru:"как раз", tr:"kak ras", de:["gerade","genau (im richtigen Moment)"]},
         {ru:"якобы", tr:"jakoby", de:["angeblich"]},
-        {ru:"вряд ли", tr:"wrjad li", de:["kaum","wohl kaum"]}
+        {ru:"вряд ли", tr:"wrjad li", de:["kaum","wohl kaum"]},
+        {ru:"ни", tr:"ni", de:["nicht einmal","weder … noch"]}
       ]
     ],
     newBlock: [],
@@ -2781,7 +2782,9 @@ const vocab = {
         {ru:"чей", tr:"tschej", de:["wessen"]},
         {ru:"нечто", tr:"netschto", de:["etwas"]},
         {ru:"иной", tr:"inoj", de:["andersartig","anders"]},
-        {ru:"ничей", tr:"nitschej", de:["niemandes"]}
+        {ru:"ничей", tr:"nitschej", de:["niemandes"]},
+        {ru:"ничего", tr:"nitschego", de:["nichts"]},
+        {ru:"никакой", tr:"nikakoj", de:["kein","keinerlei"]}
       ]
     ],
     newBlock: [],
@@ -2856,7 +2859,8 @@ const vocab = {
         {ru:"едва", tr:"jedwa", de:["kaum"]},
         {ru:"мало", tr:"malo", de:["wenig"]},
         {ru:"вполне", tr:"wpolne", de:["durchaus"]},
-        {ru:"довольно", tr:"dowol'no", de:["ziemlich"]}
+        {ru:"довольно", tr:"dowol'no", de:["ziemlich"]},
+        {ru:"нисколько / ничуть", tr:"niskol'ko / nitschut'", de:["kein bisschen"], ruAlt:["нисколько", "ничуть", "нисколько/ничуть"]}
       ]
     ],
     newBlock: [],
@@ -2905,7 +2909,10 @@ const vocab = {
         {ru:"сзади", tr:"ssadi", de:["hinten"]},
         {ru:"недалеко", tr:"nedaleko", de:["nicht weit"]},
         {ru:"сверху", tr:"swerchu", de:["oben"]},
-        {ru:"снизу", tr:"snisu", de:["unten"]}
+        {ru:"снизу", tr:"snisu", de:["unten"]},
+        {ru:"нигде", tr:"nigde", de:["nirgends"]},
+        {ru:"никуда", tr:"nikuda", de:["nirgendwohin"]},
+        {ru:"ниоткуда", tr:"niotkuda", de:["von nirgendwoher"]}
       ]
     ],
     newBlock: [],
@@ -2980,7 +2987,8 @@ const vocab = {
         {ru:"неплохо", tr:"neplocho", de:["nicht schlecht"]},
         {ru:"нарочно", tr:"narotschno", de:["absichtlich"]},
         {ru:"отдельно", tr:"otdel'no", de:["getrennt"]},
-        {ru:"молча", tr:"moltscha", de:["schweigend"]}
+        {ru:"молча", tr:"moltscha", de:["schweigend"]},
+        {ru:"никак", tr:"nikak", de:["auf keine Weise"]}
       ]
     ],
     newBlock: [],

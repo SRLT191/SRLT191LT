@@ -2469,6 +2469,15 @@ const SENTENCE_OVERRIDES = {
   "Эстония": [ { ru: '___ — самая северная страна Балтии.', de: '___ ist der nördlichste baltische Staat.', isAI: true } ],
   "Молдова":    [ { ru: '___ известна своим вином.',       de: '___ ist für seinen Wein bekannt.', isAI: true } ],
   "Узбекистан": [ { ru: '___ находится в Средней Азии.',   de: '___ liegt in Zentralasien.', isAI: true } ],
+  "нигде": [ { ru: 'Я ___ не могу найти ключ.', de: 'Ich kann den Schlüssel ___ finden.' } ],
+  "никуда": [ { ru: 'Сегодня я ___ не иду.', de: 'Heute gehe ich ___.' } ],
+  "ниоткуда": [ { ru: 'Он появился ___.', de: 'Er tauchte ___ auf.' } ],
+  "ничего": [ { ru: 'Я ___ не понимаю.', de: 'Ich verstehe ___.' } ],
+  "никакой": [ { ru: 'Мне не нужен ___ подарок.', de: 'Ich brauche ___ Geschenk.' } ],
+  "никак": [ { ru: 'Я ___ не могу открыть дверь.', de: 'Ich kann die Tür ___ öffnen.' } ],
+  "ни": [ { ru: 'У меня нет ___ одного рубля.', de: 'Ich habe ___ einen Rubel.' } ],
+  "нисколько": [ { ru: 'Я ___ не устал.', de: 'Ich bin ___ müde.' } ],
+  "ничуть": [ { ru: 'Он ___ не изменился.', de: 'Er hat sich ___ verändert.' } ],
 };
 
 // ── Mehrwort-Sätze (SENTENCE_PAIRS) ────────────────────────────────

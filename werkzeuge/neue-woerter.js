@@ -59,7 +59,7 @@ function lies(datei) {
 
 function pruefe(e, wortText, satzText, stufenText, schonNeu) {
   const f = [];
-  const kopf = new RegExp('^  (?:' + e.kat.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '|"' + e.kat.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"): \\{$', 'm');
+  const kopf = new RegExp('^  (?:' + e.kat.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '|"' + e.kat.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"|\'' + e.kat.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\'): \\{$', 'm');
   if (!kopf.test(wortText)) f.push('Kategorie „' + e.kat + '“ gibt es nicht');
   if (!/[а-яё]/i.test(e.ru)) f.push('russisches Wort fehlt');
   if (/[a-z]/i.test(e.ru)) f.push('lateinische Buchstaben im russischen Wort');
@@ -78,7 +78,7 @@ function pruefe(e, wortText, satzText, stufenText, schonNeu) {
 
 function trageWortEin(text, e) {
   const zeilen = text.split('\n');
-  const start = zeilen.findIndex(z => z === '  ' + e.kat + ': {' || z === '  ' + js(e.kat) + ': {');
+  const start = zeilen.findIndex(z => z === '  ' + e.kat + ': {' || z === '  ' + js(e.kat) + ': {' || z === "  '" + e.kat + "': {");
   let ende = -1;
   for (let i = start + 1; i < zeilen.length; i++) {
     if (/^  \S.*: \{$/.test(zeilen[i]) || zeilen[i] === '};') break;

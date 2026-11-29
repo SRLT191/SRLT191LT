@@ -139,7 +139,7 @@ const WORTART_GROUPS = {
   'Adjektive': ['Bewertung & Qualität','Zustand & Person','Zeit & Häufigkeit','Sinne & Beschaffenheit','Zugehörigkeit & Bereich','Gesellschaft & Politik',
                 'Größe & Form','Menge & Maß','Farben','Raum & Lage','Charakter & Gefühl','Nationalitäten','Natur & Wetter (Adj.)','Material & Stoff'],
   // 26.11.: Adverbien als Wortart mit Unterkategorien (vorher eine Kategorie), leichteste zuerst (Anteil A1/A2)
-  'Adverbien': ['Grad & Menge','Einschätzung & Verbindung','Ort & Richtung','Zeit & Häufigkeit (Adv.)','Art & Weise','Zustand („es ist …“)'],
+  'Adverbien': ['Einschätzung & Verbindung','Grad & Menge','Ort & Richtung','Zeit & Häufigkeit (Adv.)','Art & Weise','Zustand („es ist …“)'],
   'Grammatikwörter': ['Pronomen','Funktionswörter','Präpositionen','Konjunktionen','Partikel','Modalwörter'],
   'Sprechakte & Umgangssprache': ['Interjektionen','Begrüßungen & Redewendungen','Umgangssprache'],
 };

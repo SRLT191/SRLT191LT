@@ -28,7 +28,7 @@ const ANZ = { 'Grad & Menge': 15, 'Einschätzung & Verbindung': 10 };
   const L = ['A1', 'A2', 'B1', 'B2', 'C1'];
   for (const [cat, liste] of Object.entries(NEU)) {
     const c = r[cat];
-    ok(cat + ': ' + ANZ[cat] + ' Wörter, die neuen in der Kategorie', c.anzahl === ANZ[cat] && c.hinten.join('|') === liste.map(x => x[0]).join('|'), c);
+    ok(cat + ': mindestens ' + ANZ[cat] + ' Wörter (später gewachsen), die neuen in der Kategorie', c.anzahl >= ANZ[cat] && c.hinten.join('|') === liste.map(x => x[0]).join('|'), c);
     const falsch = c.worte.filter((w, i) => w.fehlt || w.de !== liste[i][1] || w.tr !== w.regel || w.lvl !== liste[i][2] || w.doppelt !== 1);
     ok(cat + ': Übersetzung, Umschrift nach Regel, Stufe, nur einmal im Wortschatz', !falsch.length, falsch);
     const ohneSatz = c.worte.filter((w, i) => !w.satz || !w.satz.ru.toLowerCase().includes(w.ru) || L.indexOf(w.satzLvl) > L.indexOf(liste[i][2])
