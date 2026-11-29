@@ -12,7 +12,7 @@ Der Besitzer schreibt Deutsch, knapp und oft mit Tippfehlern; antworte auf Deuts
 6. Prüfen: während der Arbeit `bash pruefungen/alle.sh --schnell` (Grundprüfungen, geänderte Prüfungen und die zu den geänderten Stellen in `quelle/` gehörenden – `node pruefungen/zuordnung.js` zeigt sie), vor dem Pull Request einmal ganz `bash pruefungen/alle.sh`. `node --check` allein reicht nie. Nach einem Umbau Funktionsliste und Knopf-Handler mit der Sicherungskopie vergleichen (Prüfung `knopf-handler`).
 7. Zahlen in README und Wartungsplan: `node pruefungen/zahlen.js --schreiben` (die Prüfung `zahlen` meldet veraltete Zahlen).
 8. Eine neue Funktion bekommt eine eigene Prüfung in `pruefungen/`; ein neues Werkzeug wird sofort in alle Prüfskripte eingetragen. Ein neuer Teil in `quelle/js/` oder eine Prüfung, deren Name nicht zum Bereich passt, kommt in BEREICHE in `pruefungen/zuordnung.js`. Prüfungen, die nur eine einzelne Runde absichern (Wortschatz +5, Satzrunde, Gesamtprüfung n), kommen in `pruefungen/runden/wortschatz|saetze|gesamtpruefung/` (laufen gesammelt als `runden-*`).
-9. Eintrag als eigene Datei: `node werkzeuge/changelog.js --neu "Titel"` legt `changelog/JJJJ-MM-TT-zweig.md` an (Datum, was, Prüfung, PR; Prüfung `changelog`) – nicht mehr in `CHANGELOG.md` schreiben. Dann Pull Request; erledigt er eine Vormerkung, „Erledigt #n“ in die Beschreibung. Selbst verursachte Fehler im Bericht nennen, auch wenn sie schon behoben sind.
+9. Eintrag als eigene Datei: `node werkzeuge/changelog.js --neu "Titel"` legt `changelog/JJJJ-MM-TT-zweig.md` an (Datum, was, Prüfung, PR; Prüfung `changelog`) – nicht mehr in `CHANGELOG.md` schreiben. Dann Pull Request; erledigt er ein Issue, „Closes #n“ in die Beschreibung (siehe *Vormerkungen und Issues*). Selbst verursachte Fehler im Bericht nennen, auch wenn sie schon behoben sind.
 
 ## Mehrere Chats gleichzeitig
 
@@ -24,6 +24,14 @@ Es können mehrere Chats parallel arbeiten, jeder in seinem Bereich (z. B. Worts
 4. **Freigeben:** Wenn alles fertig und geprüft ist, Zweig auf den neuesten Stand von `main` bringen (Schritt 5), `bash pruefungen/alle.sh` erneut laufen lassen, dann den Entwurf auf bereit stellen (`gh api -X POST repos/srlt191/srlt191lt/pulls/<n>/ccr/ready_for_review`). Den Changelog-Eintrag (`changelog/`) hat jeder Zweig für sich, er verursacht keine Konflikte.
 5. **Nach einem Merge:** Meldet der eigene PR Konflikte oder ist `main` weitergezogen, `main` in den eigenen Zweig holen (`git fetch --depth=50 origin main` und `git merge origin/main`, dann normal pushen – kein Rebase, weil das einen Force-Push bräuchte), Konflikte lösen, alle Prüfungen erneut laufen lassen und dem Besitzer kurz melden.
 6. Der Besitzer mergt nacheinander; ein Chat mergt nie und ändert nie fremde Zweige.
+
+## Vormerkungen und Issues
+
+Gilt für alle Chats.
+
+1. **Vormerken heißt Issue anlegen:** Sagt der Besitzer, ein Vorschlag soll vorgemerkt werden (z. B. „vormerken“, „merk dir das für später“), sofort ein Issue anlegen – nicht nur im Chat, Changelog oder Plan notieren. Vorlage „Vormerkung“ (`.github/ISSUE_TEMPLATE/vormerkung.md`: Was, Anlass mit Datum, offene Fragen), Label `vorgemerkt` plus Bereichslabel (`wortschatz`, `grammatik`, `textverstaendnis`, `speicher` …): `gh api repos/srlt191/srlt191lt/issues -f title='…' -f body='…' -f 'labels[]=vorgemerkt' -f 'labels[]=<bereich>'`. Danach dem Besitzer die Nummer nennen. Vorgemerktes wird erst nach ausdrücklichem Auftrag gebaut.
+2. **Vorher nachsehen:** Gibt es schon ein offenes Issue zum selben Thema (`gh api "repos/srlt191/srlt191lt/issues?state=open&labels=vorgemerkt" --jq '.[] | "#\(.number) \(.title)"'`), dieses ergänzen (Kommentar) statt ein zweites anzulegen.
+3. **Erledigt ein PR ein Issue ganz:** „Closes #n“ in die PR-Beschreibung (eine Zeile je Issue) – GitHub schließt es dann beim Merge von selbst; „Erledigt #n“ schließt nicht. Kann ein Chat das Issue nicht so schließen (z. B. weil der PR es nur teilweise erledigt), im PR vermerken: „Teilweise erledigt: #n – offen bleibt …“, und dasselbe als Kommentar ins Issue schreiben.
 
 ## Inhalt
 
@@ -50,4 +58,4 @@ Betonungszeichen (auch in Tabellen), zweispaltige Konjugationstabelle, Zeitabst�
 
 ## Wartungsplan
 
-`WARTUNGSPLAN.md` mit den Bereichsdateien in `wartung/` ist die einzige gültige Fassung; das Projektdokument im Claude-Projekt „Russisch“ verweist nur darauf und wird nicht mehr abgeglichen. Neue Vormerkungen als Issue (Vorlage „Vormerkung“, Label `vorgemerkt` + Bereich), nicht in den Plan.
+`WARTUNGSPLAN.md` mit den Bereichsdateien in `wartung/` ist die einzige gültige Fassung; das Projektdokument im Claude-Projekt „Russisch“ verweist nur darauf und wird nicht mehr abgeglichen. Neue Vormerkungen als Issue (siehe *Vormerkungen und Issues*), nicht in den Plan.
