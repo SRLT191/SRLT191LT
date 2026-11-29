@@ -164,7 +164,7 @@ function grammarToolSources() {
     numnoun: [['numnoun'], numNounNouns().length * 3, nnZaehlt], gender: [['gender'], genderTotal(), genderZaehlt],
     decline: [DECL_SRS_KEYS, Object.keys(declensionData).length * DECL_SRS_KEYS.length, null, null, () => musterBauen().items.decline],
     caseadj: [['caseadj'], caseFormTotal('adj'), caZaehlt, null, () => musterBauen().items.caseadj], adjform: [['adjform'], adjFormTotal(), null, null, () => musterBauen().items.adjform],
-    pronoun: [PRONOUN_SRS_KEYS, pronounTotal()], pronform: [['pronform'], pronFormTotal()],
+    pronoun: [PRONOUN_SRS_KEYS, pronounTotal()], pronform: [['pronform'], pronFormTotal()], ni: [['ni'], niTotal()],
     casedrill: [['case', 'case:word'], PREP_CASES.length + caseWordCount()], wordgroup: [['wordgroup'], 12 + 6 + 14 + 3, wgZaehlt],
     sentencebuild: [Object.keys(loadLifetime().g || {}).filter(k => k.startsWith('sb:')), SB_ITEMS.length],
   };
@@ -1243,6 +1243,7 @@ const TOOL_REVEALS = {
   'overlay-caseform': () => revealCaseForm('noun'),
   'overlay-caseadj': () => revealCaseForm('adj'),
   'overlay-pronform': () => revealPronForm(),
+  'overlay-ni': () => revealNi(),
   'overlay-adjform': () => revealAdjForm(),
   'overlay-rektion': () => revealRektion(),
   'overlay-gender': () => revealGender(),

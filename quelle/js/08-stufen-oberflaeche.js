@@ -66,7 +66,7 @@ const GRAMMAR_TOOL_LEVEL = {
   conjugate: 'A1', transform: 'A1', aspect: 'A2', motion: 'A2', rektion: 'A2',
   noun: 'A1', caseform: 'A1', numnoun: 'A1', gender: 'A1',
   decline: 'A1', caseadj: 'A1', adjform: 'A2',
-  pronoun: 'A1', pronform: 'A1', casedrill: 'A1', wordgroup: 'A1', sentencebuild: 'A1',
+  pronoun: 'A1', pronform: 'A1', ni: 'A2', casedrill: 'A1', wordgroup: 'A1', sentencebuild: 'A1',
 };
 // nur Abzeichen, kein eigener Punkt im Stufenplan (Imperativ zählt dort schon über Konjugieren; „Beide“/„Alle“ enthalten den Plural)
 const GRAMMAR_BADGE_LEVEL = [['#transform-scope-btn-imperative', 'A2'], ['#sb-num-both', 'A2'], ['#nn-write-toggle', 'A2'],

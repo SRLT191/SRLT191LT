@@ -192,6 +192,7 @@
 <button class="grammar-chip" data-cat="adj" id="gchip-adjform" onclick="openAdjForm()"><i class="ti ti-sort-ascending-2"></i> Kurzform &amp; Steigerung</button>
         <button class="grammar-chip" data-cat="pron" id="gchip-pronoun" onclick="openPronoun()"><i class="ti ti-user"></i> Deklination</button>
         <button class="grammar-chip" data-cat="pron" id="gchip-pronform" onclick="openPronForm()"><i class="ti ti-users"></i> Umformen</button>
+        <button class="grammar-chip" data-cat="pron" id="gchip-ni" onclick="openNi()"><i class="ti ti-circle-x"></i> ни-Wörter</button>
         <button class="grammar-chip" data-cat="prep" id="gchip-casedrill" onclick="openCaseDrill()"><i class="ti ti-target-arrow"></i> Kasus-Drill</button>
         <button class="grammar-chip" data-cat="syntax" id="gchip-wordgroup" onclick="openWordgroup()"><i class="ti ti-link"></i> Wortgruppen</button>
         <button class="grammar-chip" data-cat="syntax" id="gchip-sentencebuild" onclick="openSentenceBuild()"><i class="ti ti-text-caption"></i> Satzbau</button>
@@ -959,6 +960,42 @@
 <button class="tool-btn" onclick="nextPronForm()">Weiter <i class="ti ti-arrow-right"></i><kbd aria-hidden="true" class="gt-kbd gt-kbd-next">⏎</kbd></button></div>
 <div aria-live="polite" class="conj-result" id="pronform-result" role="status"></div>
 <div class="conj-result" id="pronform-score"></div>
+</div>
+</div>
+
+<div class="grammar-panel" id="overlay-ni">
+<div class="grammar-panel-header">
+<span class="overlay-title-group">
+<span class="overlay-title"><i class="ti ti-circle-x"></i> Pronomen · ни-Wörter</span>
+<button aria-label="Erklärung anzeigen" class="conj-info-btn" onclick="toggleNiInfo()" title="Worum geht es bei den ни-Wörtern?"><i class="ti ti-info-circle"></i></button>
+</span>
+<span class="grammar-panel-progress" id="gtp-ni" title="Mindestens einmal richtig beantwortet"></span>
+<div class="gt-more"><button aria-expanded="false" aria-haspopup="menu" aria-label="Weitere Aktionen" class="gt-more-btn" onclick="toggleGtMore(this)" title="Weitere Aktionen" type="button"><i class="ti ti-dots"></i></button><div class="gt-more-menu" role="menu"><button class="gt-more-item" onclick="closeGtMore(); openNiListe()" role="menuitem" type="button"><i class="ti ti-list"></i> <span>Liste der ни-Wörter</span></button></div></div>
+</div>
+<div class="overlay-body">
+<div class="conj-info-panel" id="ni-info-panel" style="display:none"><button aria-label="Erklärung schließen" class="gt-info-close" onclick="gtCloseInfo(this)" title="Erklärung schließen" type="button"><i class="ti ti-x"></i></button>
+<p><strong>Worum es geht:</strong> Die ни-Wörter (никто, ничего, никогда, нигде …) verneinen – und im Russischen steht zusätzlich <strong>не</strong> vor dem Verb: Я никого не видел (Ich habe niemanden gesehen). Diese doppelte Verneinung ist Pflicht.</p>
+<p><strong>Aufgabentypen:</strong></p>
+<p>• <strong>Verneint antworten:</strong> eine Frage verneint beantworten: Куда вы идёте? → Мы никуда не идём. Steht kein Verb da, fällt не weg: Это ничья сумка. Satzzeichen und Großschreibung zählen nicht.</p>
+<p>• <strong>Form bilden:</strong> никто und ничто deklinieren sich wie кто und что (никого, никому, ничем). Mit Präposition zerfällt das Wort: die Präposition steht zwischen ни und dem Pronomen – ни с кем, ни о чём, ни у кого.</p>
+<p><strong>Liste:</strong> Im ⋯-Menü stehen alle ни-Wörter mit Bedeutung und einem Beispielsatz zum Anhören.</p>
+<p><strong>Bedienung:</strong> <em>Hilfe</em> blendet die deutsche Entsprechung ein. <em>Anhören</em> liest vor dem Prüfen die Frage bzw. die Grundform, danach die Lösung. Ein Klick auf einen Bereich wählt ihn dazu oder ab, <em>Alle</em> setzt zurück.</p>
+<p><strong>Runden:</strong> Eine Runde hat so viele Aufgaben, wie unter Einstellungen → Üben bei <em>Rundengröße</em> eingestellt ist (Standard 15). Bei „alle“ läuft sie, bis du sie im ⋯-Menü mit <em>Runde beenden</em> abschließt. Am Ende stehen deine Fehler mit Lösung; <em>Fehler wiederholen</em> übt genau diese noch einmal.</p>
+</div>
+<div class="gt-settings"><button aria-expanded="false" class="gt-settings-toggle" onclick="toggleGtSettings(this)" type="button"><i class="ti ti-adjustments-horizontal"></i><span class="gt-settings-label">Einstellungen</span><span class="gt-settings-sum"></span><i class="ti ti-chevron-down gt-chev"></i></button><div class="gt-settings-body"><div class="gt-settings-row"><button data-std="1" aria-pressed="true" class="tool-btn gt-toggle" id="ni-hint-toggle" onclick="toggleNiHint()" title="Deutsche Entsprechung ein-/ausblenden"><i class="ti ti-eye"></i> <span>Hilfe</span></button><span class="gt-field"><span class="gt-field-label">Art</span><div class="tense-switcher">
+<button data-std="1" class="mode-btn active" id="ni-scope-all" onclick="niScopeKlick('all')">Alle</button>
+<button class="mode-btn" id="ni-scope-antwort" onclick="niScopeKlick('antwort')">Verneint antworten</button>
+<button class="mode-btn" id="ni-scope-form" onclick="niScopeKlick('form')">Form bilden</button>
+</div></span></div></div></div>
+<div class="gt-task"><div class="case-question" id="ni-q"></div><div class="gt-task-tools"><button aria-label="Russisch anhören" class="tool-btn gt-icon-btn" onclick="speakNi()" title="Anhören"><i class="ti ti-volume"></i></button></div></div>
+<div class="conj-row" style="grid-template-columns: 1fr;">
+<input aria-label="Antwort" autocomplete="off" class="conj-input" id="ni-input" onkeydown="if(event.key==='Enter') checkNi()" placeholder="Antwort eingeben…" type="text"/>
+</div>
+<div class="conj-actions gt-actions">
+<button class="tool-btn gt-primary" onclick="checkNi()"><i class="ti ti-check"></i> Prüfen <kbd aria-hidden="true" class="gt-kbd">⏎</kbd></button><button class="tool-btn" onclick="revealNi()"><i class="ti ti-eye"></i> Lösung zeigen <kbd aria-hidden="true" class="gt-kbd">3</kbd></button>
+<button class="tool-btn" onclick="nextNi()">Weiter <i class="ti ti-arrow-right"></i><kbd aria-hidden="true" class="gt-kbd gt-kbd-next">⏎</kbd></button></div>
+<div aria-live="polite" class="conj-result" id="ni-result" role="status"></div>
+<div class="conj-result" id="ni-score"></div>
 </div>
 </div>
 
@@ -2055,6 +2092,17 @@
     <div class="overlay-body">
       <p class="gdl-hinweis">Wörter auf -ь können männlich oder weiblich sein. Erst die Faustregeln, dann die Wörter zum Mitlernen. Antippen liest das Wort mit Begleiter vor (мой день, моя ночь).</p>
       <div id="gender-list-body" class="rkl"></div>
+    </div>
+  </div>
+</div>
+<div class="overlay" id="overlay-niliste">
+  <div class="overlay-box overlay-box-wide">
+    <div class="overlay-header">
+      <span class="overlay-title"><i class="ti ti-list"></i> ни-Wörter · Liste</span>
+      <button class="overlay-close" onclick="closeOverlay('overlay-niliste')" aria-label="Schließen">×</button>
+    </div>
+    <div class="overlay-body">
+      <div id="ni-liste-body" class="rkl"></div>
     </div>
   </div>
 </div>

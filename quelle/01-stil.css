@@ -703,7 +703,7 @@
     /* Einzelwort-Felder überall schmal und mittig, Tabellen kompakt (13.11.) */
     #overlay-aspect .gt-task ~ .conj-row, #overlay-aspect .gt-actions, #overlay-motion #motion-pair-view .conj-row, #overlay-motion #motion-pair-view .gt-actions,
     #overlay-transform .conj-row, #overlay-transform .gt-actions, #overlay-adjform .conj-row, #overlay-adjform .gt-actions,
-    #overlay-pronform .conj-row, #overlay-pronform .gt-actions, #overlay-wordgroup .conj-row, #overlay-wordgroup .gt-actions { max-width: 520px; margin-left: auto; margin-right: auto; width: 100%; }
+    #overlay-pronform .conj-row, #overlay-pronform .gt-actions, #overlay-ni .conj-row, #overlay-ni .gt-actions, #overlay-wordgroup .conj-row, #overlay-wordgroup .gt-actions { max-width: 520px; margin-left: auto; margin-right: auto; width: 100%; }
     #decl-grid.decl-vier { max-width: none; }
     #conj-grid, #decl-grid, #pronoun-grid { max-width: 560px; margin-left: auto; margin-right: auto; width: 100%; }
   }
@@ -871,6 +871,7 @@
   .rd-back { flex: 0 0 auto; }
   .aspect-s-art { display: block; font-size: 11.5px; color: var(--c-text-muted); font-family: 'Noto Sans', system-ui, sans-serif; }
   #pronform-q .pf-satz { font-size: clamp(20px, 3.2vw, 28px); line-height: 1.35; }
+  #ni-q .ni-satz { font-size: clamp(20px, 3.2vw, 28px); line-height: 1.35; }
   /* Textverständnis-Ausbau (15.11.) */
   .rd-card { grid-template-columns: minmax(0, 1fr) auto; }
   .rd-card-st { grid-row: 1; }

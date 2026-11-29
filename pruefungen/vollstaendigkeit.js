@@ -18,6 +18,7 @@ const KATALOG = `[
   ['A2', 'Rektion der Verben', () => GRAMMAR_TOOL_LEVEL.rektion === 'A2'],
   ['A2', 'Kurzform und Steigerung', () => GRAMMAR_TOOL_LEVEL.adjform === 'A2'],
   ['A2', 'кто/что, весь/этот/тот in allen Fällen', () => !!document.getElementById('pronform-scope-extra')],
+  ['A2', 'Verneinung mit ни-Wörtern (doppelte Verneinung)', () => GRAMMAR_TOOL_LEVEL.ni === 'A2'],
   ['B1', 'Konjunktiv mit бы', () => TRANSFORM_SCOPES.includes('konj')],
   ['B1', 'Adverbialpartizip', () => TRANSFORM_SCOPES.includes('gerund')],
   ['B1', 'Partizipien', () => TRANSFORM_SCOPES.includes('part')],
