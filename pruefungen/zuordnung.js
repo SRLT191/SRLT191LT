@@ -46,7 +46,9 @@ const BEREICHE = {
   'pronomen-praepositionen': ['pronomen', 'praepositionen'],
   'daten-bewegungsverben': ['bewegungsverben'],
   'bewegungsverben-werkzeug': ['bewegungsverben'],
-  'hoeren-start': ['hoer', 'diktat', 'stimmen', 'sprachausgabe', 'vorlesen', 'alphabet', 'zeitumstellung']
+  'hoeren-start': ['hoer', 'diktat', 'stimmen', 'sprachausgabe', 'vorlesen', 'alphabet', 'zeitumstellung'],
+  'daten-lautpaare': ['hoeren-zahlen-laute'],
+  'zahlen-laute-dialoge': ['hoeren-zahlen-laute', 'texte-dialoge', 'stimmen', 'vorlesen']
 };
 
 let GEGEN_MAIN = false; // true: nur Deklarationen in geänderten Zeilen zählen
