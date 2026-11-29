@@ -32,8 +32,15 @@ function ghFnv(parts) {
 // inhaltlicher Vergleich (Schlüsselreihenfolge egal) – teuer, nur beim Laden von GitHub
 // Vergleich für „nichts zu tun“: Lernstand, Tagesprotokoll, Zurücksetz-Zeitpunkte, Stufenplan und
 // Abschluss – reine Ansichts-Einstellungen eines Geräts lösen kein Hochladen aus
-const GH_SYNC_KEYS = ['vokabeltrainer-texte', 'vokabeltrainer-scores', 'vokabeltrainer-scores-de-ru', 'vokabeltrainer-grammar-srs', 'vokabeltrainer-lifetime', 'vokabeltrainer-bookmarks', 'vokabeltrainer-daylog', 'vokabeltrainer-reset-marks', 'vokabeltrainer-level-plan', 'vokabeltrainer-level-exam'];
+const GH_SYNC_KEYS = ['vokabeltrainer-texte', SCORES_STORAGE_KEY, SCORES_DE_RU_KEY, GRAMMAR_SRS_KEY, LIFETIME_KEY, 'vokabeltrainer-bookmarks', 'vokabeltrainer-daylog', 'vokabeltrainer-reset-marks', 'vokabeltrainer-level-plan', 'vokabeltrainer-level-exam'];
 function ghSyncHash(data) { return ghFnv(GH_SYNC_KEYS.map(k => k + '=' + ghCanonRaw(typeof data[k] === 'string' ? data[k] : null) + ';')); }
+// lernstand.json zum Vergleichen: alte Schlüssel übernommen, Lernstand einheitlich im Speicherformat 2
+// (ein Eintrag kann dort auch als Objekt stehen – inhaltlich gleich ist dann gleich)
+function ghStateNorm(data) {
+  const d = normalizeStateData(data);
+  Object.keys(STATE_OLD_KEYS).forEach(k => { if (typeof d[k] === 'string') { const r = stateRepack(k, d[k]); if (r != null) d[k] = r; } });
+  return d;
+}
 function ghCanonHash(get) { return ghFnv(GH_STATE_KEYS.map(k => k + '=' + ghCanonRaw(get(k)) + ';')); }
 // Fingerabdruck des gespeicherten Lernstands für „nicht gespeichert“ – läuft alle paar Sekunden,
 // daher über den Rohtext und nur neu gerechnet, wenn sich der Text geändert hat
@@ -62,12 +69,12 @@ function ghValidPayload(d) {
 }
 function ghBuildPayload() {
   flushSaves();
-  const data = { app: APP_ID, version: 1, saved: new Date().toISOString(), device: ghSettings().device || '', data: {} };
+  const data = { app: APP_ID, version: BACKUP_VERSION, saved: new Date().toISOString(), device: ghSettings().device || '', data: {} };
   BACKUP_KEYS.forEach(k => { try { const v = localStorage.getItem(k); if (v !== null) data.data[k] = v; } catch (e) {} });
   return data;
 }
 function ghWordCount(data) {
-  try { return new Set([...Object.keys(JSON.parse(data['vokabeltrainer-scores'] || '{}') || {}), ...Object.keys(JSON.parse(data['vokabeltrainer-scores-de-ru'] || '{}') || {})]).size; } catch (e) { return 0; }
+  try { return stateWordCount(data); } catch (e) { return 0; }
 }
 // GitHub-Stand in den Gerätestand einarbeiten; true = es hat sich etwas geändert
 function ghMergeIntoLocal(d) { return mergeAllFromBackup(d.data); }
@@ -156,11 +163,14 @@ async function ghSync() {
       if (remote.data && ghMergeIntoLocal(remote.data)) reload = true;
       const payload = ghBuildPayload();
       const M = parseResetMarks(payload.data[RESET_MARKS_KEY] || null);
-      const remoteGefiltert = {}; if (remote.data) [SCORES_STORAGE_KEY, SCORES_DE_RU_KEY].forEach(k => { remoteGefiltert[k] = filterByResetMarks(k, remote.data.data[k] || null, M); });
+      const remoteDaten = remote.data ? ghStateNorm(remote.data.data) : null;   // auch eine lernstand.json im alten Format
+      const remoteGefiltert = {}; if (remoteDaten) [SCORES_STORAGE_KEY, SCORES_DE_RU_KEY].forEach(k => { remoteGefiltert[k] = filterByResetMarks(k, remoteDaten[k] || null, M); });
       const nRemote = remote.data ? ghWordCount(remoteGefiltert) : 0, nHier = ghWordCount(payload.data);
       if (nHier < nRemote) throw new Error('Abgebrochen: Hier wären weniger Wörter mit Lernstand (' + nHier + ') als auf GitHub (' + nRemote + ')');
       // Lernstand auf GitHub schon gleich? Dann nichts hochladen (kein neuer Eintrag im Verlauf)
-      if (remote.data && ghSyncHash(payload.data) === ghSyncHash(remote.data.data)) {
+      // … außer die Datei stammt noch von einer App-Fassung vor Speicherformat 2: dann neu schreiben,
+      // damit alte Fassungen sie ab jetzt abweisen
+      if (remoteDaten && remote.data.app === APP_ID && ghSyncHash(payload.data) === ghSyncHash(remoteDaten)) {
         const s2 = ghSettings(); s2.lastSync = new Date().toISOString(); s2.hash = ghLocalHash(); ghSaveSettings(s2);
         ghBusy = false;
         if (reload) ghApplyMerged('Stand von einem anderen Gerät übernommen ' + ghTime(s2.lastSync));
@@ -250,7 +260,8 @@ async function ghStartup() {
       const changed = ghMergeIntoLocal(remote.data);
       // Gerät hat jetzt genau den GitHub-Stand → nichts zu speichern
       const lokal = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
-      if (ghCanonHash(lokal) === ghCanonHash(k => remote.data.data[k] === undefined ? null : remote.data.data[k])) { const s2 = ghSettings(); s2.hash = ghLocalHash(); ghSaveSettings(s2); }
+      const rd = ghStateNorm(remote.data.data);
+      if (remote.data.app === APP_ID && ghCanonHash(lokal) === ghCanonHash(k => rd[k] === undefined ? null : rd[k])) { const s2 = ghSettings(); s2.hash = ghLocalHash(); ghSaveSettings(s2); }
       if (changed) { ghBusy = false; ghApplyMerged('Stand von GitHub geladen'); return; }
     }
     ghBusy = false; ghIdleStatus();

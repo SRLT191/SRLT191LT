@@ -22,7 +22,7 @@ const TOKEN = 'github_pat_' + 'A'.repeat(40);
   await p.goto('file://' + APP_PATH); await p.waitForTimeout(400); await p.evaluate(() => setAppView('vocab'));
   const R = []; const check = async (n, f) => { try { const r = await f(); const ok = typeof r === 'object' ? r.ok : r; R.push([ok ? 'OK ' : 'XX ', n, r && r.info || '']); } catch (e) { R.push(['XX ', n, e.message]); } };
   const ev = (f, a) => p.evaluate(f, a);
-  const gespeichert = (ru) => ev(ru => { const s = JSON.parse(localStorage.getItem('vokabeltrainer-scores') || '{}'); const w = allVocabWords().find(x => x.ru === ru); return !!s[getKey(w)]; }, ru);
+  const gespeichert = (ru) => ev(ru => { const s = (loadState(SCORES_STORAGE_KEY) || {}); const w = allVocabWords().find(x => x.ru === ru); return !!s[getKey(w)]; }, ru);
   await ev(() => { window.__w = {}; const orig = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { window.__w[k] = (window.__w[k] || 0) + 1; return orig.call(this, k, v); }; });
   await check('Antwort wird nicht sofort, aber nach gut 1 s geschrieben', async () => {
     await ev(() => updateScore(allVocabWords().find(x => x.ru === 'дом'), true));
@@ -32,7 +32,7 @@ const TOKEN = 'github_pat_' + 'A'.repeat(40);
   await check('zehn schnelle Antworten = ein Schreibvorgang je Speicherschlüssel', async () => {
     await ev(() => { window.__w = {}; getPool().slice(0, 10).forEach(w => updateScore(w, true)); }); await p.waitForTimeout(1300);
     const w = await ev(() => window.__w);
-    return { ok: w['vokabeltrainer-scores'] === 1 && w['vokabeltrainer-lifetime'] === 1 && w['vokabeltrainer-daylog'] === 1, info: JSON.stringify(w) };
+    return { ok: w['vokabeltrainer-scores-v2'] === 1 && w['vokabeltrainer-lifetime-v2'] === 1 && w['vokabeltrainer-daylog'] === 1, info: JSON.stringify(w) };
   });
   await check('mit vollem Lernstand: eine Antwort kostet nur Bruchteile einer Millisekunde', () => ev(() => {
     const ws = allVocabWords(), now = Date.now(); ws.forEach(w => { scores[getKey(w)] = { correct: 1, wrong: 0, box: 1, lastSeen: now }; lifetime.v[getKey(w)] = { c: 3, w: 1, mb: 2, l: now, d: 2, dd: now, z: now }; }); saveScores(); saveLifetime(); flushSaves();
@@ -43,20 +43,20 @@ const TOKEN = 'github_pat_' + 'A'.repeat(40);
     await ev(() => updateScore(allVocabWords().find(x => x.ru === 'кот'), true)); await p.reload(); await p.waitForTimeout(400); await ev(() => setAppView('vocab'));
     return gespeichert('кот');
   });
-  await check('Sicherung enthält die letzte Antwort sofort', () => ev(() => { const w = allVocabWords().find(x => x.ru === 'лес'); updateScore(w, true); const d = ghBuildPayload(); return !!JSON.parse(d.data['vokabeltrainer-scores'])[getKey(w)]; }));
+  await check('Sicherung enthält die letzte Antwort sofort', () => ev(() => { const w = allVocabWords().find(x => x.ru === 'лес'); updateScore(w, true); const d = ghBuildPayload(); return !!unpackState('srs', d.data[SCORES_STORAGE_KEY])[getKey(w)]; }));
   await check('Richtungswechsel direkt nach einer Antwort: jede Richtung behält ihren Stand', () => ev(() => {
     const a = allVocabWords().find(x => x.ru === 'море'), c = allVocabWords().find(x => x.ru === 'река');
     setDirection('ru-de'); resetProgress(); updateScore(a, true); setDirection('de-ru'); updateScore(c, true); setDirection('ru-de'); flushSaves();
-    const ru = JSON.parse(localStorage.getItem('vokabeltrainer-scores')), de = JSON.parse(localStorage.getItem('vokabeltrainer-scores-de-ru'));
+    const ru = loadState(SCORES_STORAGE_KEY), de = loadState(SCORES_DE_RU_KEY);
     return { ok: !!ru[getKey(a)] && !ru[getKey(c)] && !!de[getKey(c)] && !de[getKey(a)], info: '' };
   }));
   await check('nach dem Zusammenführen überschreibt eine neue Antwort den übernommenen Stand nicht', () => ev(() => {
     const x = allVocabWords().find(w => w.ru === 'гора'), y = allVocabWords().find(w => w.ru === 'поле');
     const fremd = { [getKey(x)]: { correct: 2, wrong: 0, box: 2, lastSeen: Date.now() } };
     mergeAllFromBackup({ 'vokabeltrainer-scores': JSON.stringify(fremd) }); updateScore(y, true); flushSaves();
-    const s = JSON.parse(localStorage.getItem('vokabeltrainer-scores')); return { ok: !!s[getKey(x)] && !!s[getKey(y)], info: '' };
+    const s = loadState(SCORES_STORAGE_KEY); return { ok: !!s[getKey(x)] && !!s[getKey(y)], info: '' };
   }));
-  await check('nach „Neu laden nach dem Zusammenführen“ wird nichts mehr geschrieben', () => ev(() => { freezeSaves(); const vor = localStorage.getItem('vokabeltrainer-scores'); updateScore(allVocabWords()[7], true); flushSaves(); const ok = localStorage.getItem('vokabeltrainer-scores') === vor; savesFrozen = false; return ok; }));
+  await check('nach „Neu laden nach dem Zusammenführen“ wird nichts mehr geschrieben', () => ev(() => { freezeSaves(); const vor = localStorage.getItem(SCORES_STORAGE_KEY); updateScore(allVocabWords()[7], true); flushSaves(); const ok = localStorage.getItem(SCORES_STORAGE_KEY) === vor; savesFrozen = false; return ok; }));
   await check('Sicherung einlesen: danach wieder in derselben Ansicht, nicht auf „Heute“', async () => {
     const f = require('path').join(require('os').tmpdir(), 'sicherung-ansicht-test.json');
     require('fs').writeFileSync(f, await ev(() => JSON.stringify(ghBuildPayload())));
@@ -66,7 +66,7 @@ const TOKEN = 'github_pat_' + 'A'.repeat(40);
     return { ok: r[0] === 'grammar' && r[1], info: r.join(' ') };
   });
   await check('normales Öffnen startet weiter auf „Heute“', async () => { await p.reload(); await p.waitForTimeout(400); const v = await ev(() => appView); await ev(() => setAppView('vocab')); return { ok: v === 'home', info: v }; });
-  await check('Zurücksetzen wird sofort festgeschrieben', () => ev(() => { resetProgress(); return localStorage.getItem('vokabeltrainer-scores') === '{}' && !pendingSaves.size; }));
+  await check('Zurücksetzen wird sofort festgeschrieben', () => ev(() => { resetProgress(); return Object.keys(loadState(SCORES_STORAGE_KEY)).length === 0 && !pendingSaves.size; }));
   // GitHub
   await ev(T => { localStorage.setItem('vokabeltrainer-gh-settings', JSON.stringify({ repo: 'ich/lernstand', device: 'x' })); localStorage.setItem('vokabeltrainer-gh-token', T); }, TOKEN);
   await check('GitHub: erster Abgleich lädt hoch', async () => { await ev(() => updateScore(allVocabWords()[3], true)); await ev(() => ghSync()); return { ok: gh.puts === 1, info: gh.puts + ' Uploads' }; });

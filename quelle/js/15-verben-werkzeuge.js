@@ -470,27 +470,27 @@ function rebuildConjVerbSelect() {
 // localStorage. Eigener Speicher pro Werkzeug (toolKey). Auswahl bevorzugt
 // ungesehene, dann fällige (zuletzt-falsche zuerst), sonst die am längsten
 // nicht geübten.
-const GRAMMAR_SRS_KEY = 'vokabeltrainer-grammar-srs';
+// GRAMMAR_SRS_KEY steht in 02-lernstand-speichern.js (Speicherformat 2)
 const GRAMMAR_SRS_MAX_BOX = 8;
 let grammarSrs = null;
 function loadGrammarSrs() {
   if (grammarSrs) return grammarSrs;
   try {
     const raw = localStorage.getItem(GRAMMAR_SRS_KEY);
-    grammarSrs = raw ? (JSON.parse(raw) || {}) : {};
+    grammarSrs = raw ? (unpackState('grammar', raw) || {}) : {};
     if (typeof grammarSrs !== 'object' || Array.isArray(grammarSrs)) grammarSrs = {};
     // Kasus bilden wurde in Substantive/Adjektive geteilt: alte Adjektiv-Einträge umziehen
     const cf = grammarSrs.caseform;
     if (cf && Object.keys(cf).some(k => k.startsWith('a:'))) {
       grammarSrs.caseadj = grammarSrs.caseadj || {};
       Object.keys(cf).forEach(k => { if (k.startsWith('a:')) { grammarSrs.caseadj[k] = cf[k]; delete cf[k]; } });
-      try { localStorage.setItem(GRAMMAR_SRS_KEY, JSON.stringify(grammarSrs)); } catch (e) {}
+      try { storeState(GRAMMAR_SRS_KEY, grammarSrs); } catch (e) {}
     }
   } catch (e) { grammarSrs = {}; }
   return grammarSrs;
 }
 function saveGrammarSrs() {
-  deferSave(GRAMMAR_SRS_KEY, () => { if (grammarSrs) localStorage.setItem(GRAMMAR_SRS_KEY, JSON.stringify(grammarSrs)); });
+  deferSave(GRAMMAR_SRS_KEY, () => { if (grammarSrs) storeState(GRAMMAR_SRS_KEY, grammarSrs); });
   if (typeof updateGrammarTileProgress === 'function') updateGrammarTileProgress();
 }
 // markiert ein Item nach dem Prüfen (correct true/false) und plant es neu ein

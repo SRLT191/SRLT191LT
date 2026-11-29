@@ -17,6 +17,11 @@ const { chromium } = require('playwright');
     'Übungsstand ist ein Feld': [K + 'grammar-srs', '[1,2]'], 'Übungsstand mit Fremdtypen': [K + 'grammar-srs', JSON.stringify({ conj: 5, caseform: 'x', muster: { 'ca|hart|fem|Gen.': { w: 'kein Feld' } }, wordgroup: { a: null } })],
     'Gesamtstand ist Text': [K + 'lifetime', '"text"'], 'Gesamtstand ohne Teile': [K + 'lifetime', '{}'], 'Gesamtstand mit Fremdtypen': [K + 'lifetime', JSON.stringify({ v: 5, g: { conj: 'x', muster: null }, lv: [], run: 'x' })],
     'Vokabelstand null': [K + 'scores', 'null'], 'Vokabelstand mit Fremdtypen': [K + 'scores', JSON.stringify({ 'мама': 5, 'папа': null, 'дом': 'x' })],
+    // Speicherformat 2 (30.11.2026): beschädigte Werte unter den neuen Schlüsseln
+    'Format 2: Vokabelstand ohne Einträge': [K + 'scores-v2', '{"f":2,"e":5}'], 'Format 2: Vokabelstand mit Fremdtypen': [K + 'scores-v2', JSON.stringify({ f: 2, e: { 'мама': [1, 'x', null], 'папа': 'x', 'дом': [], 'кот': { box: '<b>' } } })],
+    'Format 2: Grammatik mit Fremdtypen': [K + 'grammar-srs-v2', JSON.stringify({ f: 2, e: { conj: [1, 2], muster: { 'ca|hart|fem|Gen.': [1, 0, 1, 5, 1, 'kein Feld'] }, gender: null } })],
+    'Format 2: Gesamtstand mit Fremdtypen': [K + 'lifetime-v2', JSON.stringify({ f: 2, v: { 'мама': ['x', -1], 'папа': 5 }, g: { conj: 5, gender: { 'дом': [null] } }, lv: 'x' })], 'Format 2: Gesamtstand ohne Teile': [K + 'lifetime-v2', '{"f":2}'],
+    'Format 2: kaputtes JSON': [K + 'scores-v2', '{"f":2,'], 'Format 2 und alter Schlüssel kaputt': [K + 'lifetime', '{kaputt'],
     'Merkliste ist ein Objekt': [K + 'bookmarks', '{"a":1}'], 'Tagesprotokoll mit Fremdtypen': [K + 'daylog', JSON.stringify({ heute: 'x', '2026-01-01': null })],
     'Hörtrainer mit unbekannter Kategorie': [K + 'hoertrainer-cats', '["gibtesnicht"]'],
     'Fehlantworten mit Fremdtypen': [K + 'fehlantworten', JSON.stringify({ 'мама': 'x', 'папа': [1], 'дом': { '<b>x</b>': 'y', 'haus': -2, 'gut': 3 } })], 'Fehlantworten kaputt': [K + 'fehlantworten', '{kaputt'],

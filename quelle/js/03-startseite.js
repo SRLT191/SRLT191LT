@@ -830,9 +830,9 @@ function lifetimeAsSrs() {
 }
 function loadScores(key) {
   try {
-    const raw = localStorage.getItem(key || scoresKeyFor(scoresDir));
+    const raw = localStorage.getItem(stateNewKey(key || scoresKeyFor(scoresDir)));
     if (!raw) return {};
-    const parsed = JSON.parse(raw);
+    const parsed = unpackState('srs', raw);
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
       console.warn('Sprachtool: gespeicherter Fortschritt hat unerwartetes Format, wird ignoriert.');
       return {};
@@ -860,7 +860,7 @@ function loadScores(key) {
 }
 function saveScores() {
   const key = scoresKeyFor(scoresDir);   // Richtungswechsel speichert vorher sofort (switchScoresDir)
-  deferSave(key, () => localStorage.setItem(key, JSON.stringify(scores)));
+  deferSave(key, () => storeState(key, scores));
 }
 // Ein Klick setzt den Übungsstand von Vokabeln und Grammatik zurück (alles wieder offen).
 // Der Gesamtstand bleibt.
@@ -883,7 +883,7 @@ function doResetProgress(scope) {
     Object.keys(scores).forEach(k => delete scores[k]);
     saveScores();
     // auch die andere Richtung
-    try { localStorage.setItem(scoresKeyFor(scoresDir === 'de-ru' ? 'ru-de' : 'de-ru'), '{}'); } catch (e) {}
+    try { storeState(scoresKeyFor(scoresDir === 'de-ru' ? 'ru-de' : 'de-ru'), {}); } catch (e) {}
   }
   if (scope === 'grammar' || scope === 'all') {
     grammarSrs = {};
@@ -927,10 +927,10 @@ const scores = loadScores();
     }));
     return ch;
   };
-  const raw = (k, f) => { try { const o = JSON.parse(localStorage.getItem(k) || 'null'); if (o && f(o)) localStorage.setItem(k, JSON.stringify(o)); } catch (e) {} };
+  const raw = (k, f) => { try { const st = stateKind(k), o = st ? loadState(k) : JSON.parse(localStorage.getItem(k) || 'null'); if (o && f(o)) { if (st) storeState(k, o); else localStorage.setItem(k, JSON.stringify(o)); } } catch (e) {} };
   if (fix(scores, srs)) saveScores();
   raw(scoresKeyFor(scoresDir === 'de-ru' ? 'ru-de' : 'de-ru'), o => fix(o, srs));
-  raw('vokabeltrainer-grammar-srs', o => Object.keys(o).filter(t => t.startsWith('hearquiz')).map(t => fix(o[t], srs)).some(Boolean));
+  raw(GRAMMAR_SRS_KEY, o => Object.keys(o).filter(t => t.startsWith('hearquiz')).map(t => fix(o[t], srs)).some(Boolean));
   raw(LIFETIME_KEY, o => [fix(o.v, life), ...Object.keys(o.g || {}).filter(t => t.startsWith('hearquiz')).map(t => fix(o.g[t], life))].some(Boolean));
   raw('vokabeltrainer-bookmarks', o => {
     if (!Array.isArray(o)) return false;
@@ -958,8 +958,8 @@ const scores = loadScores();
     });
     return ch;
   };
-  try { const o = JSON.parse(localStorage.getItem('vokabeltrainer-grammar-srs') || 'null'); if (o && fix(o, srs)) localStorage.setItem('vokabeltrainer-grammar-srs', JSON.stringify(o)); } catch (e) {}
-  try { const o = JSON.parse(localStorage.getItem(LIFETIME_KEY) || 'null'); if (o && o.g && fix(o.g, life)) localStorage.setItem(LIFETIME_KEY, JSON.stringify(o)); } catch (e) {}
+  try { const o = loadState(GRAMMAR_SRS_KEY); if (o && typeof o === 'object' && fix(o, srs)) storeState(GRAMMAR_SRS_KEY, o); } catch (e) {}
+  try { const o = loadState(LIFETIME_KEY); if (o && typeof o === 'object' && o.g && fix(o.g, life)) storeState(LIFETIME_KEY, o); } catch (e) {}
 })();
 // Richtung wechseln: den Übungsstand der anderen Richtung einsetzen
 function switchScoresDir(dir) {
@@ -1440,20 +1440,23 @@ function cyrBackspace() {
 // Alles, was der Trainer dauerhaft speichert — für Sicherung und Einlesen
 // Kennung in der Sicherungsdatei. Die frühere Kennung wird weiter akzeptiert,
 // damit ältere Sicherungen nicht abgewiesen werden.
-const APP_ID = 'russisch-sprachtool';
-const APP_ID_ACCEPTED = [APP_ID, 'russisch-vokabeltrainer'];
+// Seit Speicherformat 2 (30.11.2026) eine neue Kennung: App-Fassungen davor kennen sie nicht und weisen eine
+// neue Sicherung bzw. lernstand.json ab, statt das neue Format als leer zu lesen und zu überschreiben.
+const APP_ID = 'russisch-sprachtool-v2';
+const APP_ID_ACCEPTED = [APP_ID, 'russisch-sprachtool', 'russisch-vokabeltrainer'];
+const BACKUP_VERSION = 2;
 // Schlüssel entfernter Einstellungen aufräumen
 try { localStorage.removeItem('vokabeltrainer-strict-mode'); } catch (e) {}
-const BACKUP_KEYS = ['vokabeltrainer-grammar-info-open','vokabeltrainer-grammar-cat-last','vokabeltrainer-scores','vokabeltrainer-bookmarks','vokabeltrainer-grammar-srs','vokabeltrainer-scores-de-ru','vokabeltrainer-level-plan','vokabeltrainer-level-exam',
+const BACKUP_KEYS = ['vokabeltrainer-grammar-info-open','vokabeltrainer-grammar-cat-last',SCORES_STORAGE_KEY,'vokabeltrainer-bookmarks',GRAMMAR_SRS_KEY,SCORES_DE_RU_KEY,'vokabeltrainer-level-plan','vokabeltrainer-level-exam',
   'vokabeltrainer-favorite-cats','vokabeltrainer-selection','vokabeltrainer-tool-settings',
   'vokabeltrainer-hearquiz-settings','vokabeltrainer-hoertrainer-cats','vokabeltrainer-hoertrainer-pause',
   'vokabeltrainer-hoertrainer-opts','vokabeltrainer-dictation-opts','vokabeltrainer-daystats',
   'vokabeltrainer-autoplay','vokabeltrainer-block-size','vokabeltrainer-direction',
   'vokabeltrainer-skip-cognates','vokabeltrainer-theme','vokabeltrainer-session-goal',
-  'vokabeltrainer-cyr-keyboard','vokabeltrainer-max-level','vokabeltrainer-lifetime','vokabeltrainer-level-order','vokabeltrainer-my-level','vokabeltrainer-speak-rate','vokabeltrainer-view','vokabeltrainer-grammar-panel','vokabeltrainer-listening-panel','vokabeltrainer-sidebar-width','vokabeltrainer-width-vocab','vokabeltrainer-width-grammar','vokabeltrainer-width-listening','vokabeltrainer-width-reading','vokabeltrainer-texte','vokabeltrainer-texte-modus','vokabeltrainer-dialog-sizes','vokabeltrainer-voice-ru','vokabeltrainer-voice-ru2','vokabeltrainer-voice-de','vokabeltrainer-zahlen-opts','vokabeltrainer-texte-vorab','vokabeltrainer-life-demote','vokabeltrainer-reset-marks','vokabeltrainer-settings-ui','vokabeltrainer-ru-font','vokabeltrainer-daylog','vokabeltrainer-day-goal','vokabeltrainer-hard-min','vokabeltrainer-due-portion','vokabeltrainer-round-size','vokabeltrainer-fehlantworten','vokabeltrainer-alphabet-order','vokabeltrainer-card-size'];
+  'vokabeltrainer-cyr-keyboard','vokabeltrainer-max-level',LIFETIME_KEY,'vokabeltrainer-level-order','vokabeltrainer-my-level','vokabeltrainer-speak-rate','vokabeltrainer-view','vokabeltrainer-grammar-panel','vokabeltrainer-listening-panel','vokabeltrainer-sidebar-width','vokabeltrainer-width-vocab','vokabeltrainer-width-grammar','vokabeltrainer-width-listening','vokabeltrainer-width-reading','vokabeltrainer-texte','vokabeltrainer-texte-modus','vokabeltrainer-dialog-sizes','vokabeltrainer-voice-ru','vokabeltrainer-voice-ru2','vokabeltrainer-voice-de','vokabeltrainer-zahlen-opts','vokabeltrainer-texte-vorab','vokabeltrainer-life-demote','vokabeltrainer-reset-marks','vokabeltrainer-settings-ui','vokabeltrainer-ru-font','vokabeltrainer-daylog','vokabeltrainer-day-goal','vokabeltrainer-hard-min','vokabeltrainer-due-portion','vokabeltrainer-round-size','vokabeltrainer-fehlantworten','vokabeltrainer-alphabet-order','vokabeltrainer-card-size'];
 function exportBackup() {
   flushSaves();
-  const data = { app: APP_ID, version: 1, saved: new Date().toISOString(), data: {} };
+  const data = { app: APP_ID, version: BACKUP_VERSION, saved: new Date().toISOString(), data: {} };
   BACKUP_KEYS.forEach(k => { try { const v = localStorage.getItem(k); if (v !== null) data.data[k] = v; } catch (e) {} });
   const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
   const a = document.createElement('a');
@@ -1463,7 +1466,7 @@ function exportBackup() {
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   const info = document.getElementById('backup-info');
   let n = 0;
-  try { n = new Set([...Object.keys(JSON.parse(data.data[SCORES_STORAGE_KEY] || '{}')), ...Object.keys(JSON.parse(data.data[SCORES_DE_RU_KEY] || '{}'))]).size; } catch (e) {}
+  try { n = stateWordCount(data.data); } catch (e) {}
   if (info) info.textContent = 'Gesichert: ' + Object.keys(data.data).length + ' Einträge, ' + n + ' Wörter mit Lernstand (beide Richtungen)';
 }
 // ── Sicherung zusammenführen ───────────────────────────────────
@@ -1503,24 +1506,29 @@ function mergeLifeMap(a, b) {
 // liefert den zusammengeführten Wert als Zeichenkette (oder null = nichts ändern)
 function mergeBackupValue(key, localRaw, backupRaw) {
   const parse = r => { try { const v = JSON.parse(r); return v && typeof v === 'object' ? v : null; } catch (e) { return null; } };
-  if (key === 'vokabeltrainer-scores' || key === 'vokabeltrainer-scores-de-ru') {
-    const b = parse(backupRaw); if (!b || Array.isArray(b)) return null;
-    return JSON.stringify(mergeSrsMap(parse(localRaw), b));
+  // Lernstand: beide Speicherformate lesen, Format 2 schreiben
+  const kind = stateKind(key);
+  const st = r => { const v = unpackState(kind, r); return v && typeof v === 'object' ? v : null; };
+  if (kind === 'srs') {
+    const b = st(backupRaw); if (!b || Array.isArray(b)) return null;
+    const a = st(localRaw);
+    return packState(kind, mergeSrsMap(a && !Array.isArray(a) ? a : null, b));
   }
-  if (key === 'vokabeltrainer-grammar-srs') {
-    const a = parse(localRaw) || {}, b = parse(backupRaw); if (!b || Array.isArray(b)) return null;
+  if (kind === 'grammar') {
+    let a = st(localRaw) || {}; const b = st(backupRaw); if (!b || Array.isArray(b)) return null;
+    if (Array.isArray(a)) a = {};
     const out = Object.assign({}, a);
     Object.entries(b).forEach(([tool, m]) => { if (m && typeof m === 'object') out[tool] = mergeSrsMap(out[tool], m); });
-    return JSON.stringify(out);
+    return packState(kind, out);
   }
-  if (key === 'vokabeltrainer-lifetime') {
-    const a = cleanLifetime(parse(localRaw)), b = cleanLifetime(parse(backupRaw)); if (!b) return null;
-    if (!a) return JSON.stringify(Object.assign(b, { run: 1 }));
+  if (kind === 'life') {
+    const a = cleanLifetime(st(localRaw)), b = cleanLifetime(st(backupRaw)); if (!b) return null;
+    if (!a) return packState(kind, Object.assign(b, { run: 1 }));
     const out = Object.assign({}, a, { v: mergeLifeMap(a.v, b.v), g: Object.assign({}, a.g) });
     Object.entries(b.g || {}).forEach(([tool, m]) => { out.g[tool] = mergeLifeMap(out.g[tool], m); });
     if (b.lv) { out.lv = Object.assign({}, b.lv, a.lv || {}); Object.keys(b.lv).forEach(l => { if (a.lv && a.lv[l]) out.lv[l] = Math.min(a.lv[l], b.lv[l]); }); }
     Object.keys(out.v).forEach(k => { if (!out.v[k]) delete out.v[k]; });
-    return JSON.stringify(out);
+    return packState(kind, out);
   }
   if (key === 'vokabeltrainer-daylog') return mergeDaylog(localRaw, backupRaw);
   if (key === DAYSTATS_KEY) return mergeDaystats(localRaw, backupRaw);
@@ -1557,7 +1565,9 @@ function lifeEntryTime(e) { return Number(e && e.z) || Math.max(Number(e && e.dd
 // Eintrag eines Speicherschlüssels ohne alles, was vor dem jüngsten Zurücksetzen liegt
 function filterByResetMarks(key, raw, M) {
   if (raw == null) return raw;
-  let x; try { x = JSON.parse(raw); } catch (e) { return raw; }
+  const kind = stateKind(key);
+  if (!kind) return raw;
+  const x = unpackState(kind, raw);
   if (!x || typeof x !== 'object' || Array.isArray(x)) return raw;
   const drop = (map, mark, time) => { if (!mark || !map || typeof map !== 'object') return; Object.keys(map).forEach(k => { if (time(map[k]) <= mark) delete map[k]; }); };
   if (key === SCORES_STORAGE_KEY || key === SCORES_DE_RU_KEY) {
@@ -1572,12 +1582,13 @@ function filterByResetMarks(key, raw, M) {
     if (x.g && typeof x.g === 'object') Object.values(x.g).forEach(m => drop(m, M.life, lifeEntryTime));
     drop(x.lv, M.life, t => Number(t) || 0);
   } else return raw;
-  return JSON.stringify(x);
+  return packState(kind, x);
 }
 // Sicherung bzw. GitHub-Stand (data = { Schlüssel: Text }) in den Gerätestand einarbeiten;
 // true = es hat sich etwas geändert
 function mergeAllFromBackup(data) {
   flushSaves();
+  data = normalizeStateData(data);   // ältere Sicherungen: Lernstand unter den alten Schlüsseln
   const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   const a = parseResetMarks(get(RESET_MARKS_KEY)), b = parseResetMarks(typeof data[RESET_MARKS_KEY] === 'string' ? data[RESET_MARKS_KEY] : null);
@@ -1608,13 +1619,10 @@ function importBackup(input) {
     }
     // Nur Zeichenketten übernehmen und nur die bekannten Schlüssel — eine
     // fremde Datei soll weder andere Einträge setzen noch Objekte einschleusen.
-    const entries = BACKUP_KEYS.filter(k => typeof d.data[k] === 'string');
+    const entries = [...BACKUP_KEYS, ...Object.values(STATE_OLD_KEYS)].filter(k => typeof d.data[k] === 'string');
     if (!entries.length) { alert('Die Sicherung enthält keine lesbaren Daten.'); return; }
     let n = 0;
-    try {
-      n = new Set([...Object.keys(JSON.parse(d.data['vokabeltrainer-scores'] || '{}') || {}),
-        ...Object.keys(JSON.parse(d.data['vokabeltrainer-scores-de-ru'] || '{}') || {})]).size;
-    } catch (e) { n = 0; }
+    try { n = stateWordCount(d.data); } catch (e) { n = 0; }
     const savedAt = typeof d.saved === 'string' ? d.saved.slice(0, 10) : 'unbekanntem Datum';
     // Seit der Sicherung zurückgesetzt oder gelöscht? Dann kommt der ältere Stand nicht zurück.
     let resetHinweis = '';
@@ -1649,4 +1657,4 @@ const GH_TOKEN_KEY = 'vokabeltrainer-gh-token';
 const GH_API = 'https://api.github.com';
 const GH_FILE = 'lernstand.json';
 // Lernstand-Schlüssel: nur deren Änderung zählt als „nicht gespeichert“
-const GH_STATE_KEYS = ['vokabeltrainer-scores', 'vokabeltrainer-scores-de-ru', 'vokabeltrainer-grammar-srs', 'vokabeltrainer-lifetime', 'vokabeltrainer-bookmarks'];
+const GH_STATE_KEYS = [SCORES_STORAGE_KEY, SCORES_DE_RU_KEY, GRAMMAR_SRS_KEY, LIFETIME_KEY, 'vokabeltrainer-bookmarks'];

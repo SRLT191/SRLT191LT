@@ -29,12 +29,12 @@ const fs = require('fs');
   await (await p.$('#backup-file')).setInputFiles(f); await p.waitForTimeout(800);
   const R = []; const check = async (n, fn) => { try { const r = await fn(); const ok = typeof r === 'object' ? r.ok : r; R.push([ok ? 'OK ' : 'XX ', n, r && r.info || '']); } catch (e) { R.push(['XX ', n, e.message]); } };
   const ev = fn => p.evaluate(fn);
-  const get = k => p.evaluate(k2 => JSON.parse(localStorage.getItem(k2)), k);
+  const get = k => p.evaluate(k2 => stateKind(k2) ? loadState(k2) : JSON.parse(localStorage.getItem(k2)), k);   // Lernstand im Speicherformat 2
   const sc = await get('vokabeltrainer-scores'), dr = await get('vokabeltrainer-scores-de-ru'), gs = await get('vokabeltrainer-grammar-srs'), lt = await get('vokabeltrainer-lifetime'), bm = await get('vokabeltrainer-bookmarks');
   await check('Vokabeln RU→DE: lokale bleiben, neue kommen dazu', () => ({ ok: !!sc['мама'] && !!sc['папа'] && sc['дом'].correct === 1 && sc['дом'].wrong === 2 && !('due' in sc['дом']), info: JSON.stringify(sc['дом']) }));
   await check('Vokabeln DE→RU übernommen', () => !!dr && !!dr['кот']);
   await check('Grammatik je Werkzeug zusammengeführt', () => ({ ok: gs.gender['дом'].correct === 1 && !!gs.gender['мама'] && !!gs.rektion.x, info: Object.keys(gs).join(',') }));
-  await check('Gesamtstand: Höchstwerte, frühestes „gelernt seit“', () => { const m = lt.v['мама']; return { ok: m.c === 5 && m.w === 1 && m.d === 4 && m.l === 1000 && m.dd === 9000 && m.lr === 4, info: JSON.stringify(m) }; });
+  await check('Gesamtstand: Höchstwerte, frühestes „gelernt seit“ (altes Feld lr fällt weg)', () => { const m = lt.v['мама']; return { ok: m.c === 5 && m.w === 1 && m.d === 4 && m.l === 1000 && m.dd === 9000 && m.lr === undefined, info: JSON.stringify(m) }; });
   await check('Gesamtstand: neues Wort aus der Sicherung übernommen', () => ({ ok: lt.v['папа'].d === 1 && lt.v['папа'].l === 3000 && lt.run === 4, info: JSON.stringify(lt.v['папа']) + ' run=' + lt.run }));
   await check('Gesamtstand Grammatik zusammengeführt', () => ({ ok: lt.g.gender['дом'].c === 4 && lt.g.gender['дом'].l === 5000, info: JSON.stringify(lt.g.gender['дом']) }));
   await check('Merkliste vereinigt', () => ({ ok: bm.includes('мама') && bm.includes('папа'), info: bm.join(',') }));
@@ -48,7 +48,7 @@ const fs = require('fs');
   const old = { app: backup.app, version: 1, saved: '2026-01-01', data: { 'vokabeltrainer-scores': JSON.stringify({ 'вода': { correct: 1, wrong: 0, box: 3, due: 1, lastSeen: 1 } }) } };
   fs.writeFileSync(f, JSON.stringify(old));
   await (await p.$('#backup-file')).setInputFiles(f); await p.waitForTimeout(800);
-  await check('Alte Sicherung: Stand landet bei RU→DE', () => ev(() => { const a = JSON.parse(localStorage.getItem('vokabeltrainer-scores')); return { ok: !!a['вода'] && !!a['мама'], info: Object.keys(a).join(',') }; }));
+  await check('Alte Sicherung: Stand landet bei RU→DE', () => ev(() => { const a = loadState(SCORES_STORAGE_KEY); return { ok: !!a['вода'] && !!a['мама'], info: Object.keys(a).join(',') }; }));
   // Wortlisten der Muster und Wortgruppen überstehen das Zusammenführen (13.11.)
   await check('„Muster sicher“ und Wortgruppen-Wörter bleiben beim Abgleich erhalten', () => ev(() => {
     const hart = Object.keys(declensionData).filter(a => declensionData[a].typeLabel === 'hart'), mid = 'ca|hart|fem|Gen.';
@@ -58,8 +58,8 @@ const fs = require('fs');
     mergeAllFromBackup(data);                                                    // erster Abgleich bringt die Einträge in die Normalform
     const data2 = {}; BACKUP_KEYS.forEach(k => { const v = localStorage.getItem(k); if (v !== null) data2[k] = v; });
     const geaendert = mergeAllFromBackup(data2);                                 // gleicher Stand: nichts ändert sich
-    const fremd = JSON.parse(data['vokabeltrainer-grammar-srs']); fremd.muster[mid].w = ['zzz']; fremd.wordgroup['x:y'].w = ['c', 'd'];
-    mergeAllFromBackup(Object.assign({}, data, { 'vokabeltrainer-grammar-srs': JSON.stringify(fremd) }));   // anderes Gerät mit weniger Wörtern
+    const fremd = unpackState('grammar', data[GRAMMAR_SRS_KEY]); fremd.muster[mid].w = ['zzz']; fremd.wordgroup['x:y'].w = ['c', 'd'];
+    mergeAllFromBackup(Object.assign({}, data, { [GRAMMAR_SRS_KEY]: packState('grammar', fremd) }));   // anderes Gerät mit weniger Wörtern
     const n = loadGrammarSrs();
     return { ok: vor && !geaendert && musterSicher(mid) && n.muster[mid].w.length === 10 && n.wordgroup['x:y'].w.join() === 'a,b,c,d', info: JSON.stringify([vor, geaendert, n.muster[mid].w.length, n.wordgroup['x:y'].w]) };
   }));

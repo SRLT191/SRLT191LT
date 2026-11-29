@@ -30,8 +30,10 @@ const TOKEN = 'github_pat_' + 'A'.repeat(40);
   const R = []; const check = async (n, f) => { try { const r = await f(); const ok = typeof r === 'object' ? r.ok : r; R.push([ok ? 'OK ' : 'XX ', n, r && r.info || '']); } catch (e) { R.push(['XX ', n, e.message]); } };
   const lerne = (p, ru) => p.evaluate(ru => { const w = allVocabWords().find(x => x.ru === ru); updateScore(w, true); progressMark('gender', ru, true); }, ru);
   const sync = p => p.evaluate(() => ghSync()).then(() => p.waitForLoadState('load')).then(() => p.waitForTimeout(700));
-  const stand = p => p.evaluate(() => ({ s: Object.keys(JSON.parse(localStorage.getItem('vokabeltrainer-scores') || '{}')), g: Object.keys((JSON.parse(localStorage.getItem('vokabeltrainer-grammar-srs') || '{}').gender) || {}), l: Object.keys((JSON.parse(localStorage.getItem('vokabeltrainer-lifetime') || '{}').v) || {}) }));
-  const remote = () => { const d = JSON.parse(gh.file).data; return { s: Object.keys(JSON.parse(d['vokabeltrainer-scores'] || '{}')), l: Object.keys(JSON.parse(d['vokabeltrainer-lifetime'] || '{}').v || {}) }; };
+  const stand = p => p.evaluate(() => ({ s: Object.keys(loadState(SCORES_STORAGE_KEY) || {}), g: Object.keys((loadState(GRAMMAR_SRS_KEY) || {}).gender || {}), l: Object.keys((loadState(LIFETIME_KEY) || {}).v || {}) }));
+  // lernstand.json im Speicherformat 2: Übungsstand und Grammatik unter „e“
+  const eintraege = raw => { const x = JSON.parse(raw || '{}'); return x && x.f === 2 ? x.e || {} : x; };
+  const remote = () => { const d = JSON.parse(gh.file).data; return { s: Object.keys(eintraege(d['vokabeltrainer-scores-v2'])), l: Object.keys(JSON.parse(d['vokabeltrainer-lifetime-v2'] || '{}').v || {}) }; };
   const warte = ms => new Promise(r => setTimeout(r, ms));
 
   await check('Ausgangslage: A und B haben gelernt, beide abgeglichen', async () => {
@@ -43,7 +45,7 @@ const TOKEN = 'github_pat_' + 'A'.repeat(40);
   await warte(20);
   await check('A setzt zurück (+): Tool-Save wird sofort bereinigt', async () => {
     const n = gh.puts; await A.evaluate(() => resetProgress()); await A.waitForTimeout(800);
-    const r = JSON.parse(JSON.parse(gh.file).data['vokabeltrainer-scores'] || '{}'); const g = JSON.parse(JSON.parse(gh.file).data['vokabeltrainer-grammar-srs'] || '{}');
+    const r = eintraege(JSON.parse(gh.file).data['vokabeltrainer-scores-v2']); const g = eintraege(JSON.parse(gh.file).data['vokabeltrainer-grammar-srs-v2']);
     return { ok: gh.puts > n && Object.keys(r).length === 0 && !Object.keys(g.gender || {}).length && remote().l.length === 3, info: 'Uploads ' + (gh.puts - n) + ', Übungsstand auf GitHub ' + Object.keys(r).length };
   });
   await check('B (alter Stand) öffnet: Übungsstand leer, nichts kommt zurück, keine Schleife', async () => {
@@ -64,7 +66,7 @@ const TOKEN = 'github_pat_' + 'A'.repeat(40);
   });
   await check('alte Sicherung einlesen bringt nichts Gelöschtes zurück', async () => {
     await sync(B); await A.reload(); await A.waitForTimeout(1200);
-    const r = await A.evaluate(raw => { mergeAllFromBackup(JSON.parse(raw).data); return { s: Object.keys(JSON.parse(localStorage.getItem('vokabeltrainer-scores') || '{}')), l: Object.keys(JSON.parse(localStorage.getItem('vokabeltrainer-lifetime') || '{}').v || {}) }; }, alteSicherung);
+    const r = await A.evaluate(raw => { mergeAllFromBackup(JSON.parse(raw).data); return { s: Object.keys(loadState(SCORES_STORAGE_KEY) || {}), l: Object.keys((loadState(LIFETIME_KEY) || {}).v || {}) }; }, alteSicherung);
     return { ok: !r.s.some(w => ['дом', 'кот', 'лес'].includes(w)) && !r.l.some(w => ['дом', 'кот', 'лес', 'море'].includes(w)) && r.l.includes('река'), info: JSON.stringify(r) };
   });
   await check('Einlesen der alten Sicherung weist auf das Zurücksetzen hin', async () => {

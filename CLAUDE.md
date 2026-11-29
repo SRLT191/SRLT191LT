@@ -59,7 +59,7 @@ Betonungszeichen (auch in Tabellen), zweispaltige Konjugationstabelle, Zeitabst�
 
 - Lernstand, Sicherungsdateien, `lernstand.json`, Token und persönliche Daten (Name, private E-Mail) nie ins Repository – auch nicht als Commit-Autor. Commits als `Claude <noreply@anthropic.com>`.
 - Die App spricht nur mit `api.github.com` (GitHub-Speicher); die Content-Security-Policy (`quelle/00-kopf.html`) bleibt.
-- localStorage-Schlüssel heißen weiter `vokabeltrainer-*`; ein neuer Schlüssel muss in BACKUP_KEYS und in die Prüfung `speicher-beschaedigt`, neue Felder an Lernstand-Einträgen in `mergeSrsEntry`.
+- localStorage-Schlüssel heißen weiter `vokabeltrainer-*`; ein neuer Schlüssel muss in BACKUP_KEYS und in die Prüfung `speicher-beschaedigt`, neue Felder an Lernstand-Einträgen in `mergeSrsEntry` und ins Speicherformat 2 (`SRS_PACK_FIELDS` bzw. `LIFE_PACK_FIELDS` mit `packSrsEntry`/`packLifeEntry`, sonst bleibt der Eintrag ein Objekt). Übungsstand, Grammatik und Gesamtstand nur über `loadState`/`storeState` bzw. `packState`/`unpackState` lesen und schreiben, nie mit `JSON.parse(localStorage…)`.
 
 ## Wartungsplan
 

@@ -7,19 +7,24 @@
 // nur noch die richtigen Antworten in Folge (für die Statistik).
 const SRS_MAX_BOX = 8;
 function srsDone(s) { return !!s && s.correct > 0; }
-const SCORES_STORAGE_KEY = 'vokabeltrainer-scores';          // Übungsstand RU → DE
-const SCORES_DE_RU_KEY = 'vokabeltrainer-scores-de-ru';        // Übungsstand DE → RU
+// Lernstand-Schlüssel im Speicherformat 2 (30.11.2026, #241; siehe „Speicherformat 2“ am Ende dieses Teils).
+// Die alten Schlüssel ohne „-v2“ werden beim Start übernommen und gelöscht (STATE_OLD_KEYS).
+const SCORES_STORAGE_KEY = 'vokabeltrainer-scores-v2';          // Übungsstand RU → DE
+const SCORES_DE_RU_KEY = 'vokabeltrainer-scores-de-ru-v2';        // Übungsstand DE → RU
+const GRAMMAR_SRS_KEY = 'vokabeltrainer-grammar-srs-v2';         // Übungsstand Grammatik
 const SCORES_SPLIT_FLAG = 'vokabeltrainer-scores-split';
 function scoresKeyFor(dir) { return dir === 'de-ru' ? SCORES_DE_RU_KEY : SCORES_STORAGE_KEY; }
 // Richtung, deren Übungsstand gerade in „scores“ liegt
 let scoresDir = (() => { try { return localStorage.getItem('vokabeltrainer-direction') === 'de-ru' ? 'de-ru' : 'ru-de'; } catch (e) { return 'ru-de'; } })();
 // Einmalig beim Trennen der Richtungen: der bisherige gemeinsame Stand gehört zur zuletzt benutzten Richtung
+// (betrifft nur die alten Schlüssel; sie werden danach ins Speicherformat 2 übernommen)
 (function splitScoresOnce() {
   try {
     if (localStorage.getItem(SCORES_SPLIT_FLAG)) return;
-    if (scoresDir === 'de-ru' && localStorage.getItem(SCORES_STORAGE_KEY) && !localStorage.getItem(SCORES_DE_RU_KEY)) {
-      localStorage.setItem(SCORES_DE_RU_KEY, localStorage.getItem(SCORES_STORAGE_KEY));
-      localStorage.setItem(SCORES_STORAGE_KEY, '{}');
+    const ALT_RU = 'vokabeltrainer-scores', ALT_DE = 'vokabeltrainer-scores-de-ru';
+    if (scoresDir === 'de-ru' && localStorage.getItem(ALT_RU) && !localStorage.getItem(ALT_DE)) {
+      localStorage.setItem(ALT_DE, localStorage.getItem(ALT_RU));
+      localStorage.setItem(ALT_RU, '{}');
     }
     localStorage.setItem(SCORES_SPLIT_FLAG, '1');
   } catch (e) {}
@@ -200,7 +205,7 @@ const MERGED_CARDS = {
   'чистить / почистить': ['чистить', 'почистить'],
   'гладить / погладить': ['гладить', 'погладить']
 };
-const LIFETIME_KEY = 'vokabeltrainer-lifetime';
+const LIFETIME_KEY = 'vokabeltrainer-lifetime-v2';
 const LIFE_RUNS_MAX = 5;   // ab Wiederholungsstufe 5 gilt ein Wort als sicher
 // Wiederholung mit Abstand: die Stufe steigt nur bei einer richtigen Antwort und nur, wenn
 // seit dem letzten Anstieg (dd) genug Zeit vergangen ist – 0 → 1 sofort, 1 → 2 nach 1 Tag,
@@ -292,7 +297,7 @@ function cleanLifetime(x) {
 }
 function loadLifetime() {
   if (lifetime) return lifetime;
-  try { lifetime = cleanLifetime(JSON.parse(localStorage.getItem(LIFETIME_KEY) || 'null')); } catch (e) { lifetime = null; }
+  try { lifetime = cleanLifetime(loadState(LIFETIME_KEY)); } catch (e) { lifetime = null; }
   if (!lifetime || typeof lifetime !== 'object' || !lifetime.v || !lifetime.g) {
     // erster Start mit Gesamtstand: aus dem bisherigen Lernstand aufbauen, damit nichts verloren geht
     lifetime = { v: {}, g: {} };
@@ -385,7 +390,7 @@ function reloadStateFromStorage() {
   } catch (e) {}
 }
 function saveLifetime() {
-  deferSave(LIFETIME_KEY, () => { if (lifetime) localStorage.setItem(LIFETIME_KEY, JSON.stringify(lifetime)); });
+  deferSave(LIFETIME_KEY, () => { if (lifetime) storeState(LIFETIME_KEY, lifetime); });
 }
 function lifeNote(map, id, ok, box, ohneTag) {
   if (!ohneTag) dayNote(ok);
@@ -507,3 +512,130 @@ function viewTimes() {
   LERN_ANSICHTEN.forEach(v => { const n = Number(t[v]); out[v] = Number.isFinite(n) && n > 0 ? n : 0; });
   return out;
 }
+
+// ── Speicherformat 2 (30.11.2026, #241) ─────────────────────────
+// Übungsstand (beide Richtungen), Grammatik-Lernstand und Gesamtstand werden kompakt gespeichert –
+// im Speicher des Browsers, in der Sicherung und in lernstand.json. Im Arbeitsspeicher bleibt alles
+// wie bisher (Objekte mit Feldnamen); umgewandelt wird nur beim Schreiben (packState) und Lesen
+// (unpackState). Gelesen werden beide Formate, geschrieben nur noch Format 2:
+//   Übungsstand  {"f":2,"e":{Wort:[richtig,falsch,Kasten,zuletzt(,nurGesehen(,Wortliste))]}}
+//   Grammatik    {"f":2,"e":{Werkzeug:{Aufgabe:[…wie oben…]}}}
+//   Gesamtstand  {"f":2,"v":{Wort:[c,w,mb,l,d,dd,z,dw(,f)]},"g":{Werkzeug:{…}},"ver":3,"run":1,"lv":{…}}
+// Zeitpunkte in ganzen Sekunden ab 1.1.2025 (aufgerundet, damit nichts vor einem Zurücksetzen landet,
+// das danach geübt wurde); Nullen am Ende fehlen. Ein Eintrag mit unbekannten Feldern bleibt als
+// Objekt stehen, damit nichts verloren geht. Das alte Feld lr wird nicht mehr geschrieben.
+const STATE_FORMAT = 2;
+const STATE_T0 = Date.UTC(2025, 0, 1);
+// neuer Schlüssel → alter Schlüssel (Format 1); alte Schlüssel werden beim Start übernommen und gelöscht.
+// Eigene Namen, damit ein noch offener Tab mit der alten App-Fassung das neue Format nicht als leer liest
+// und überschreibt – er schreibt weiter in die alten Schlüssel, die beim nächsten Start zusammengeführt werden.
+const STATE_OLD_KEYS = { [SCORES_STORAGE_KEY]: 'vokabeltrainer-scores', [SCORES_DE_RU_KEY]: 'vokabeltrainer-scores-de-ru',
+  [GRAMMAR_SRS_KEY]: 'vokabeltrainer-grammar-srs', [LIFETIME_KEY]: 'vokabeltrainer-lifetime' };
+function stateNewKey(key) { return Object.keys(STATE_OLD_KEYS).find(k => STATE_OLD_KEYS[k] === key) || key; }
+// 'srs' (Übungsstand einer Richtung) | 'grammar' | 'life' | null
+function stateKind(key) {
+  key = stateNewKey(key);
+  return key === SCORES_STORAGE_KEY || key === SCORES_DE_RU_KEY ? 'srs' : key === GRAMMAR_SRS_KEY ? 'grammar' : key === LIFETIME_KEY ? 'life' : null;
+}
+function stEnc(t) { const n = Number(t); if (!(n > 0)) return 0; const v = Math.ceil((n - STATE_T0) / 1000); return v === 0 ? 1 : v; }
+function stDec(v) { return typeof v === 'number' && Number.isFinite(v) && v !== 0 ? STATE_T0 + v * 1000 : 0; }
+const stInt = v => Number.isInteger(v) && v >= 0;
+const stTime = v => typeof v === 'number' && Number.isFinite(v) && v >= 0;
+const stObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
+function stMap(m, fn) { if (!stObj(m)) return m; const o = {}; Object.keys(m).forEach(k => { o[k] = fn(m[k]); }); return o; }
+const SRS_PACK_FIELDS = ['correct', 'wrong', 'box', 'lastSeen', 'seenOnly', 'w'];
+function packSrsEntry(e) {
+  if (!stObj(e) || Object.keys(e).some(k => !SRS_PACK_FIELDS.includes(k))) return e;
+  if (!stInt(e.correct) || !stInt(e.wrong) || !stInt(e.box) || !stTime(e.lastSeen)) return e;
+  if (e.seenOnly !== undefined && e.seenOnly !== true) return e;
+  if (e.w !== undefined && !(Array.isArray(e.w) && e.w.every(x => typeof x === 'string'))) return e;
+  const a = [e.correct, e.wrong, e.box, stEnc(e.lastSeen)];
+  if (e.seenOnly || e.w) a.push(e.seenOnly ? 1 : 0);
+  if (e.w) a.push(e.w);
+  return a;
+}
+function unpackSrsEntry(a) {
+  if (!Array.isArray(a)) return a;
+  const n = v => typeof v === 'number' ? v : 0;
+  const e = { correct: n(a[0]), wrong: n(a[1]), box: n(a[2]), lastSeen: stDec(a[3]) };
+  if (a[4] === 1) e.seenOnly = true;
+  if (Array.isArray(a[5])) e.w = a[5].filter(x => typeof x === 'string');
+  return e;
+}
+const LIFE_PACK_FIELDS = ['c', 'w', 'mb', 'l', 'd', 'dd', 'z', 'dw'];
+const LIFE_PACK_TIMES = ['l', 'dd', 'z', 'dw'];
+function packLifeEntry(e) {
+  if (!stObj(e) || Object.keys(e).some(k => !LIFE_PACK_FIELDS.includes(k) && k !== 'f' && k !== 'lr')) return e;
+  if (!LIFE_PACK_FIELDS.every(f => e[f] === undefined || (LIFE_PACK_TIMES.includes(f) ? stTime(e[f]) : stInt(e[f])))) return e;
+  if (e.f !== undefined && !stInt(e.f)) return e;
+  const a = LIFE_PACK_FIELDS.map(f => LIFE_PACK_TIMES.includes(f) ? stEnc(e[f]) : (e[f] || 0));
+  if (e.f !== undefined) a.push(e.f);
+  else while (a.length && a[a.length - 1] === 0) a.pop();
+  return a;
+}
+function unpackLifeEntry(a) {
+  if (!Array.isArray(a)) return a;
+  const e = {};
+  LIFE_PACK_FIELDS.forEach((f, i) => { e[f] = LIFE_PACK_TIMES.includes(f) ? stDec(a[i]) : (typeof a[i] === 'number' ? a[i] : 0); });
+  if (a.length > 8) e.f = a[8];
+  return e;
+}
+// Objekt (Format wie im Arbeitsspeicher) → Text in Format 2
+function packState(kind, x) {
+  if (!stObj(x)) return JSON.stringify(x === undefined ? null : x);
+  if (kind === 'srs') return JSON.stringify({ f: STATE_FORMAT, e: stMap(x, packSrsEntry) });
+  if (kind === 'grammar') return JSON.stringify({ f: STATE_FORMAT, e: stMap(x, m => stMap(m, packSrsEntry)) });
+  if (kind === 'life') return JSON.stringify(Object.assign({ f: STATE_FORMAT }, x, { v: stMap(x.v, packLifeEntry), g: stMap(x.g, m => stMap(m, packLifeEntry)) }));
+  return JSON.stringify(x);
+}
+// Text in Format 1 oder 2 → Objekt wie im Arbeitsspeicher (ungeprüft; null bei kaputtem Text)
+function unpackState(kind, raw) {
+  if (raw == null) return null;
+  let x; try { x = JSON.parse(raw); } catch (e) { return null; }
+  if (!stObj(x) || x.f !== STATE_FORMAT) return x;   // Format 1 (oder Fremdwert – das prüfen die Aufrufer)
+  if (kind === 'srs') return stMap(stObj(x.e) ? x.e : {}, unpackSrsEntry);
+  if (kind === 'grammar') return stMap(stObj(x.e) ? x.e : {}, m => stMap(m, unpackSrsEntry));
+  if (kind === 'life') {
+    const o = Object.assign({}, x); delete o.f;
+    o.v = stMap(x.v, unpackLifeEntry); o.g = stMap(x.g, m => stMap(m, unpackLifeEntry));
+    return o;
+  }
+  return x;
+}
+// Lesen und Schreiben eines Lernstand-Schlüssels (auch mit altem Schlüsselnamen aufrufbar)
+function loadState(key) { key = stateNewKey(key); try { return unpackState(stateKind(key), localStorage.getItem(key)); } catch (e) { return null; } }
+function storeState(key, x) { key = stateNewKey(key); localStorage.setItem(key, packState(stateKind(key), x)); }
+// Text (Format 1 oder 2) neu in Format 2 schreiben; null = unlesbar
+function stateRepack(key, raw) { const k = stateKind(key), x = unpackState(k, raw); return stObj(x) ? packState(k, x) : null; }
+// Sicherung bzw. lernstand.json (Schlüssel → Text): alte Lernstand-Schlüssel in die neuen übernehmen
+// (liegen beide vor, je Eintrag das Höhere wie beim Zusammenführen)
+function normalizeStateData(data) {
+  const out = Object.assign({}, data || {});
+  Object.entries(STATE_OLD_KEYS).forEach(([nk, ok]) => {
+    const alt = out[ok]; delete out[ok];
+    if (typeof alt !== 'string') return;
+    const m = typeof out[nk] === 'string' ? mergeBackupValue(nk, out[nk], alt) : stateRepack(nk, alt);
+    if (m != null) out[nk] = m;
+  });
+  return out;
+}
+// Wörter mit Lernstand in einer Sicherung bzw. lernstand.json (beide Richtungen, beide Formate)
+function stateWordCount(data) {
+  const d = normalizeStateData(data);
+  const keys = k => { const x = typeof d[k] === 'string' ? unpackState('srs', d[k]) : null; return stObj(x) ? Object.keys(x) : []; };
+  return new Set([...keys(SCORES_STORAGE_KEY), ...keys(SCORES_DE_RU_KEY)]).size;
+}
+// Einmalig je Gerät (und erneut, falls ein alter Tab weiter in die alten Schlüssel geschrieben hat):
+// alte Schlüssel ins Format 2 übernehmen und löschen. Unlesbare alte Werte bleiben unangetastet.
+(function migrateStateFormat() {
+  Object.entries(STATE_OLD_KEYS).forEach(([nk, ok]) => {
+    try {
+      const alt = localStorage.getItem(ok); if (alt === null) return;
+      const neu = localStorage.getItem(nk);
+      const m = neu !== null ? mergeBackupValue(nk, neu, alt) : stateRepack(nk, alt);
+      if (m == null) return;
+      localStorage.setItem(nk, m);
+      localStorage.removeItem(ok);
+    } catch (e) {}
+  });
+})();
