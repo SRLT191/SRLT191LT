@@ -212,15 +212,7 @@ const PREP_CASES = [
 ];
 // „Form bilden“: Mini-Sätze je Präposition und Fall, dazu nur Substantive, die
 // inhaltlich passen (10.11.). pl: auch im Plural sinnvoll; only: 'pl' = nur Plural;
-// pde: eigene deutsche Bedeutung für diesen Satz. Ohne Eintrag (вследствие,
-// согласно, вопреки) kommt die Präposition nur in „Fall wählen“ dran – kommen
-// passende Substantive in die Deklinationstabellen (CASE_SATZ_KANDIDATEN), meldet
-// die Prüfung praepositionen-drill, dass Sätze dafür vorgeschlagen werden sollen.
-const CASE_SATZ_KANDIDATEN = {
-  'вследствие:Gen.': ['дождь', 'болезнь', 'авария', 'ошибка', 'снег', 'туман'],
-  'согласно:Dat.': ['правило', 'закон', 'план', 'расписание', 'договор', 'приказ'],
-  'вопреки:Dat.': ['совет', 'желание', 'ожидание', 'приказ', 'запрет', 'воля'],
-};
+// pde: eigene deutsche Bedeutung für diesen Satz; f: Formen am Satz (siehe вследствие/согласно/вопреки unten).
 const CASE_P_PERS = ['брат', 'сестра', 'друг', 'мама', 'отец', 'сын', 'дочь', 'сосед', 'врач', 'мать'];
 const PREP_SATZ = {
   'в:Akk.':  [{ ru: 'Мы идём ___.', de: 'Wir gehen ___.', n: ['школа', 'магазин', 'парк', 'музей', 'сад', 'лес', 'город', 'церковь', 'комната', 'кухня'] }],
@@ -270,7 +262,23 @@ const PREP_SATZ = {
   'между:Instr.': [{ ru: 'Дети играют ___.', de: 'Die Kinder spielen ___.', only: 'pl', n: ['дом', 'машина', 'здание'] }],
   'о:Präp.': [{ ru: 'Мы говорим ___.', de: 'Wir sprechen ___.', n: ['брат', 'сестра', 'друг', 'мама', 'отец', 'погода', 'город', 'школа', 'урок', 'концерт', 'ответ', 'озеро'] }],
   'при:Präp.': [{ ru: 'Не говори это ___.', de: 'Sag das nicht ___.', pde: 'in Gegenwart von', pl: true, n: ['мама', 'отец', 'ребёнок', 'брат', 'сестра', 'сосед', 'мать', 'дочь'] }],
+  // Formen am Satz (29.11., #238): f = Substantiv → [Form im verlangten Fall, Übersetzung der Karte] für Substantive
+  // ohne Deklinationstabelle (nur Einzahl); die Tabelle bekommt nur neue Muster und Sonderfälle
+  'вследствие:Gen.': [{ ru: 'Матч отменили ___.', de: 'Das Spiel wurde ___ abgesagt.', n: ['дождь', 'снег', 'туман'],
+    f: { 'дождь': ['дождя', 'Regen'], 'снег': ['снега', 'Schnee'], 'туман': ['тумана', 'Nebel'] } }],
+  'согласно:Dat.': [{ ru: 'Мы работаем ___.', de: 'Wir arbeiten ___.', n: ['план', 'правило', 'закон', 'расписание', 'договор'],
+    f: { 'план': ['плану', 'Plan'], 'правило': ['правилу', 'Regel'], 'закон': ['закону', 'Gesetz'], 'расписание': ['расписанию', 'Stundenplan'], 'договор': ['договору', 'Vertrag'] } }],
+  'вопреки:Dat.': [{ ru: 'Он сделал это ___.', de: 'Er tat es ___.', n: ['совет', 'приказ', 'запрет'],
+    f: { 'совет': ['совету', 'Rat'], 'приказ': ['приказу', 'Anweisung'], 'запрет': ['запрету', 'Verbot'] } }],
 };
+// Formen eines Substantivs im Drill: aus der Deklinationstabelle oder vom Satz (f, nur Einzahl, nur der verlangte Fall)
+function caseNounData(id, noun) {
+  const satz = (PREP_SATZ[id] || []).find(z => z.f && z.f[noun]);
+  if (!satz) return nounDeclensionData[noun];
+  const [form, de] = satz.f[noun];
+  return { de, typeLabel: '', sg: { 'Nom.': noun, [id.split(':')[1]]: form } };
+}
+function caseNounHas(id, noun, num) { const f = (caseNounData(id, noun) || {})[num]; return !!f && !!f['Nom.'] && f['Nom.'] !== '—'; }
 function casePrepId(p) { return p.prep + ':' + p.kasus; }
 // Zustand: Kasus-Drill
 const caseState = {
@@ -485,7 +493,7 @@ function practicePrepGroup(k) {
 
 // ── Kasus-Drill: Wort-Modus (Präposition + Substantiv → Form bilden) ──
 // Kombiniert eine Präposition mit einem zufälligen Substantiv und verlangt die
-// flektierte Gruppe (у стола, в школе). Die Form kommt aus nounDeclensionData.
+// flektierte Gruppe (у стола, в школе). Die Form kommt aus nounDeclensionData oder vom Satz (f, caseNounData).
 
 const CASE_KASUS_NAME = { 'Nom.': 'Nominativ', 'Gen.': 'Genitiv', 'Dat.': 'Dativ', 'Akk.': 'Akkusativ', 'Instr.': 'Instrumental', 'Präp.': 'Präpositiv' };
 // Präpositionen, die es auch in „Form bilden“ gibt (mit Satz und passenden Substantiven)
@@ -495,7 +503,7 @@ function caseWordCount() { return PREP_CASES.filter(p => PREP_SATZ[casePrepId(p)
 // Baut eine Aufgabe: Präposition + passendes Substantiv im verlangten Fall.
 // sonder: Besonderheiten der Form (об/во/со, Ortsform auf -у, belebter Akkusativ)
 function caseWordTask(item, satz, noun, number) {
-  const nd = nounDeclensionData[noun], kasus = item.kasus, forms = nd[number];
+  const nd = caseNounData(casePrepId(item), noun), kasus = item.kasus, forms = nd[number];
   let nounForm = forms[kasus], lok = false;
   if (kasus === 'Präp.' && number === 'sg') {
     const f = applyLocative(item.prep, noun, 'sg', [nounForm])[0];
@@ -516,8 +524,9 @@ function caseWordTask(item, satz, noun, number) {
 function caseWordOptions(item, plural) {
   const out = [];
   (PREP_SATZ[casePrepId(item)] || []).forEach(satz => satz.n.forEach(noun => {
-    if (satz.only !== 'pl' && nounHas(noun, 'sg')) out.push({ satz, noun, number: 'sg' });
-    if ((satz.only === 'pl' || (plural && satz.pl)) && nounHas(noun, 'pl')) out.push({ satz, noun, number: 'pl' });
+    const id = casePrepId(item);
+    if (satz.only !== 'pl' && caseNounHas(id, noun, 'sg')) out.push({ satz, noun, number: 'sg' });
+    if ((satz.only === 'pl' || (plural && satz.pl)) && caseNounHas(id, noun, 'pl')) out.push({ satz, noun, number: 'pl' });
   }));
   return out;
 }
@@ -639,7 +648,7 @@ function caseWordErklaerung(t) {
 function caseWordTipp(val, t) {
   const norm = x => (x || '').toLowerCase().replace(/ё/g, 'е').trim();
   const teile = norm(val).split(' '), vp = teile[0], rest = teile.slice(1).join(' ');
-  const nd = nounDeclensionData[t.noun], forms = nd[t.number];
+  const nd = caseNounData(t.id, t.noun), forms = nd[t.number];
   if (rest === norm(t.nounForm) && vp !== norm(t.prepForm))
     return vp === norm(t.prep) && t.prepForm !== t.prep
       ? (t.prep === 'о' ? 'Vor einem Vokal wird о zu об: ' : 'Vor dieser Konsonantengruppe heißt es ') + t.prepForm + ' ' + t.nounForm + '.'
