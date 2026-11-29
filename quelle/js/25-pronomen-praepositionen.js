@@ -13,7 +13,7 @@ function togglePronounInfo() {
 
 let pronounGender = 'masc';
 const PRONOUN_GENDERS = ['masc', 'fem', 'neut', 'plural'];
-function setPronounGender(g) {
+function setPronounGender(g, ohneTabelle) {
   if (!PRONOUN_GENDERS.includes(g)) return;
   pronounGender = g;
   saveToolSettings();
@@ -21,8 +21,15 @@ function setPronounGender(g) {
     const b = document.getElementById('pronoun-gender-' + x);
     if (b) b.classList.toggle('active', x === g);
   });
-  renderPronounTable();
+  if (!ohneTabelle) renderPronounTable();
 }
+// Weiter nach Gewusst/Nicht gewusst bzw. zweitem „Prüfen“ (29.11.): Pronomen mit Geschlecht gehen erst
+// m → f → n → Pl durch, nach Pl (und bei Pronomen ohne Geschlecht) kommt das nächste Pronomen, wieder ab m.
+function pronounHatGeschlecht() { const e = pronounEntry((document.getElementById('pronoun-select') || {}).value); return !!e && e.kind === 'gender'; }
+function pronounNaechstesGeschlecht() { const i = PRONOUN_GENDERS.indexOf(pronounGender); return pronounHatGeschlecht() && i >= 0 && i < PRONOUN_GENDERS.length - 1 ? PRONOUN_GENDERS[i + 1] : null; }
+function pronounWeiter() { const g = pronounNaechstesGeschlecht(); if (g) setPronounGender(g); else pronounNaechstes(); }
+// „Nächstes Pronomen“: springt gleich zum nächsten Pronomen und beginnt dort bei m
+function pronounNaechstes() { setPronounGender('masc', true); nextPronounItem(); }
 
 function openPronoun() {
   const select = document.getElementById('pronoun-select');
@@ -87,8 +94,8 @@ function showPronounAfter() {
 // — sowohl "его" als auch "него" (oder die volle Klammerform) gelten.
 function checkPronounTable() {
   // Zweiter Klick auf „Prüfen", wenn schon alles richtig war → nächstes Pronomen
-  if (pronounAllCorrect) { nextPronounItem(); return; }
-  if (gtTablePre('#pronoun-grid', nextPronounItem)) return;
+  if (pronounAllCorrect) { pronounWeiter(); return; }
+  if (gtTablePre('#pronoun-grid', pronounWeiter)) return;
   const inputs = document.querySelectorAll('#pronoun-grid .conj-input');
   let correctCount = 0, typoCount = 0;
   inputs.forEach(input => {
@@ -128,7 +135,7 @@ function checkPronounTable() {
   if (gefuellt === inputs.length && inputs.length) showPronounAfter();
   if (pronounAllCorrect) {
     document.getElementById('pronoun-result').textContent =
-      correctCount + ' / ' + inputs.length + ' richtig' + (hilfe ? GT_HELP_NOTE : '') + ' — nochmal „Prüfen“ für das nächste Pronomen';
+      correctCount + ' / ' + inputs.length + ' richtig' + (hilfe ? GT_HELP_NOTE : '') + ' — nochmal „Prüfen“ für ' + (pronounNaechstesGeschlecht() ? 'das nächste Geschlecht' : 'das nächste Pronomen');
   }
 }
 
@@ -136,7 +143,7 @@ function revealPronounTable() {
   const pron = (document.getElementById('pronoun-select') || {}).value, neu = !!pron && !pronounAttempted && !pronounAllCorrect;
   revealFormTable('pronoun-grid', 'pronoun-result');
   showPronounAfter();
-  if (neu) { const key = pronounSrsKey(pron); progressSeen(key, pron); gtTableRateOffer('pronoun-grid', ok => { pronounAttempted = true; progressMark(key, pron, ok); }, nextPronounItem); }
+  if (neu) { const key = pronounSrsKey(pron); progressSeen(key, pron); gtTableRateOffer('pronoun-grid', ok => { pronounAttempted = true; progressMark(key, pron, ok); }, pronounWeiter); }
 }
 
 function revealPronounRow(i) {
