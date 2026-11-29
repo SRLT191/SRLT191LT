@@ -64,8 +64,13 @@ const OPEN = {
     });
     ok('5 ' + scheme + ': Rahmen der Eingabefelder ≥ 3 : 1', k.antwort >= 3 && k.suche >= 3, JSON.stringify(k));
     if (scheme === 'light') {
-      const klein = await q.evaluate(() => { const out = new Set(); ['home', 'vocab', 'grammar', 'listening'].forEach(v => { setAppView(v); document.querySelectorAll('body *').forEach(e => { if (!e.getClientRects().length || ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) return; if (parseFloat(getComputedStyle(e).fontSize) < 11) out.add(v + ': ' + (e.id || e.className || e.tagName)); }); }); return [...out]; });
-      ok('6 Keine sichtbare Schrift unter 11 px (vier Ansichten)', klein.length === 0, klein.slice(0, 5).join(' | '));
+      const kleinSuche = () => { const out = new Set(); ['home', 'vocab', 'grammar', 'listening', 'reading'].forEach(v => { setAppView(v); document.querySelectorAll('body *').forEach(e => { if (!e.getClientRects().length || ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) return; if (parseFloat(getComputedStyle(e).fontSize) < 11) out.add(v + ': ' + (e.id || e.className || e.tagName)); }); }); return [...out]; };
+      const klein = await q.evaluate(kleinSuche);
+      ok('6 Keine sichtbare Schrift unter 11 px (fünf Ansichten, PC)', klein.length === 0, klein.slice(0, 5).join(' | '));
+      // Gesamtprüfung 17: auch am Handy (Leiste unten hatte 10,5 px)
+      const h = await b.newPage({ viewport: { width: 390, height: 800 }, hasTouch: true }); await h.goto('file://' + APP_PATH); await h.waitForTimeout(300);
+      const kleinHandy = await h.evaluate(kleinSuche); await h.close();
+      ok('6b Keine sichtbare Schrift unter 11 px (fünf Ansichten, Handy 390 px)', kleinHandy.length === 0, kleinHandy.slice(0, 5).join(' | '));
     }
     await q.close();
   }

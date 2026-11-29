@@ -2,7 +2,7 @@ const APP_PATH = require('path').resolve(__dirname, '..', '..', '..', 'index.htm
 // Bewegungsverben +5 (17.11.): ехать / поехать, доезжать / доехать, приносить / принести, подходить / подойти,
 // заходить / зайти – hinten angehängt, mit Stufe, Umschrift, eigenem Satz; DE → RU nimmt jedes der beiden Verben
 const { chromium } = require('playwright');
-const NEU = [['ехать', 'поехать', 'losfahren|fahren (perfektiv)', 'A2'], ['доезжать', 'доехать', 'gelangen (mit Fahrzeug)', 'A2'],
+const NEU = [['ехать', 'поехать', 'losfahren|fahren (vollendet)', 'A2'], ['доезжать', 'доехать', 'gelangen (mit Fahrzeug)', 'A2'],
   ['приносить', 'принести', 'bringen', 'A1'], ['подходить', 'подойти', 'herangehen', 'A1'], ['заходить', 'зайти', 'vorbeischauen', 'A1']];
 (async () => {
   const b = await chromium.launch(); const R = []; const errs = [];

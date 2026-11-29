@@ -2662,7 +2662,7 @@ const TEXTE = [
     { ru: 'Одной зимней ночью она исчезла, и больше её никто не видел.', de: 'In einer Winternacht verschwand sie, und niemand sah sie je wieder.' },
     { ru: 'Охранники музея и сейчас рассказывают, что иногда ночью видят на стене девушку в белом платье.', de: 'Die Wächter des Museums erzählen bis heute, dass sie nachts manchmal auf der Mauer ein Mädchen in einem weißen Kleid sehen.' },
     { ru: 'Верить в это или нет — решайте сами.', de: 'Ob Sie daran glauben oder nicht – entscheiden Sie selbst.' },
-    { ru: 'Нашу экскурсию мы закончим в музее, который находится в старом доме князя.', de: 'Unsere Führung beenden wir im Museum, das sich im alten Haus des Fürsten befindet.', p: true },
+    { ru: 'Нашу экскурсию мы закончим в музее, который находится в старом доме рядом с собором.', de: 'Unsere Führung beenden wir im Museum, das sich im alten Haus neben der Kathedrale befindet.', p: true },
     { ru: 'Там вы можете увидеть оружие, посуду и одежду жителей крепости.', de: 'Dort können Sie Waffen, Geschirr und Kleidung der Festungsbewohner sehen.' },
     { ru: 'Большинство этих вещей нашли прямо здесь, под нашими ногами.', de: 'Die meisten dieser Dinge hat man direkt hier unter unseren Füßen gefunden.' },
     { ru: 'В музее есть маленькое кафе, где можно отдохнуть за чашкой чая.', de: 'Im Museum gibt es ein kleines Café, in dem man sich bei einer Tasse Tee ausruhen kann.' },

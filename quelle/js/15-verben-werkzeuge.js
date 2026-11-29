@@ -341,7 +341,8 @@ const VERB_CLASS_INFO = {
 };
 
 // Sucht das Endungsmuster, das zu den gespeicherten Formen passt.
-function conjEndingPattern(forms) {
+// weichNachKonsonant: -ю/-ют der 1. Konjugation auch nach Konsonant (бороться → борюсь, колоть → колю)
+function conjEndingPattern(forms, weichNachKonsonant) {
   const v = CONJ_PERSONS_6.map(k => forms[k]);
   if (v.some(x => !x || x.includes(' '))) return null;
   for (const set of CONJ_ENDING_SETS) {
@@ -351,7 +352,7 @@ function conjEndingPattern(forms) {
     // Schreibregel: -у/-ат nur nach ж, ш, щ, ч (держат, слышат) …
     if (set.e[5] === 'ат' && !/[жшщч]$/.test(stem)) continue;
     // … und -ю/-ют in der 1. Konjugation nur nach Vokal oder weichem Zeichen (знают, пьют)
-    if (set.kl === 1 && set.e[5] === 'ют' && !/[аеёиоуыэюяьй]$/.test(stem)) continue;
+    if (set.kl === 1 && set.e[5] === 'ют' && !weichNachKonsonant && !/[аеёиоуыэюяьй]$/.test(stem)) continue;
     return { kl: set.kl, stem, ich: v[0], ichRegular: v[0] === stem + set.e[0] };
   }
   return null;
@@ -390,7 +391,8 @@ function computeVerbClass(inf) {
     forms[k] = (refl && f) ? f.replace(/с[яь]$/, '') : f;
   });
   if (!reflOk) return 'sonder';
-  const pat = conjEndingPattern(forms);
+  // Verben auf -оть(ся) haben nach Konsonant weiche Endungen (Gesamtprüfung 17: бороться ist Stammwechsel, kein Sonderfall)
+  const pat = conjEndingPattern(forms, /оть$/.test(basis));
   if (!pat) return 'sonder';
   if (pat.kl === 2) {
     if (pat.stem !== basis.slice(0, -3)) return 'sonder';

@@ -43,7 +43,7 @@ const nounDeclensionData = {
     note: "Weiches Neutrum: der Nominativ Plural endet auf -я (моря), der Genitiv Plural auf -ей (морей).",
     sg: { "Nom.":"море", "Gen.":"моря", "Dat.":"морю", "Akk.":"море", "Instr.":"морем", "Präp.":"море" },
     pl: { "Nom.":"моря", "Gen.":"морей", "Dat.":"морям", "Akk.":"моря", "Instr.":"морями", "Präp.":"морях" } },
-  "время": { de: "Zeit", typeLabel: "Sonderfall, neutr. auf -мя",
+  "время": { de: "Zeit", typeLabel: "Sonderfall · Neutrum · auf -мя",
     note: "Die zehn Substantive auf -мя schieben in allen obliquen Kasus ein -ен- ein: времени, временем. Im Plural verschiebt sich zusätzlich die Betonung (времена).",
     sg: { "Nom.":"время", "Gen.":"времени", "Dat.":"времени", "Akk.":"время", "Instr.":"временем", "Präp.":"времени" },
     pl: { "Nom.":"времена", "Gen.":"времён", "Dat.":"временам", "Akk.":"времена", "Instr.":"временами", "Präp.":"временах" } },
