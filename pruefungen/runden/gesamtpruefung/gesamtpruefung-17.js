@@ -1,5 +1,6 @@
 // Gesamtprüfung 28.11.: пуля nur „Kugel“, глина „Ton; Lehm“, ссориться „sich streiten“, „vollendet“ statt „perfektiv“,
 // бороться ist Stammwechsel statt Sonderfall, время mit einheitlicher Bezeichnung, дети bewusst nicht im Werkzeug Geschlecht,
+// fünf Beispielsätze (перец, уровень, хотеть, хочется, ссориться) zeigen die Kartenbedeutung,
 // Infotexte nennen die eingestellte Rundengröße statt fest 15, Hörtrainer erklärt Taste N, „Старая крепость“ ohne Widerspruch.
 const { chromium } = require('playwright');
 const path = require('path');
@@ -26,6 +27,7 @@ const ok = (name, bed, info) => { n++; if (bed) console.log('OK  ' + name); else
       vremja: nounDeclensionData['время'].typeLabel, deti: genderOf('дети'),
       runde15: ['gender-info-panel', 'case-info-panel', 'transform-info-panel'].map(id => /Eine Runde hat 15/.test(info(id)) || !/Rundengröße/.test(info(id))),
       tasteN: /N Nochmal/.test(info('hoertrainer-info-panel')),
+      saetze: ['перец', 'уровень', 'хотеть', 'хочется', 'ссориться'].map(ru => { const w = karte(ru); const x = w && getWordSentence(w); return x ? [x.ru, x.de, sentenceLevel(x.ru, [ru]), wordLevel(w)] : null; }),
       krepost: [/только камни/.test(krepost), /в старом доме князя/.test(krepost), /в старом доме рядом с собором/.test(krepost)],
     };
   });
@@ -42,6 +44,11 @@ const ok = (name, bed, info) => { n++; if (bed) console.log('OK  ' + name); else
   ok('Infotexte Geschlecht, Kasus-Drill, Umformen: Rundengröße statt fest 15', r.runde15.every(x => !x), r.runde15);
   ok('Hörtrainer erklärt Taste N', r.tasteN);
   ok('„Старая крепость“: Museum nicht mehr im zerstörten Fürstenhaus', r.krepost[0] && !r.krepost[1] && r.krepost[2], r.krepost);
+  const L = x => ['A1', 'A2', 'B1', 'B2', 'C1'].indexOf(x);
+  const soll = { 'перец': ['Дай мне, пожалуйста, соль и перец.', 'Gib mir bitte Salz und Pfeffer.'], 'уровень': ['Какой у тебя уровень русского языка?', 'Auf welchem Niveau ist dein Russisch?'],
+    'хотеть': ['Он хочет новую машину.', 'Er will ein neues Auto.'], 'хочется': ['Мне хочется спать.', 'Ich möchte gern schlafen.'], 'ссориться': ['Не надо ссориться, лучше мириться.', 'Man soll sich nicht streiten, sondern sich lieber versöhnen.'] };
+  Object.keys(soll).forEach((ru, i) => { const x = r.saetze[i];
+    ok('Beispielsatz ' + ru + ': bestätigter Wortlaut, nicht schwerer als das Wort', x && x[0] === soll[ru][0] && x[1] === soll[ru][1] && (ru === 'ссориться' || L(x[2]) <= L(x[3])), x); });   // ссориться: nur der deutsche Satz neu
   ok('keine JS-Fehler', fehlerJs.length === 0, fehlerJs);
   await browser.close();
   console.log(`${n - fehler} von ${n} bestanden`);
