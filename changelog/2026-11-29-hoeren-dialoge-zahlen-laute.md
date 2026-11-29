@@ -1,0 +1,8 @@
+## 29.11.2026 – Hören: Dialoge mit zwei Stimmen, Zahlen hören, Laute unterscheiden, Hörtexte erst ganz anhören
+
+- **Dialoge mit zwei Stimmen:** 54 Sätze mit wörtlicher Rede einer anderen Person tragen `sp: 1` (`12-daten-texte.js`, Wortlaut unverändert). Rahmen und Erzähler liest die Hauptstimme, «…» die zweite Stimme; neue Einstellung „Zweite Stimme (Dialoge)“ unter Aussprache (`vokabeltrainer-voice-ru2`), mit nur einer russischen Stimme dieselbe etwas höher. Gilt für „Satz anhören“ und „Ganzen Text anhören“ (Texte ohne Dialog dort unverändert in einem Stück).
+- **Hörtexte zuerst einmal ganz anhören:** neuer Hörtext und „Nochmal von vorn“ beginnen mit einem Durchgang am Stück (Abspielen/Pause, Überspringen, danach Satz für Satz); abschaltbar in der Hören-Liste (`vokabeltrainer-texte-vorab`, Standard an).
+- **Zahlen hören** (neuer Reiter): Zahl in Worten vorgelesen, Ziffern eintippen – bis 20/100/1000/10000, Preise in Rubel, Uhrzeit, Telefonnummern; Runden mit Fehlerliste, zählt zum Tagesziel (`vokabeltrainer-zahlen-opts`).
+- **Laute unterscheiden** (neuer Reiter): 10 bestätigte Wortpaare (`29-daten-lautpaare.js`), eins wird vorgelesen, Tasten 1/2, „Beide anhören“.
+- Neue Teile `29-daten-lautpaare.js`, `30-zahlen-laute-dialoge.js` (Abspielkette `hoerKette`; jedes andere `speak()` beendet sie). Kleine Anschlüsse in anderen Bereichen: `03-startseite.js` (BACKUP_KEYS), `10-grammatik-runden.js` (Stimmenauswahl füllt auch die zweite Stimme), `11-dialoge-ansichten.js` (Hör-Reiter merken, `haltAllAudio` stoppt die Kette).
+- Prüfung: neu `hoeren-zahlen-laute`, `texte-dialoge`; ergänzt `funktionen`, `dunkelansicht`, `schmalansicht`, `sicherheit`; `textverstaendnis-ausbau` überspringt den neuen Ganz-Anhören-Schritt. PR #257

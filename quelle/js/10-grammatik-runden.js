@@ -754,6 +754,7 @@ function fillVoiceSelects() {
     sel.disabled = list.length < 2;
     if (list.length < 2) wenige = true;
   });
+  if (typeof fillVoice2Select === 'function') fillVoice2Select();   // zweite Stimme für Dialoge (29.11.)
   const hint = document.getElementById('voice-hint');
   if (hint) {
     hint.hidden = !wenige;

@@ -1221,6 +1221,8 @@
       <button class="grammar-chip active" id="lchip-hoertrainer" onclick="showListeningPanel('hoertrainer')"><i class="ti ti-headphones"></i> Hörtrainer</button>
       <button class="grammar-chip" id="lchip-dictation" onclick="showListeningPanel('dictation')"><i class="ti ti-ear"></i> Satzdiktat</button>
       <button class="grammar-chip" id="lchip-hearquiz" onclick="showListeningPanel('hearquiz')"><i class="ti ti-vocabulary"></i> Hörquiz</button>
+      <button class="grammar-chip" id="lchip-zahlen" onclick="showListeningPanel('zahlen')"><i class="ti ti-123"></i> Zahlen</button>
+      <button class="grammar-chip" id="lchip-laute" onclick="showListeningPanel('laute')"><i class="ti ti-abc"></i> Laute</button>
     </div>
     <div class="grammar-panel" id="listening-hoertrainer">
       <div class="grammar-panel-header">
@@ -1504,6 +1506,38 @@
     <div class="conj-result" id="hearquiz-score"></div>
   </div>
 </div>
+<!-- Zahlen hören und Laute unterscheiden (29.11.): Inhalt baut 30-zahlen-laute-dialoge.js -->
+<div class="grammar-panel" id="listening-zahlen">
+  <div class="grammar-panel-header">
+    <span class="overlay-title-group">
+      <span class="overlay-title"><i class="ti ti-123"></i> Zahlen hören</span>
+      <button class="conj-info-btn" onclick="var p=document.getElementById('zahlen-info-panel');p.style.display=p.style.display==='none'?'':'none'" title="Worum geht es?" aria-label="Erklärung anzeigen"><i class="ti ti-info-circle"></i></button>
+    </span>
+  </div>
+  <div class="overlay-body">
+    <div class="conj-info-panel" id="zahlen-info-panel" style="display:none">
+      <p><strong>Worum es geht:</strong> Eine Zahl wird vorgelesen, du tippst sie in Ziffern ein und prüfst mit Enter. Danach siehst du sie als Ziffern und ausgeschrieben.</p>
+      <p><strong>Art:</strong> Zahlen bis 20, 100, 1000 oder 10000, <em>Preise</em> in Rubel, <em>Uhrzeit</em> (eingeben als 7:30) oder <em>Telefon</em>nummern (nur die Ziffern; +7 am Anfang gilt wie 8).</p>
+      <p><strong>Runden:</strong> so viele Zahlen wie unter Einstellungen → Üben bei <em>Rundengröße</em> (bei „alle“, bis du die Runde beendest). Die Zahlen sind zufällig, es gibt keinen Lernstand; jede Antwort zählt zum Tagesziel. <strong>Tasten:</strong> Leertaste (außerhalb des Felds) liest erneut vor, Enter prüft und geht weiter.</p>
+    </div>
+    <div id="zahlen-body"></div>
+  </div>
+</div>
+<div class="grammar-panel" id="listening-laute">
+  <div class="grammar-panel-header">
+    <span class="overlay-title-group">
+      <span class="overlay-title"><i class="ti ti-abc"></i> Laute unterscheiden</span>
+      <button class="conj-info-btn" onclick="var p=document.getElementById('laute-info-panel');p.style.display=p.style.display==='none'?'':'none'" title="Worum geht es?" aria-label="Erklärung anzeigen"><i class="ti ti-info-circle"></i></button>
+    </span>
+  </div>
+  <div class="overlay-body">
+    <div class="conj-info-panel" id="laute-info-panel" style="display:none">
+      <p><strong>Worum es geht:</strong> Zwei Wörter, die sich nur in einem Laut unterscheiden (z. B. ы / и, hart / weich, stimmhaft / stimmlos). Eins davon wird vorgelesen – tippe auf das, das du gehört hast (Tasten 1 / 2). Danach kannst du mit <em>Beide anhören</em> vergleichen.</p>
+      <p><strong>Runden:</strong> so viele Paare wie unter Einstellungen → Üben bei <em>Rundengröße</em>; am Ende kannst du die Fehler wiederholen. Jede Antwort zählt zum Tagesziel. <strong>Tasten:</strong> Leertaste liest erneut vor, Enter geht weiter.</p>
+    </div>
+    <div id="laute-body"></div>
+  </div>
+</div>
 
   </div>
   <div id="reading-view" style="display:none" aria-label="Textverständnis"><div id="reading-body"></div></div>
@@ -1757,6 +1791,11 @@
           <i class="ti ti-volume" aria-hidden="true"></i>
           <div class="set-text"><strong>Russische Stimme</strong><span>Welche Stimme auf diesem Gerät vorliest</span></div>
           <div class="voice-pick"><select class="settings-select" id="voice-ru-select" aria-label="Russische Stimme" onchange="setVoice('ru', this.value)"></select><button type="button" class="tool-btn" onclick="voiceSample('ru')" aria-label="Russische Stimme probehören"><i class="ti ti-player-play"></i> Probe</button></div>
+        </div>
+        <div class="set-row" id="voice-ru2-row">
+          <i class="ti ti-users" aria-hidden="true"></i>
+          <div class="set-text"><strong>Zweite Stimme (Dialoge)</strong><span>Liest in Texten die wörtliche Rede anderer Personen; gibt es nur eine russische Stimme, dieselbe etwas höher</span></div>
+          <div class="voice-pick"><select class="settings-select" id="voice-ru2-select" aria-label="Zweite russische Stimme für Dialoge" onchange="setVoice2(this.value)"></select><button type="button" class="tool-btn" onclick="probeStimme2()" aria-label="Zweite Stimme probehören"><i class="ti ti-player-play"></i> Probe</button></div>
         </div>
         <div class="set-row" id="voice-de-row">
           <i class="ti ti-volume" aria-hidden="true"></i>

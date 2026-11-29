@@ -15,6 +15,9 @@ const { chromium } = require('playwright');
     localStorage.setItem('vokabeltrainer-tool-settings', JSON.stringify({ conjVerb: X, declAdj: X, noun: X }));
     localStorage.setItem('vokabeltrainer-hearquiz-settings', JSON.stringify({ cats: [X], mode: X, lang: X }));
     localStorage.setItem('vokabeltrainer-hoertrainer-cats', JSON.stringify([X]));
+    localStorage.setItem('vokabeltrainer-zahlen-opts', JSON.stringify({ art: X }));   // Zahlen hören (29.11.)
+    localStorage.setItem('vokabeltrainer-voice-ru2', X);
+    localStorage.setItem('vokabeltrainer-texte-vorab', X);
     ['vokabeltrainer-hoertrainer-pause','vokabeltrainer-block-size','vokabeltrainer-direction','vokabeltrainer-theme','vokabeltrainer-session-goal','vokabeltrainer-speak-rate','vokabeltrainer-view','vokabeltrainer-grammar-panel','vokabeltrainer-listening-panel'].forEach(k => localStorage.setItem(k, X));
     localStorage.setItem('vokabeltrainer-grammar-srs', JSON.stringify({ conj: { [X]: { box: 1, due: 0 } }, noun: { [X]: { box: 1 } } }));
     // GitHub-Speicher, Rückstufung, Gesamtstand mit den Feldern z/dw (seit 25.10.)
@@ -27,7 +30,7 @@ const { chromium } = require('playwright');
   const r = await p.evaluate(() => {
     try { setAppView('vocab'); openVocabList(); closeOverlay('overlay-vocab'); openCategoryPicker(); closeOverlay('overlay-categories'); openSessionSummary(); closeOverlay('overlay-session');
       setAppView('grammar'); ['conjugate','decline','noun','pronoun'].forEach(n=>showGrammarPanel(n)); openFormPicker('conj'); closeOverlay('overlay-formpicker');
-      setAppView('listening'); showListeningPanel('hearquiz'); showListeningPanel('hoertrainer');
+      setAppView('listening'); showListeningPanel('hearquiz'); showListeningPanel('zahlen'); showListeningPanel('laute'); showListeningPanel('hoertrainer');
       setAppView('vocab'); openSettings(); ghUpdateIndicator(); closeOverlay('overlay-settings'); openVocabList(); document.getElementById('vocab-search').value = 'дом'; renderVocabTable(); closeOverlay('overlay-vocab'); openWordDetail(allVocabWords().find(w => w.ru === 'дом')); closeOverlay('overlay-worddetail');
       if (ghConnected()) return 'Fehler: kaputte GitHub-Einstellungen gelten als verbunden'; } catch (e) { return 'Fehler: ' + e.message; }
     return 'ok';
