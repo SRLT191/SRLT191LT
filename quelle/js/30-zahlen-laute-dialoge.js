@@ -183,6 +183,7 @@ function zahlenOptsLaden() {
 function zahlenRundeGroesse() { return typeof roundSize === 'number' ? roundSize : 15; }
 function openZahlen() {
   if (!zlState) zlState = { opts: zahlenOptsLaden() };
+  if ((zlState.aktuell || zlState.ende) && document.getElementById('zl-spiel')) return;   // Zurückkommen: Runde und Eingabe bleiben stehen (30.11.)
   zahlenNeueRunde();
 }
 function setZahlenArt(art) {
@@ -255,7 +256,7 @@ function lautKarte(ru) {
   return l.find(w => w.ru === ru) || l.find(w => String(w.ru).split(' / ').includes(ru)) || null;
 }
 function lautDe(ru) { const w = lautKarte(ru); return w ? getDeDisplay(w) : ''; }
-function openLaute() { lauteNeueRunde(); }
+function openLaute() { if (lpState && document.getElementById('lp-spiel')) return; lauteNeueRunde(); }   // Zurückkommen: Runde behalten (30.11.)
 function lauteNeueRunde(liste) {
   const paare = lautpaareDaten(), n = zahlenRundeGroesse() || paare.length * 2;
   let runde = [];

@@ -577,7 +577,11 @@ function setHearquizLevel(l) {
 function openHearquiz() {
   loadHearquizSettings();
   renderHearquizCats();
-  hqState.pool = buildHearquizPool();
+  const pool = buildHearquizPool();
+  // Zurückkommen (Ansicht oder Reiter gewechselt): laufende Runde behalten, solange die Auswahl gleich ist (30.11.)
+  const kennung = p => p.length + '|' + p.map(w => w.ru).join('|');
+  if (hqState.runde && hqState.runde.length && hqState.pool && kennung(hqState.pool) === kennung(pool)) { updateHearquizInfo(); return; }
+  hqState.pool = pool;
   hqState.done = 0; hqState.correct = 0;
   restartHearquiz();
 }

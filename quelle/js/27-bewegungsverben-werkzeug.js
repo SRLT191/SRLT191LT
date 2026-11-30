@@ -735,6 +735,7 @@ function dictPoolGefiltert() {
 function openDictation() {
   if (!dictState.pool) dictState.pool = buildDictationPool();
   loadDictOpts(); renderDictCats(); markDictOpts();
+  if (dictState.runde && dictState.runde.length) return;   // Zurückkommen: laufende Runde behalten (30.11.)
   dictState.done = 0;
   dictState.correct = 0;
   dictNeueRunde();
