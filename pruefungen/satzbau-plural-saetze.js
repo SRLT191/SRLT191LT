@@ -47,15 +47,17 @@ const ERWARTET = [
     out.auswahlZahl = document.getElementById('sb-num-field').style.display !== 'none';
     wgState.sbAuswahl = false;
     // fertige Sätze mit Pluralsatz
-    const fest = SB_ITEMS.filter(i => i.ruPl);
+    // Sätze mit Zeiten (30.11.): ru/ruPl als { present, past, future } – hier das Präsens
+    const pr = x => (x && typeof x === 'object') ? x.present : x;
+    const fest = SB_ITEMS.filter(i => i.ruPl).map(i => Object.assign({}, i, { ruP: pr(i.ru), ruPlP: pr(i.ruPl), dePlP: pr(i.dePl) }));
     out.festAnzahl = ['dative', 'question', 'modal', 'imperative', 'rede'].map(t => fest.filter(i => i.type === t).length).join();
     out.festFalsch = fest.map(i => { wgState.type = i.type; wgState.sbNumber = 'pl'; wgState.tense = 'present'; const t = WG_BUILDERS.fixed(i);
-      const okBloecke = i.fest || !sbFixedBlocks(i.parts, i.ru.replace(/,?\s*пожалуйста,?/i, '').trim()) || !!sbFixedBlocks(i.parts, i.ruPl.replace(/,?\s*пожалуйста,?/i, '').trim());
-      return t.answer === i.ruPl && t.promptDe === i.dePl && t.alt.length > 0 && okBloecke ? '' : i.ruPl + ' → ' + t.answer + ' / ' + t.promptDe + ' / Blöcke ' + okBloecke; }).filter(Boolean);
-    out.festSg = fest.filter(i => { wgState.type = i.type; wgState.sbNumber = 'sg'; return WG_BUILDERS.fixed(i).answer !== i.ru; }).map(i => i.ru);
-    const dai = fest.find(i => i.ruPl === 'Дай мне книги'); wgState.type = 'imperative'; wgState.sbNumber = 'pl';
+      const okBloecke = i.fest || !sbFixedBlocks(i.parts, i.ruP.replace(/,?\s*пожалуйста,?/i, '').trim()) || !!sbFixedBlocks(i.parts, i.ruPlP.replace(/,?\s*пожалуйста,?/i, '').trim());
+      return t.answer === i.ruPlP && t.promptDe === i.dePlP && t.alt.length > 0 && okBloecke ? '' : i.ruPlP + ' → ' + t.answer + ' / ' + t.promptDe + ' / Blöcke ' + okBloecke; }).filter(Boolean);
+    out.festSg = fest.filter(i => { wgState.type = i.type; wgState.sbNumber = 'sg'; wgState.tense = 'present'; return WG_BUILDERS.fixed(i).answer !== i.ruP; }).map(i => i.ruP);
+    const dai = fest.find(i => i.ruPlP === 'Дай мне книги'); wgState.type = 'imperative'; wgState.sbNumber = 'pl';
     out.daiAlt = WG_BUILDERS.fixed(dai).alt.includes('Дай книги мне');
-    out.hintPl = (() => { const x = fest.find(i => i.ruPl === 'Сколько стоят билеты'); wgState.type = 'question'; return WG_BUILDERS.fixed(x).hint; })();
+    out.hintPl = (() => { const x = fest.find(i => i.ruPlP === 'Сколько стоят билеты'); wgState.type = 'question'; return WG_BUILDERS.fixed(x).hint; })();
     // „Plural“ bei Aufforderung: nur Sätze mit ruPl
     setWgType('imperative'); setSbNumber('pl'); const ohneImp = [];
     for (let i = 0; i < 40; i++) { const x = sbPick('imperative'); if (!x.ruPl) ohneImp.push(x.ru); }
