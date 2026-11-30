@@ -16,7 +16,7 @@ const server = http.createServer((q, a) => {
 (async () => {
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const BASIS = 'http://127.0.0.1:' + server.address().port + '/';
-  const b = await chromium.launch(); const ctx = await b.newContext(); const p = await ctx.newPage();
+  const b = await chromium.launch(); const ctx = await b.newContext({ serviceWorkers: 'allow' }); const p = await ctx.newPage();   // Service Worker ausdrücklich erlauben (zufall.js sperrt ihn sonst)
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   const csp = []; p.on('console', m => { if (/Content Security Policy|Refused to/i.test(m.text())) csp.push(m.text().slice(0, 160)); });
   const R = []; const check = async (n, f) => { try { const r = await f(); const ok = typeof r === 'object' ? r.ok : r; R.push([ok ? 'OK ' : 'XX ', n, r && r.info || '']); } catch (e) { R.push(['XX ', n, e.message]); } };

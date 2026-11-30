@@ -1,0 +1,8 @@
+## 30.11.2026 – Prüfungen laden die App über einen lokalen Webserver
+
+- `zufall.js` (wird vor jede Prüfung geladen) startet einen kleinen Webserver auf `127.0.0.1` (freier Port, nur der Repo-Ordner, ohne neue Pakete) und leitet `page.goto('file://…/index.html')` dorthin um – die Prüfungen selbst bleiben unverändert. Grund: bei `file://` gab Chromium unter Last localStorage-Schreibvorgänge kurz vor einem Neuladen verzögert oder gar nicht weiter (Ursache der wackeligen Speicherprüfungen, #266/#267). Messung mit 4 gleichzeitig: `file://` 95 von 104 Läufen grün, `http://` 104 von 104; dieselbe vereinfachte `sicherung-zusammenfuehren` über `file://` 12 von 16, über den Server 32 von 32.
+- Service Worker in den Prüfungen gesperrt (über `file://` lief er nie), außer eine Prüfung verlangt ihn (`pwa`: `serviceWorkers: 'allow'`). Netzsperren der Prüfungen (`route(/^https?:/ …)`) lassen den eigenen Server durch. `FILE_URL=1` schaltet zum Vergleichen auf `file://` zurück.
+- `sicherung-zusammenfuehren` wieder einfach: die Umwege aus #266/#267 (zweite Seite, Nachladen, mehrfaches Einlesen) entfernt; geblieben: Teststand per Startskript und Meldung statt Absturz, wenn das Neuladen ausbleibt. `speicherformat`: Startskript ohne `file:`-Abfrage.
+- CLAUDE.md (Ablauf, Schritt 6) ergänzt.
+- Eigener Fehler, behoben vor dem Commit: beim Erlauben des Service Workers in `pwa.js` stand der Kommentar zuerst mitten in der Zeile und verschluckte den Rest (Prüfung lief nicht).
+- Prüfung: neu `webserver` (Umleitung samt Suchteil, Neuladen, Netzsperre, Service Worker gesperrt/erlaubt, kein Zugriff außerhalb des Repo-Ordners, 404); alle.sh. PR #269
