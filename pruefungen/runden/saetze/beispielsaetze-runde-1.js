@@ -16,7 +16,10 @@ const NEU = [["не за что", "«Спасибо!» – «Не за что.»
     const L = ['A1', 'A2', 'B1', 'B2', 'C1'], alle = Object.keys(vocab).flatMap(c => getAllWordsOfCat(c));
     const falsch = [], stufe = [], grund = [];
     for (const [w, ru, de] of NEU) {
-      const k = alle.find(x => x.ru === w), s = k && getWordSentence(k);
+      // 30.11.: простите und всего хорошего stehen auf Paar-Karten, die den Satz der ersten Hälfte zeigen – ihr bestätigter Satz bleibt in den Daten
+      const paar = alle.find(x => x.ru.split(' / ').slice(1).includes(w));
+      if (paar) { const o = SENTENCE_PAIRS.find(x => (x.targets || []).includes(w) && x.ru === ru && x.de === de); if (!o) falsch.push([w, 'Satz fehlt']); continue; }
+      const k = alle.find(x => x.ru === w) || alle.find(x => x.ru.split(' / ')[0] === w), s = k && getWordSentence(k);
       if (!s || s.ru !== ru || s.de !== de) { falsch.push([w, s]); continue; }
       const erlaubt = w === 'моя фамилия' ? 'A2' : wordLevel(k);
       if (L.indexOf(sentenceLevel(s.ru, [w])) > L.indexOf(erlaubt)) stufe.push(w + ':' + sentenceLevel(s.ru, [w]));

@@ -1,6 +1,7 @@
 const APP_PATH = require('path').resolve(__dirname, '..', 'index.html');
 // Begrüßungen & Redewendungen (22.11.): Kategorie umbenannt (alter Name wird übernommen), 3 × 10 Redewendungen
-// hinten angehängt, всего доброго nach dem Lexikalischen Minimum auf A2
+// hinten angehängt, всего доброго nach dem Lexikalischen Minimum auf A2;
+// 30.11.: простите und всего хорошего stehen auf zusammengelegten Karten (gefunden über ihre Hälften)
 const { chromium } = require('playwright');
 const NEU = [
   ['не за что', 'A1'], ['без проблем', 'A1'], ['всё в порядке', 'A2'], ['ничего страшного', 'A2'],
@@ -24,15 +25,15 @@ const CAT = 'Begrüßungen & Redewendungen';
   const r = await p.evaluate(([CAT, NEU]) => {
     const ws = getAllWordsOfCat(CAT);
     // seit 29.11.2026 (#234) nach Stufe sortiert: die neuen Wörter stehen in der Kategorie, nicht mehr zwingend hinten
-    const hinten = NEU.map(x => x[0]).filter(ru => ws.some(w => w.ru === ru));
-    const stufen = NEU.map(([ru]) => wordLevel(ws.find(w => w.ru === ru)));
-    const doppelt = NEU.filter(([ru]) => allVocabWords().filter(w => w.ru === ru).length !== 1).map(x => x[0]);
+    const hinten = NEU.map(x => x[0]).filter(ru => ws.some(w => w.ru.split(' / ').includes(ru)));
+    const stufen = NEU.map(([ru]) => WORD_LEVEL.get(ru)); // Stufe des Einzelworts (Karte mit zwei Wörtern nimmt das leichtere)
+    const doppelt = NEU.filter(([ru]) => allVocabWords().filter(w => w.ru.split(' / ').includes(ru)).length !== 1).map(x => x[0]);
     return { gibt: !!vocab[CAT], alt: !!vocab['Begrüßungen'], n: ws.length, hinten, stufen,
-      vd: wordLevel(ws.find(w => w.ru === 'всего доброго')), gb: wordLevel(ws.find(w => w.ru === 'с днём рождения')), mig: migrateCatName('Begrüßungen'), doppelt,
+      vd: wordLevel(ws.find(w => w.ru.split(' / ').includes('всего доброго'))), gb: wordLevel(ws.find(w => w.ru === 'с днём рождения')), mig: migrateCatName('Begrüßungen'), doppelt,
       gender: GENDER_SKIP_CATS.has(CAT) };
   }, [CAT, NEU]).catch(e => ({ fehler: e.message }));
   ok('Kategorie heißt „' + CAT + '“, alter Name weg', r.gibt && !r.alt, JSON.stringify(r).slice(0, 200));
-  ok('50 Wörter', r.n === 50, r.n);
+  ok('48 Karten (30.11.: всего доброго / всего хорошего und извините / простите zusammengelegt)', r.n === 48, r.n);
   ok('30 Redewendungen in der Kategorie', JSON.stringify(r.hinten) === JSON.stringify(NEU.map(x => x[0])), (r.hinten || []).join(', '));
   ok('Stufen wie bestätigt', JSON.stringify(r.stufen) === JSON.stringify(NEU.map(x => x[1])), (r.stufen || []).join(' '));
   ok('всего доброго auf A2 (Lexikalisches Minimum)', r.vd === 'A2', r.vd);

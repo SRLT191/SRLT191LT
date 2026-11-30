@@ -7,7 +7,8 @@ const { chromium } = require('playwright');
   const R = await p.evaluate(() => {
     const R = []; const ok = (n, c, i) => R.push([c ? 'OK ' : 'XX ', n, i || '']);
     const NEU = {
-      'дети': ['Kinder', 'A1'], 'имя': ['Vorname|Name', 'A2'], 'отчество': ['Vatersname', 'A2'], 'фамилия': ['Nachname', 'A2'],
+      // дети seit 30.11. auf der Karte „ребёнок / дети“ (Prüfung zusammengelegte-karten)
+      'имя': ['Vorname|Name', 'A2'], 'отчество': ['Vatersname', 'A2'], 'фамилия': ['Nachname', 'A2'],
       'день рождения': ['Geburtstag', 'A2'], 'рождение': ['Geburt', 'A2'], 'детство': ['Kindheit', 'A2'], 'юность': ['Jugend', 'A2'],
       'молодость': ['Jugend|junge Jahre', 'A2'], 'старость': ['Alter (Lebensabschnitt)', 'A2'], 'соседка': ['Nachbarin', 'A2'],
       'родственница': ['Verwandte', 'B1'], 'свёкор': ['Schwiegervater|Vater des Mannes', 'B2'], 'мачеха': ['Stiefmutter', 'B2'], 'отчим': ['Stiefvater', 'B2'] };
@@ -22,7 +23,7 @@ const { chromium } = require('playwright');
     ok('nur Substantive mit Geschlecht im Werkzeug; дети und день рождения nicht abgefragt',
       genderOf('дети') === null && genderOf('день рождения') === null && genderOf('имя').g === 'n' && genderOf('свёкор').g === 'm' && genderOf('старость').g === 'f');
     ok('Kein Wort doppelt im Wortschatz', (() => { const all = allVocabWords().map(w => w.ru); return all.length === new Set(all).size; })());
-    ok('Familie 70 (17.11.: auf 70 erweitert)', fam.length === 70, String(fam.length));
+    ok('Familie 69 (17.11.: auf 70 erweitert; 30.11.: ребёнок / дети zusammengelegt)', fam.length === 69, String(fam.length));
     return R;
   });
   R.push([errs.length ? 'XX ' : 'OK ', 'Keine JS-Fehler', errs.slice(0, 2).join(' | ')]);

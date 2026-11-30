@@ -16,7 +16,7 @@ const { chromium } = require('playwright');
     out.amSatzTipp = (() => { const it = PREP_CASES.find(y => casePrepId(y) === 'согласно:Dat.'); const t = caseWordTask(it, PREP_SATZ['согласно:Dat.'][0], 'закон', 'sg'); return [caseWordTipp('согласно закон', t), caseWordTipp('согласно закону', t)]; })();
     out.amSatzPl = ['вследствие:Gen.', 'согласно:Dat.', 'вопреки:Dat.'].flatMap(id => caseWordOptions(PREP_CASES.find(y => casePrepId(y) === id), true)).filter(o => o.number !== 'sg').length;
     // Übersetzung am Satz = erste Übersetzung der Karte, Substantiv steht im Wortschatz
-    const karte = {}; Object.keys(vocab).forEach(c => getAllWordsOfCat(c).forEach(w => { if (!karte[w.ru]) karte[w.ru] = w.de[0]; }));
+    const karte = {}; Object.keys(vocab).forEach(c => getAllWordsOfCat(c).forEach(w => [w.ru, ...(w.ru.includes(' / ') ? w.ru.split(' / ') : [])].forEach(ru => { if (!karte[ru]) karte[ru] = w.de[0]; }))); // zusammengelegte Karten (договор / контракт) auch über ihre Hälften
     out.amSatzKarte = Object.values(PREP_SATZ).flat().filter(z => z.f).flatMap(z => z.n.filter(n => !z.f[n] || karte[n] !== z.f[n][1]).map(n => n + '≠' + karte[n]));
     out.ohneSatz = PREP_CASES.filter(x => !PREP_SATZ[casePrepId(x)]).map(casePrepId);
     out.ids = new Set(PREP_CASES.map(casePrepId)).size === PREP_CASES.length;

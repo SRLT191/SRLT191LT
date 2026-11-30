@@ -21,7 +21,7 @@ const { chromium } = require('playwright');
       if (g) ok(ru + ': Geschlecht ' + g, (genderOf(ru) || {}).g === g, JSON.stringify(genderOf(ru)));
     });
     ok('Kein Wort doppelt im Wortschatz', (() => { const all = allVocabWords().map(w => w.ru); return all.length === new Set(all).size; })());
-    ok('Menschen 70 (17.11.: auf 70 erweitert)', kl.length === 70, String(kl.length));
+    ok('Menschen 69 (17.11.: auf 70 erweitert; 30.11.: люди auf die Karte „человек / люди“)', kl.length === 69, String(kl.length));
     return R;
   });
   R.push([errs.length ? 'XX ' : 'OK ', 'Keine JS-Fehler', errs.slice(0, 2).join(' | ')]);
