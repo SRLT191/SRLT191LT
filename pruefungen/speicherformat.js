@@ -17,7 +17,7 @@ const ALT = { ru: 'vokabeltrainer-scores', de: 'vokabeltrainer-scores-de-ru', g:
   // ── Übernahme aus dem alten Format beim Start ──
   const ctx = await b.newContext();
   await ctx.addInitScript(([A, s, de, g, life]) => {
-    if (location.protocol !== 'file:' || window.name.includes('__alt;')) return; window.name += '__alt;';   // Sperre über window.name wie unten (sessionStorage ging unter Last verloren)
+    if (sessionStorage.getItem('__alt')) return; sessionStorage.setItem('__alt', '1');
     localStorage.setItem(A.ru, JSON.stringify(s)); localStorage.setItem(A.de, JSON.stringify(de));
     localStorage.setItem(A.g, JSON.stringify(g)); localStorage.setItem(A.life, JSON.stringify(life));
   }, [ALT, altScores, altDe, altG, altLife]);
