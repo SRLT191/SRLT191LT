@@ -64,8 +64,12 @@ const ALT = { ru: 'vokabeltrainer-scores', de: 'vokabeltrainer-scores-de-ru', g:
     return unpackState('srs', packState('srs', { x: e })).x.lastSeen > mark;
   }));
   await check('alter Tab schreibt weiter in den alten Schlüssel → beim nächsten Start zusammengeführt', async () => {
-    await ev(A => { localStorage.setItem(A.ru, JSON.stringify({ 'кот': { correct: 1, wrong: 3, box: 1, lastSeen: Date.now() }, 'рыба': { correct: 1, wrong: 0, box: 1, lastSeen: Date.now() } })); }, ALT);
-    await p.waitForTimeout(300);   // Schreiben in den Speicher erreicht die neu geladene Seite sonst nicht immer rechtzeitig
+    // Den Schreibvorgang des alten Tabs macht die neu geladene Seite selbst, bevor die App startet: per evaluate geschrieben und
+    // sofort neu geladen ging er unter Last manchmal verloren (Chromium gibt localStorage verzögert weiter; 30.11.2026)
+    await ctx.addInitScript(A => {
+      if (location.protocol !== 'file:' || window.name.includes('__altTab')) return; window.name += '__altTab';   // Sperre über window.name: bleibt beim Neuladen sofort erhalten
+      localStorage.setItem(A.ru, JSON.stringify({ 'кот': { correct: 1, wrong: 3, box: 1, lastSeen: Date.now() }, 'рыба': { correct: 1, wrong: 0, box: 1, lastSeen: Date.now() } }));
+    }, ALT);
     await p.reload(); await p.waitForTimeout(400);
     return ev(A => { const s = loadState(SCORES_STORAGE_KEY); return { ok: localStorage.getItem(A.ru) === null && s['рыба'] && s['кот'].correct === 1 && s['кот'].wrong === 3 && s['дом'].correct === 2, info: JSON.stringify(s['кот']) }; }, ALT);
   });
