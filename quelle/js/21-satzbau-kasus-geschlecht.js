@@ -11,15 +11,23 @@ const sbState = {
   help: 'blocks',
 };
 function sbItemId(i) { return i.type + '#' + SB_ITEMS.indexOf(i); }
-// Zahl bei Besitz und Verneinung (19.11.): Singular · Plural · Beide; Stoffwörter nur im Singular
-function sbZahlAktiv(type) { return type === 'possession' || type === 'negation'; }
+// Zahl bei Besitz und Verneinung (19.11.): Singular · Plural · Beide; Stoffwörter nur im Singular.
+// Seit 30.11. auch bei Ganzer Satz und Satz + Präposition: dort nur Sätze mit deutschem Pluralsatz (dePl)
+const SB_ZAHL_TYPEN = ['possession', 'negation', 'sentence', 'prepsentence'];
+function sbZahlAktiv(type) { return SB_ZAHL_TYPEN.includes(type); }
 // Wörter, die beim Besitz nur einzeln Sinn ergeben („Er hat strenge Väter“) oder als Gericht gemeint sind (суп)
 const SB_NUR_SG = new Set(['отец', 'суп']);
-function sbPluralOk(i) { return !!i.noun && !WG_MASS.has(i.noun) && !SB_NUR_SG.has(i.noun) && nounHas(i.noun, 'pl') && nounHas(i.noun, 'sg'); }
+function sbPluralOk(i) { return !!i.noun && !WG_MASS.has(i.noun) && !SB_NUR_SG.has(i.noun) && nounHas(i.noun, 'pl') && nounHas(i.noun, 'sg')
+  && (i.type === 'negation' || !!i.dePl); }
 function sbNumberFor(sb) {
   const n = sbZahlAktiv(wgState.type) ? (wgState.sbNumber || 'sg') : 'sg';
   if (n === 'sg' || !sbPluralOk(sb)) return 'sg';
   return n === 'pl' ? 'pl' : (Math.random() < 0.5 ? 'pl' : 'sg');
+}
+// deutscher Satz zu Ganzer Satz / Satz + Präposition nach Zeit und Zahl
+function sbSatzDe(sb, zeitKey, number) {
+  const pl = number === 'pl';
+  return zeitKey === 'future' ? (pl ? sb.dePlFut : sb.deFut) : zeitKey === 'past' ? (pl ? sb.dePlPast : sb.dePast) : (pl ? sb.dePl : sb.de);
 }
 function setSbNumber(n) {
   wgState.sbNumber = n;
@@ -72,7 +80,7 @@ function setWgType(t) {
   // Zukunft bei Satz, Satz mit Präposition, Besitz und Verneinung (seit 19.11. alle vier mit Zeit)
   const futureBtn = document.getElementById('sb-tense-future');
   const mitZukunft = mitZeit;
-  // Zahl nur bei Besitz und Verneinung
+  // Zahl bei Besitz, Verneinung, Ganzer Satz und Satz + Präposition
   const sbZahl = document.getElementById('sb-num-field');
   if (sbZahl) sbZahl.style.display = sbZahlAktiv(t) ? '' : 'none';
   ['sg', 'pl', 'both'].forEach(x => wgToggle('num-' + x, x === (wgState.sbNumber || 'sg')));
@@ -201,7 +209,7 @@ function sbAuswahlSync() {
   const fut = document.getElementById('sb-tense-future'); if (fut) fut.style.display = '';
   SB_ZEITEN.forEach(z => wgToggle('tense-' + z, SB_ZEIT_TYPEN.includes(f) && sel[f].includes(z)));
   const zahl = document.getElementById('sb-num-field');
-  if (zahl) zahl.style.display = (sel.possession || sel.negation) ? '' : 'none';
+  if (zahl) zahl.style.display = SB_ZAHL_TYPEN.some(t => sel[t]) ? '' : 'none';
   ['sg', 'pl', 'both'].forEach(x => wgToggle('num-' + x, x === (wgState.sbNumber || 'sg')));
   const cs = wgEl('case-switcher'); if (cs) cs.style.display = 'none';
   document.querySelectorAll('#sentencebuild-info-panel .sb-type-info').forEach(d => { d.hidden = d.dataset.sbtype !== f; });
@@ -463,14 +471,15 @@ const WG_BUILDERS = {
     const zeitKey = wgState.tense === 'future' && sb.deFut ? 'future' : wgState.tense === 'past' ? 'past' : 'present';
     const past = zeitKey === 'past';
     const verbForm = sbVerbForm(verbRu, subj, zeitKey);
-    const obj = wgDeclineNP({ adj, noun, kasus: verb.case, number: 'sg' });
+    const number = sbNumberFor(sb);
+    const obj = wgDeclineNP({ adj, noun, kasus: verb.case, number });
     const zeit = SB_ZEIT_DE[zeitKey];
     return {
       answer: subj.ru + ' ' + verbForm + ' ' + obj.ru,
       tokens: [subj.ru, ...verbForm.split(' '), ...obj.tokens],
       blocks: [subj.ru, verbForm, obj.ru],
       promptTop: subj.ru + ' + ' + verbRu + ' + ' + adj + ' ' + noun,
-      promptDe: zeitKey === 'future' ? sb.deFut : past ? sb.dePast : sb.de,
+      promptDe: sbSatzDe(sb, zeitKey, number),
       hint: sbHint('sentence', { zeit, kasus: verb.case.replace('.', '') }, sb),
       femSwap: sbFemSwap(subj, past, verbRu, verbForm),
     };
@@ -504,8 +513,9 @@ const WG_BUILDERS = {
     const zeitKey = wgState.tense === 'future' && sb.deFut ? 'future' : wgState.tense === 'past' ? 'past' : 'present';
     const past = zeitKey === 'past';
     const verbForm = sbVerbForm(verbRu, subj, zeitKey);
-    const obj = wgDeclineNP({ adj, noun, kasus: verb.case, number: 'sg' });
-    if (verb.case === 'Präp.') { applyLocative(verb.prep, noun, 'sg', obj.tokens); obj.ru = obj.tokens.join(' '); }
+    const number = sbNumberFor(sb);
+    const obj = wgDeclineNP({ adj, noun, kasus: verb.case, number });
+    if (verb.case === 'Präp.') { applyLocative(verb.prep, noun, number, obj.tokens); obj.ru = obj.tokens.join(' '); }
     const prep = wgPrepForm(verb.prep, obj.ru);
     const zeit = SB_ZEIT_DE[zeitKey];
     return {
@@ -513,7 +523,7 @@ const WG_BUILDERS = {
       tokens: [subj.ru, ...verbForm.split(' '), prep, ...obj.tokens],
       blocks: [subj.ru, verbForm, prep + ' ' + obj.ru],
       promptTop: subj.ru + ' + ' + verbRu + ' ' + prep + ' + ' + adj + ' ' + noun,
-      promptDe: zeitKey === 'future' ? sb.deFut : past ? sb.dePast : sb.de,
+      promptDe: sbSatzDe(sb, zeitKey, number),
       hint: sbHint('prepsentence', { zeit, prep, kasus: verb.case.replace('.', '') }, sb),
       femSwap: sbFemSwap(subj, past, verbRu, verbForm),
     };
