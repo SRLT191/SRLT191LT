@@ -48,7 +48,7 @@ const { chromium } = require('playwright');
   }));
   await check('Sicherung: Zähler übersteht Einlesen', () => ev(() => {
     const L = JSON.stringify({ v: { 'тест': { c: 1, w: 3, z: 9e12, f: 2 } }, g: {} });
-    const out = JSON.parse(mergeBackupValue('vokabeltrainer-lifetime', JSON.stringify({ v: {}, g: {} }), L));
+    const out = unpackState('life', mergeBackupValue(LIFETIME_KEY, JSON.stringify({ v: {}, g: {} }), L));
     return { ok: out.v['тест'].f === 2, info: JSON.stringify(out.v['тест']) };
   }));
   await check('Bewertung zurücknehmen stellt den Zähler wieder her', () => ev(() => {

@@ -41,7 +41,7 @@ const { chromium } = require('playwright');
   }
   // Substantiv: Gewusst zählt Tabelle und Fälle, Nicht gewusst falsch
   const r = await p.evaluate(() => {
-    localStorage.removeItem('vokabeltrainer-grammar-srs');
+    localStorage.removeItem(GRAMMAR_SRS_KEY);
     openNounDecline(); const noun = document.getElementById('noun-select').value, ins = nounFallInputs();
     revealNounTable(); document.querySelector('.gt-table-rate .gt-rate-yes').click();
     const all = loadGrammarSrs(), id = noun + '|' + ins[0].dataset.num + '|' + ins[0].dataset.kasus;

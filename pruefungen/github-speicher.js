@@ -40,7 +40,10 @@ const TOKEN = 'github_pat_' + 'A'.repeat(40);
   const verbinde = async (repo, token) => ev(async ([repo, token]) => { openSettings(); document.getElementById('gh-repo').value = repo; document.getElementById('gh-token').value = token; await ghConnect(); return document.getElementById('gh-status').textContent; }, [repo, token]);
   const lerne = (wort, n) => ev(([wort, n]) => { scores[wort] = { correct: n, wrong: 0, box: n, lastSeen: Date.now() }; saveScores(); }, [wort, n]);
   const remote = () => JSON.parse(gh.file);
-  const remoteScores = () => JSON.parse(remote().data['vokabeltrainer-scores'] || '{}');
+  // lernstand.json im Speicherformat 2: Übungsstand unter „e“; ein Eintrag als Objekt wird ebenso gelesen
+  const alsObjekt = e => Array.isArray(e) ? { correct: e[0], wrong: e[1], box: e[2] } : e;
+  const remoteScores = () => { const x = JSON.parse(remote().data['vokabeltrainer-scores-v2'] || '{}'); const m = x && x.f === 2 ? x.e || {} : x; const o = {}; Object.keys(m).forEach(k => { o[k] = alsObjekt(m[k]); }); return o; };
+  const setzeRemote = (wort, e) => { const d = remote(); const x = JSON.parse(d.data['vokabeltrainer-scores-v2']); x.e[wort] = e; d.data['vokabeltrainer-scores-v2'] = JSON.stringify(x); gh.file = JSON.stringify(d); gh.sha++; };
 
   await check('Schutz: Netz nur zu api.github.com, alles andere gesperrt', () => ev(async () => {
     const c = document.querySelector('meta[http-equiv="Content-Security-Policy"]').content;
@@ -55,7 +58,7 @@ const TOKEN = 'github_pat_' + 'A'.repeat(40);
     await lerne('дом', 2);
     const s = await verbinde('https://github.com/ich/lernstand', TOKEN);
     const d = remote();
-    return { ok: /Gespeichert/.test(s) && d.app === 'russisch-sprachtool' && remoteScores()['дом'].correct === 2 && (await ev(() => ghSettings().repo)) === 'ich/lernstand', info: s };
+    return { ok: /Gespeichert/.test(s) && d.app === 'russisch-sprachtool-v2' && d.version === 2 && remoteScores()['дом'].correct === 2 && (await ev(() => ghSettings().repo)) === 'ich/lernstand', info: s };
   });
   await check('Token steht weder in der Datei noch in der Sicherung noch im Formular', async () => {
     const backup = await ev(() => JSON.stringify(ghBuildPayload())); const feld = await ev(() => document.getElementById('gh-token').value);
@@ -77,10 +80,10 @@ const TOKEN = 'github_pat_' + 'A'.repeat(40);
   });
   await check('Konflikt: anderes Gerät speichert dazwischen → neu zusammengeführt, nichts verloren', async () => {
     await lerne('лес', 3);
-    gh.beforePut = () => { const d = remote(); const s = JSON.parse(d.data['vokabeltrainer-scores']); s['море'] = { correct: 4, wrong: 1, box: 3, lastSeen: 1 }; d.data['vokabeltrainer-scores'] = JSON.stringify(s); gh.file = JSON.stringify(d); gh.sha++; };
+    gh.beforePut = () => setzeRemote('море', { correct: 4, wrong: 1, box: 3, lastSeen: 1 });
     await ev(() => setAppView('grammar'));
     const vorher = navs; await ev(() => ghSync()).catch(() => {}); await p.waitForTimeout(500);
-    const rs = remoteScores(); const lokal = await ev(() => JSON.parse(localStorage.getItem('vokabeltrainer-scores')));
+    const rs = remoteScores(); const lokal = await ev(() => loadState('vokabeltrainer-scores'));
     const blieb = await ev(() => appView === 'grammar' && !!scores[getKey(allVocabWords().find(w => w.ru === 'море'))]); await ev(() => setAppView('vocab'));
     // kein Neuladen mehr: die App bleibt in der Ansicht, der übernommene Stand ist sofort im Arbeitsspeicher
     return { ok: rs['лес'] && rs['море'] && lokal['море'] && lokal['лес'] && navs === vorher && blieb, info: 'Neuladen: ' + (navs - vorher) + ', Ansicht geblieben: ' + blieb };
@@ -90,15 +93,15 @@ const TOKEN = 'github_pat_' + 'A'.repeat(40);
     return { ok: navs === n && /anderen Gerät/.test(s) && !(await ev(() => ghDirty())), info: s };
   });
   await check('Laden beim Öffnen: neuer Stand eines anderen Geräts kommt an', async () => {
-    const d = remote(); const s = JSON.parse(d.data['vokabeltrainer-scores']); s['река'] = { correct: 5, wrong: 0, box: 4, lastSeen: 2 }; d.data['vokabeltrainer-scores'] = JSON.stringify(s); gh.file = JSON.stringify(d); gh.sha++;
+    setzeRemote('река', { correct: 5, wrong: 0, box: 4, lastSeen: 2 });
     const n = navs; await p.reload(); await p.waitForTimeout(1500);
     const lokal = await ev(() => scores['река'] && scores['река'].correct);
     return { ok: lokal === 5 && navs === n + 1 && !(await ev(() => ghDirty())), info: 'Seitenaufrufe ' + (navs - n) };
   });
   await check('Laden beim Öffnen springt nicht zurück: wer schon weitergeklickt hat, bleibt dort', async () => {
-    const d = remote(); const s = JSON.parse(d.data['vokabeltrainer-scores']); s['озеро'] = { correct: 1, wrong: 0, box: 1, lastSeen: Date.now() }; d.data['vokabeltrainer-scores'] = JSON.stringify(s); gh.file = JSON.stringify(d); gh.sha++;
+    setzeRemote('озеро', { correct: 1, wrong: 0, box: 1, lastSeen: Date.now() });
     gh.delay = 900; await p.reload(); await p.waitForTimeout(150); await ev(() => { setAppView('grammar'); showGrammarPanel('gender'); }); await p.waitForTimeout(1600); gh.delay = 0;
-    const r = await ev(() => [appView, document.getElementById('overlay-gender').classList.contains('open'), !!JSON.parse(localStorage.getItem('vokabeltrainer-scores'))[getKey(allVocabWords().find(w => w.ru === 'озеро'))]]);
+    const r = await ev(() => [appView, document.getElementById('overlay-gender').classList.contains('open'), !!loadState('vokabeltrainer-scores')[getKey(allVocabWords().find(w => w.ru === 'озеро'))]]);
     await ev(() => setAppView('vocab'));
     return { ok: r[0] === 'grammar' && r[1] && r[2], info: r.join(' ') };
   });

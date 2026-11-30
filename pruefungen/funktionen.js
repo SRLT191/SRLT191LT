@@ -91,7 +91,7 @@ const FILE = 'file://' + (process.argv[2] || APP_PATH);
     const altL = JSON.stringify(loadLifetime()); lifeVocab('мама', true, 5); const vorher = Object.keys(loadLifetime().v).length;
     document.getElementById('lifetime-reset-btn').click(); window.confirm = oc;
     const nach = Object.keys(loadLifetime().v).length + Object.keys(loadLifetime().g).length;
-    const gespeichert = JSON.parse(localStorage.getItem('vokabeltrainer-lifetime')).v;
+    const gespeichert = loadState('vokabeltrainer-lifetime').v;
     lifetime = JSON.parse(altL); saveLifetime();
     return { ok: vorher > 0 && nach === 0 && Object.keys(gespeichert).length === 0, info: vorher + ' → ' + nach }; }));
   await check('V20 Zurücksetzen mit einem Klick', () => ev(() => { const alt = JSON.stringify(scores), altG = JSON.stringify(grammarSrs); const k = getKey(currentWord); scores[k] = { correct: 1, wrong: 0, box: 3, due: Date.now() + 864e5, lastSeen: Date.now() }; saveScores(); progressMark('gender', 'дом', true);
@@ -353,12 +353,12 @@ const FILE = 'file://' + (process.argv[2] || APP_PATH);
     const fs = require('fs'); fs.writeFileSync(require('path').join(TMP, 'backup-test.json'), global.__backup);
     // Zeitpunkte früherer Zurücksetz-Prüfungen entfernen – hier geht es nur ums Einlesen selbst
     // (dass Zurückgesetztes nicht zurückkommt, prüft zuruecksetzen-geraete.js)
-    await ev(() => { localStorage.setItem('vokabeltrainer-scores', '{}'); localStorage.removeItem('vokabeltrainer-reset-marks'); });
+    await ev(() => { storeState(SCORES_STORAGE_KEY, {}); localStorage.removeItem('vokabeltrainer-reset-marks'); });
     const input = await p.$('input[type=file]');
     if (!input) return { ok: false, info: 'kein Datei-Eingabefeld' };
     await input.setInputFiles(require('path').join(TMP, 'backup-test.json'));
     await p.waitForTimeout(600);
-    const n = await ev(() => Object.keys(JSON.parse(localStorage.getItem('vokabeltrainer-scores') || '{}')).length);
+    const n = await ev(() => Object.keys((loadState('vokabeltrainer-scores') || {})).length);
     return { ok: n > 0, info: n + ' Einträge zurück' };
   });
   await check('S Neuladen behält Einstellungen', async () => {

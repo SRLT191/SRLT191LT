@@ -17,7 +17,7 @@ const { chromium } = require('playwright');
   await p.reload(); await p.waitForTimeout(400);
   const R = []; const check = async (n, f) => { try { const r = await f(); const ok = typeof r === 'object' ? r.ok : r; R.push([ok ? 'OK ' : 'XX ', n, r && r.info || '']); } catch (e) { R.push(['XX ', n, e.message]); } };
   const ev = f => p.evaluate(f);
-  const get = k => p.evaluate(k2 => JSON.parse(localStorage.getItem(k2)), k);
+  const get = k => p.evaluate(k2 => stateKind(k2) ? loadState(k2) : JSON.parse(localStorage.getItem(k2)), k);   // Lernstand im Speicherformat 2
   await check('159 Karten (25 + 134 Aspektpaare; 17.11. +4 Bewegungsverben, +23 Lagerverben; 18.11. год / лет; 29.11. нисколько / ничуть), keine Einzelkarte mehr', () => ev(() => { const all = allVocabWords().map(w => w.ru); const alt = Object.values(MERGED_CARDS).flat().filter(x => all.includes(x)); return { ok: Object.keys(MERGED_CARDS).length === 159 && Object.keys(MERGED_CARDS).every(k => all.includes(k)) && !alt.length, info: all.length + ' Karten, übrig: ' + alt.join(',') }; }));
   await check('Übungsstand übernommen (addiert)', async () => { const s = await get('vokabeltrainer-scores'); const m = s['паллета / поддон']; return { ok: m && m.correct === 1 && m.wrong === 2 && !s['паллета'] && !s['поддон'] && !!s['лист / листья'], info: JSON.stringify(m) }; });
   await check('Andere Richtung übernommen', async () => { const s = await get('vokabeltrainer-scores-de-ru'); return !!s['болельщик / фанат'] && !s['фанат']; });
