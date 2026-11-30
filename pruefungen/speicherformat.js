@@ -67,7 +67,7 @@ const ALT = { ru: 'vokabeltrainer-scores', de: 'vokabeltrainer-scores-de-ru', g:
     // Den Schreibvorgang des alten Tabs macht die neu geladene Seite selbst, bevor die App startet: per evaluate geschrieben und
     // sofort neu geladen ging er unter Last manchmal verloren (Chromium gibt localStorage verzögert weiter; 30.11.2026)
     await ctx.addInitScript(A => {
-      if (location.protocol !== 'file:' || window.name.includes('__altTab')) return; window.name += '__altTab';   // Sperre über window.name: bleibt beim Neuladen sofort erhalten
+      if (!/\/index\.html$/.test(location.pathname) || window.name.includes('__altTab')) return; window.name += '__altTab';   // einmal je Tab
       localStorage.setItem(A.ru, JSON.stringify({ 'кот': { correct: 1, wrong: 3, box: 1, lastSeen: Date.now() }, 'рыба': { correct: 1, wrong: 0, box: 1, lastSeen: Date.now() } }));
     }, ALT);
     await p.reload(); await p.waitForTimeout(400);
