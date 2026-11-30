@@ -2477,8 +2477,18 @@ const SENTENCE_OVERRIDES = {
   "никак": [ { ru: 'Я ___ не могу открыть дверь.', de: 'Ich kann die Tür ___ öffnen.' } ],
   "ни": [ { ru: 'У меня нет ___ одного рубля.', de: 'Ich habe ___ einen Rubel.' } ],
   "нисколько": [ { ru: 'Я ___ не устал.', de: 'Ich bin ___ müde.' } ],
+  "который час": [ { ru: 'Извините, ___?', de: 'Entschuldigung, ___?' } ],
   "договор": [ { ru: 'Вот ваш ___.', de: 'Hier ist Ihr ___.' } ], // 30.11.: Karte „договор / контракт“ zeigt den bestätigten A1-Satz (vorher SENTENCE_PAIRS)
   "ничуть": [ { ru: 'Он ___ не изменился.', de: 'Er hat sich ___ verändert.' } ],
+  "сколько стоит": [ { ru: '___ этот хлеб?', de: '___ dieses Brot?' } ],
+  "как долго": [ { ru: '___ вы живёте здесь?', de: '___ wohnen Sie schon hier?' } ],
+  "в котором часу": [ { ru: '___ ты встаёшь?', de: '___ stehst du auf?' } ],
+  "какого числа": [ { ru: '___ ваш день рождения?', de: '___ ist Ihr Geburtstag?' } ],
+  "с какого времени": [ { ru: '___ вы работаете здесь?', de: '___ arbeiten Sie hier?' } ],
+  "до каких пор": [ { ru: '___ мы будем ждать?', de: '___ werden wir warten?' } ],
+  "насколько": [ { ru: 'Я не знаю, ___ это правда.', de: 'Ich weiß nicht, ___ das wahr ist.' } ],
+  "отчего": [ { ru: '___ ты такой грустный?', de: '___ bist du so traurig?' } ],
+  "каков": [ { ru: '___ результат?', de: '___ ist das Ergebnis?' } ],
 };
 
 // ── Mehrwort-Sätze (SENTENCE_PAIRS) ────────────────────────────────
