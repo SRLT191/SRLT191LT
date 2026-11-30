@@ -27,7 +27,8 @@ const NEU = [["Allgemeine Begriffe", "интерес", "Interesse", "A2"], ["All
     return { woerter, groessen, g };
   }, NEU);
   r.woerter.forEach(([ru, f]) => ok(ru + ': Karte, Stufe, eigener Satz', !f.length, f.join('; ')));
-  ok('jede Substantivkategorie hat 70 Wörter', r.groessen.every(([, n]) => n === 70), r.groessen.filter(([, n]) => n !== 70).map(x => x.join(' ')).join(', '));
+  const SOLL = { 'Menschen': 69, 'Familie': 69, 'Büro': 68 }; // 30.11.: люди, дети, шеф, контракт auf Paar-Karten zusammengelegt
+  ok('jede Substantivkategorie hat 70 Wörter (außer Menschen 69, Familie 69, Büro 68)', r.groessen.every(([c, n]) => n === (SOLL[c] || 70)), r.groessen.filter(([c, n]) => n !== (SOLL[c] || 70)).map(x => x.join(' ')).join(', '));
   ok('Geschlecht der -ь-Wörter, nur-Plural-Wörter und кенгуру; валенки/усы bleiben draußen', r.g);
   ok('keine Fehler', !errs.length, errs.join(' | '));
   R.forEach(x => console.log(x.join(' '))); await b.close();

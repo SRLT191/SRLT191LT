@@ -6,8 +6,8 @@ const { chromium } = require('playwright');
   await p.goto('file://' + APP_PATH); await p.waitForTimeout(400);
   const R = await p.evaluate(() => {
     const R = []; const ok = (n, c, i) => R.push([c ? 'OK ' : 'XX ', n, i || '']);
-    const NEU = { 'география': ['Geographie', 'A2', 'f'], 'порт': ['Hafen', 'A2', 'm'], 'село': ['Dorf', 'A2', 'n'], 'штат': ['Bundesstaat', 'B1', 'm'],
-      'канал': ['Kanal', 'B1', 'm'], 'зона': ['Zone', 'B2', 'f'], 'край': ['Region', 'B2', 'm'], 'область': ['Gebiet', 'B2', 'f'], 'округ': ['Bezirk', 'B2', 'm'],
+    const NEU = { 'география': ['Geographie', 'A2', 'f'], 'порт': ['Hafen', 'A2', 'm'], 'село': ['Dorf|Kirchdorf', 'A2', 'n'] /* 30.11.: Zusatz Kirchdorf */, 'штат': ['Bundesstaat', 'B1', 'm'],
+      'канал': ['Kanal', 'B1', 'm'], 'зона': ['Zone', 'B2', 'f'], 'край': ['Region|Rand', 'B2', 'm'] /* 30.11.: Zusatz Rand */, 'область': ['Gebiet', 'B2', 'f'], 'округ': ['Bezirk', 'B2', 'm'],
       'деревня': ['Dorf', 'B2', 'f'], 'местность': ['Gegend', 'C1', 'f'], 'хребет': ['Gebirgskamm', 'C1', 'm'], 'пригород': ['Vorort', 'C1', 'm'], 'глобус': ['Globus', 'C1', 'm'],
       'провинция': ['Provinz', 'C1', 'f'] };
     const kl = getAllWordsOfCat('Geographie');

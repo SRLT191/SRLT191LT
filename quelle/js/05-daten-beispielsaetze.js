@@ -2366,7 +2366,7 @@ const SENTENCE_OVERRIDES = {
   "примирение": [ { ru: '___ произошло быстро.',          de: 'Die ___ geschah schnell.', isAI: true } ],
   "обман":      [ { ru: '___ был раскрыт.',               de: 'Der ___ wurde aufgedeckt.', isAI: true } ],
   "искренность": [ { ru: 'Её ___ тронула всех.',          de: 'Ihre ___ berührte alle.', isAI: true } ],
-  "люди":       [ { ru: '___ стояли в очереди.',          de: 'Die ___ standen Schlange.', isAI: true } ],
+  "люди":       [ { ru: '___ стояли в очереди.',          de: 'Die Menschen standen Schlange.', isAI: true } ],
   "горожанин":  [ { ru: '___ редко бывает в деревне.',    de: 'Der ___ ist selten auf dem Land.', isAI: true } ],
   "современник": [ { ru: '___ описал события своего времени.', de: 'Der ___ beschrieb die Ereignisse seiner Zeit.', isAI: true } ],
   "знаменитость": [ { ru: '___ подписала автографы.',     de: 'Die ___ gab Autogramme.', isAI: true } ],
@@ -2477,6 +2477,7 @@ const SENTENCE_OVERRIDES = {
   "никак": [ { ru: 'Я ___ не могу открыть дверь.', de: 'Ich kann die Tür ___ öffnen.' } ],
   "ни": [ { ru: 'У меня нет ___ одного рубля.', de: 'Ich habe ___ einen Rubel.' } ],
   "нисколько": [ { ru: 'Я ___ не устал.', de: 'Ich bin ___ müde.' } ],
+  "договор": [ { ru: 'Вот ваш ___.', de: 'Hier ist Ihr ___.' } ], // 30.11.: Karte „договор / контракт“ zeigt den bestätigten A1-Satz (vorher SENTENCE_PAIRS)
   "ничуть": [ { ru: 'Он ___ не изменился.', de: 'Er hat sich ___ verändert.' } ],
 };
 
