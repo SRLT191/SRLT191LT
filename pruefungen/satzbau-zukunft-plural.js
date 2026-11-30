@@ -63,7 +63,7 @@ const { chromium } = require('playwright');
     return o;
   });
   ok('Zukunft wählbar bei „Ganzer Satz“, Aufgabe mit буду …', ui.futSatz && /буд/.test(ui.task || ''), ui.task);
-  ok('Zahl nur bei Besitz/Verneinung, „Beide“ wählbar', !ui.zahlSatz && ui.zahlNeg && !ui.zahlDat && ui.both, JSON.stringify(ui));
+  ok('Zahl bei Besitz/Verneinung und (seit 30.11.) Ganzer Satz, nicht bei Dativ-Satz, „Beide“ wählbar', ui.zahlSatz && ui.zahlNeg && !ui.zahlDat && ui.both, JSON.stringify(ui));
   ok('Keine JS-Fehler', errs.length === 0, errs.slice(0, 2).join(' | '));
   R.forEach(x => console.log(x[0], x[1], x[2] ? '· ' + x[2] : ''));
   console.log('\n' + R.filter(x => x[0] === 'OK ').length + ' von ' + R.length + ' bestanden');
