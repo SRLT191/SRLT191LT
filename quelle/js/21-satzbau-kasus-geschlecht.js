@@ -208,12 +208,26 @@ function sbAuswahlSync() {
   if (typeof updateGtSettingsSummary === 'function') updateGtSettingsSummary();
 }
 // nächste Kombination für eine Aufgabe: Satzart nach Zufall, dann eine ihrer Zeiten (Plural nur wo möglich)
+// Gleich oft (29.11.): in einer Runde kommt jede gewählte Art (und je Art jede gewählte Zeit bzw. Zahl) ungefähr gleich oft –
+// gezogen wird zufällig unter den bisher seltensten. Zähler je Werkzeug, neu bei jedem Rundenbeginn.
+const AUSWAHL_ZAEHLER = {};
+function auswahlZaehler(id) {
+  const R = GT_RUNDEN[id];
+  if (!AUSWAHL_ZAEHLER[id] || !R || R.rs.n === 0) AUSWAHL_ZAEHLER[id] = {};
+  return AUSWAHL_ZAEHLER[id];
+}
+function auswahlSeltenste(z, schluessel, liste) {
+  const k = x => schluessel + '|' + x, min = Math.min(...liste.map(x => z[k(x)] || 0));
+  const wahl = wgRand(liste.filter(x => (z[k(x)] || 0) === min));
+  z[k(wahl)] = (z[k(wahl)] || 0) + 1;
+  return wahl;
+}
 function sbAuswahlZiehen() {
   const sel = sbSelLesen(), typen = Object.keys(sel);
   if (!typen.length) return;
-  const t = wgRand(typen);
+  const z = auswahlZaehler('sb'), t = auswahlSeltenste(z, '', typen);
   wgState.type = t;
-  wgState.tense = SB_ZEIT_TYPEN.includes(t) ? wgRand(sel[t]) : 'present';
+  wgState.tense = SB_ZEIT_TYPEN.includes(t) ? auswahlSeltenste(z, t, sel[t]) : 'present';
 }
 // ── Wortgruppen „Auswahl“ (19.11.): wie im Satzbau, statt der Zeiten die Zahl je Art ──
 const WG_ZAHL_TYPEN = ['adjnoun', 'prepphrase'];
@@ -293,9 +307,9 @@ function wgAuswahlSync() {
 function wgAuswahlZiehen() {
   const sel = wgSelLesen(), typen = Object.keys(sel);
   if (!typen.length) return;
-  const t = wgRand(typen);
+  const z = auswahlZaehler('wg'), t = auswahlSeltenste(z, '', typen);
   wgState.type = t;
-  if (WG_ZAHL_TYPEN.includes(t)) wgState.number = wgRand(sel[t]);
+  if (WG_ZAHL_TYPEN.includes(t)) wgState.number = auswahlSeltenste(z, t, sel[t]);
 }
 // Im Infofenster nur die Erklärung zur gewählten Satzart zeigen
 function sbSyncTypeInfo() {
