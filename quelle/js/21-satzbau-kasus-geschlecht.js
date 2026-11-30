@@ -12,12 +12,15 @@ const sbState = {
 };
 function sbItemId(i) { return i.type + '#' + SB_ITEMS.indexOf(i); }
 // Zahl bei Besitz und Verneinung (19.11.): Singular · Plural · Beide; Stoffwörter nur im Singular.
-// Seit 30.11. auch bei Ganzer Satz und Satz + Präposition: dort nur Sätze mit deutschem Pluralsatz (dePl)
-const SB_ZAHL_TYPEN = ['possession', 'negation', 'sentence', 'prepsentence'];
+// Seit 30.11. auch bei Ganzer Satz und Satz + Präposition: dort nur Sätze mit deutschem Pluralsatz (dePl),
+// und bei den fertigen Sätzen (Dativ, Frage, Modal, Aufforderung, Rede): nur Sätze mit bestätigtem Pluralsatz (ruPl)
+const SB_ZAHL_TYPEN = ['possession', 'negation', 'sentence', 'prepsentence', 'dative', 'question', 'modal', 'imperative', 'rede'];
 function sbZahlAktiv(type) { return SB_ZAHL_TYPEN.includes(type); }
 // Wörter, die beim Besitz nur einzeln Sinn ergeben („Er hat strenge Väter“) oder als Gericht gemeint sind (суп)
 const SB_NUR_SG = new Set(['отец', 'суп']);
-function sbPluralOk(i) { return !!i.noun && !WG_MASS.has(i.noun) && !SB_NUR_SG.has(i.noun) && nounHas(i.noun, 'pl') && nounHas(i.noun, 'sg')
+function sbPluralOk(i) {
+  if (i.ru) return !!i.ruPl;
+  return !!i.noun && !WG_MASS.has(i.noun) && !SB_NUR_SG.has(i.noun) && nounHas(i.noun, 'pl') && nounHas(i.noun, 'sg')
   && (i.type === 'negation' || !!i.dePl); }
 function sbNumberFor(sb) {
   const n = sbZahlAktiv(wgState.type) ? (wgState.sbNumber || 'sg') : 'sg';
@@ -80,7 +83,7 @@ function setWgType(t) {
   // Zukunft bei Satz, Satz mit Präposition, Besitz und Verneinung (seit 19.11. alle vier mit Zeit)
   const futureBtn = document.getElementById('sb-tense-future');
   const mitZukunft = mitZeit;
-  // Zahl bei Besitz, Verneinung, Ganzer Satz und Satz + Präposition
+  // Zahl bei allen Satzarten außer Ort / Richtung und Nebensatz
   const sbZahl = document.getElementById('sb-num-field');
   if (sbZahl) sbZahl.style.display = sbZahlAktiv(t) ? '' : 'none';
   ['sg', 'pl', 'both'].forEach(x => wgToggle('num-' + x, x === (wgState.sbNumber || 'sg')));
@@ -434,6 +437,8 @@ const WG_BUILDERS = {
         .replace('es gibt kein …', z === 'past' ? 'es gab kein …' : 'es wird kein … geben');
       sb = Object.assign({}, sb, { ru: sb.ru[z], de: sb.de[z], hint: h + zeitHint });
     }
+    // Plural (30.11.): bestätigter Pluralsatz statt des Singularsatzes
+    if (sb.ruPl && sbNumberFor(sb) === 'pl') sb = Object.assign({}, sb, { ru: sb.ruPl, de: sb.dePl, alt: sb.altPl || [], hint: sb.hintPl || sb.hint });
     // Freie Wortstellung: Die Satzglieder dürfen getauscht werden (не bleibt
     // an seinem Wort, Präpositionen und давай am folgenden, das Fragewort vorn).
     // пожалуйста darf fehlen oder vorn, nach dem ersten Satzglied oder am Ende stehen.
