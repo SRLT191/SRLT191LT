@@ -1,0 +1,8 @@
+## 30.11.2026 – Speicherprüfungen: Einlesen und Neuladen robust
+
+- Nachbesserung zu #266: `sicherung-zusammenfuehren` schlug unter Last weiter gelegentlich fehl (nachgemessen bei 4 gleichzeitig auf 2 Kernen: 4 von 28 rot, wie vorher auf `main`). Ursachen im Prüfablauf: die Prüfung auf „Speicher ganz leer“ griff nie (die App schreibt beim Start sofort Einstellungen), ein ausbleibendes Neuladen brach das ganze Skript ohne Ergebnisliste ab, und Chromium verwirft bei `file://` unter Last vereinzelt Schreibvorgänge kurz vor einem Neuladen – auch den Teststand selbst; die Sperre über `window.name` ging dabei ebenfalls verloren und das Startskript löschte dann den eingelesenen Stand.
+- Ausgangsstand jetzt über eine Marke im Speicher statt `window.name`, ohne `localStorage.clear()`, nur über die alten Lernstand-Schlüssel (werden beim Start zusammengeführt) und Merkliste/Einstellungen nur, wenn sie fehlen – ein erneutes Setzen schadet also nicht.
+- Vor jedem Einlesen prüft eine zweite Seite, ob der Stand wirklich im Browser-Speicher angekommen ist; danach wird auf den erwarteten Lernstand gewartet (höchstens zweimal nachladen), fehlt er, wird bis zu dreimal eingelesen (zählt nichts doppelt). Kein Neuladen oder kein Stand → Hinweis in der Ausgabe und normale Fehlschläge statt Absturz.
+- `speicherformat`: auch das erste Startskript sperrt über `window.name` statt sessionStorage.
+- Ergebnis: bei 2 gleichzeitig 40 von 40 grün, bei 4 gleichzeitig auf 2 Kernen 54 von 56 (Rest: Chromium unter starker Überlast, mit eingebauten Protokollzeilen in 64 Läufen nicht nachstellbar); `speicherformat` 12 von 12.
+- Prüfung: alle.sh. PR #267
