@@ -4,10 +4,11 @@ const TMP = require('os').tmpdir();
 const { chromium } = require('playwright');
 const fs = require('fs');
 (async () => {
-  const b = await chromium.launch(); const p = await b.newPage();
-  const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.accept());
-  await p.goto('file://' + APP_PATH); await p.waitForTimeout(300);
-  await p.evaluate(() => { localStorage.clear();
+  const b = await chromium.launch(); const ctx = await b.newContext();
+  // Lokaler Ausgangsstand: setzt die Seite selbst vor dem App-Start (einmal je Tab; Sperre über window.name, das beim
+  // Neuladen sofort erhalten bleibt – eine Sperre in sessionStorage ging unter Last selbst verloren). Vorher per evaluate geschrieben und sofort
+  // neu geladen – unter Last kam der Stand dann manchmal nicht an (Chromium gibt localStorage verzögert weiter; 30.11.2026)
+  await ctx.addInitScript(() => { if (location.protocol !== 'file:' || window.name === '__lokal') return; window.name = '__lokal'; localStorage.clear();
     localStorage.setItem('vokabeltrainer-scores', JSON.stringify({ 'мама': { correct: 1, wrong: 0, box: 1, lastSeen: 5 }, 'дом': { correct: 0, wrong: 2, box: 0, lastSeen: 5 } }));
     localStorage.setItem('vokabeltrainer-grammar-srs', JSON.stringify({ gender: { 'дом': { correct: 1, wrong: 0, box: 1, lastSeen: 5 } } }));
     localStorage.setItem('vokabeltrainer-lifetime', JSON.stringify({ ver: 3, run: 4, v: { 'мама': { c: 3, w: 1, mb: 2, l: 2000, d: 2, dd: 9000, lr: 4 } }, g: { gender: { 'дом': { c: 1, w: 0, mb: 1, l: 5000, d: 1, dd: 5000, lr: 4 } } } }));
@@ -15,7 +16,17 @@ const fs = require('fs');
     localStorage.setItem('vokabeltrainer-theme', 'dark');
     localStorage.setItem('vokabeltrainer-scores-split', '1');
   });
-  await p.reload(); await p.waitForTimeout(400);
+  const p = await ctx.newPage();
+  const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.accept());
+  await p.goto('file://' + APP_PATH); await p.waitForTimeout(400);
+  // Einlesen endet mit location.reload(): auf das Neuladen warten statt fest 800 ms (unter Last zu knapp; 30.11.2026)
+  // Unter Last liefert Chromium einer file://-Seite direkt nach dem Neuladen manchmal kurz einen leeren localStorage (beim nächsten
+  // Laden ist alles wieder da) – dann einmal nachladen, damit die Prüfung den Stand der App sieht und nicht den Wettlauf im Browser.
+  let nachgeladen = 0;
+  const einlesen = async f => {
+    const geladen = p.waitForEvent('load', { timeout: 15000 }); await (await p.$('#backup-file')).setInputFiles(f); await geladen; await p.waitForTimeout(300);
+    if (await p.evaluate(() => localStorage.length === 0)) { nachgeladen++; await p.reload(); await p.waitForTimeout(400); }
+  };
   const backup = { app: await p.evaluate(() => APP_ID), version: 1, saved: '2026-10-01T10:00:00Z', data: {
     'vokabeltrainer-scores': JSON.stringify({ 'дом': { correct: 1, wrong: 1, box: 1, lastSeen: 9, due: 123 }, 'папа': { correct: 2, wrong: 0, box: 2, lastSeen: 9 } }),
     'vokabeltrainer-scores-de-ru': JSON.stringify({ 'кот': { correct: 1, wrong: 0, box: 1, lastSeen: 9 } }),
@@ -26,7 +37,7 @@ const fs = require('fs');
     'vokabeltrainer-speak-rate': '0.75',
   } };
   const f = require('path').join(TMP, 'merge-backup.json'); fs.writeFileSync(f, JSON.stringify(backup));
-  await (await p.$('#backup-file')).setInputFiles(f); await p.waitForTimeout(800);
+  await einlesen(f);
   const R = []; const check = async (n, fn) => { try { const r = await fn(); const ok = typeof r === 'object' ? r.ok : r; R.push([ok ? 'OK ' : 'XX ', n, r && r.info || '']); } catch (e) { R.push(['XX ', n, e.message]); } };
   const ev = fn => p.evaluate(fn);
   const get = k => p.evaluate(k2 => stateKind(k2) ? loadState(k2) : JSON.parse(localStorage.getItem(k2)), k);   // Lernstand im Speicherformat 2
@@ -41,13 +52,13 @@ const fs = require('fs');
   await check('Einstellung bleibt lokal, fehlende ergänzt', () => ev(() => ({ ok: localStorage.getItem('vokabeltrainer-theme') === 'dark' && localStorage.getItem('vokabeltrainer-speak-rate') === '0.75', info: localStorage.getItem('vokabeltrainer-theme') })));
   await check('App läuft mit zusammengeführtem Stand', () => ev(() => ({ ok: !!scores['папа'] && !!currentWord, info: Object.keys(scores).length + ' Wörter' })));
   // zweimal einlesen ändert nichts mehr (kein Doppelzählen)
-  await (await p.$('#backup-file')).setInputFiles(f); await p.waitForTimeout(800);
+  await einlesen(f);
   const lt2 = await get('vokabeltrainer-lifetime');
   await check('Zweites Einlesen zählt nicht doppelt', () => ({ ok: JSON.stringify(lt2.v) === JSON.stringify(lt.v), info: lt2.v['мама'].c }));
   // alte Sicherung (vor der Richtungstrennung, mit due)
   const old = { app: backup.app, version: 1, saved: '2026-01-01', data: { 'vokabeltrainer-scores': JSON.stringify({ 'вода': { correct: 1, wrong: 0, box: 3, due: 1, lastSeen: 1 } }) } };
   fs.writeFileSync(f, JSON.stringify(old));
-  await (await p.$('#backup-file')).setInputFiles(f); await p.waitForTimeout(800);
+  await einlesen(f);
   await check('Alte Sicherung: Stand landet bei RU→DE', () => ev(() => { const a = loadState(SCORES_STORAGE_KEY); return { ok: !!a['вода'] && !!a['мама'], info: Object.keys(a).join(',') }; }));
   // Wortlisten der Muster und Wortgruppen überstehen das Zusammenführen (13.11.)
   await check('„Muster sicher“ und Wortgruppen-Wörter bleiben beim Abgleich erhalten', () => ev(() => {
@@ -65,6 +76,7 @@ const fs = require('fs');
   }));
   await check('keine JS-Fehler', () => ({ ok: errs.length === 0, info: errs.slice(0, 3).join(' | ') }));
   R.forEach(r => console.log(r[0], r[1], r[2] ? '· ' + r[2] : ''));
+  if (nachgeladen) console.log('Hinweis: ' + nachgeladen + '× nach dem Einlesen leeren Speicher gesehen und nachgeladen (Wettlauf im Browser unter Last)');
   console.log('\n' + R.filter(r => r[0] === 'OK ').length + ' von ' + R.length + ' bestanden');
   await b.close();
 })();
