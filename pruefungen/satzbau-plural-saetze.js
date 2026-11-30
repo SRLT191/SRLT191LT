@@ -1,6 +1,7 @@
 const APP_PATH = require('path').resolve(__dirname, '..', 'index.html');
 // Satzbau (30.11.): „Zahl“ auch bei Ganzer Satz (22 Sätze) und Satz + Präposition (9 Sätze): Objekt im Plural,
-// deutscher Satz dePl/dePlPast/dePlFut; bei „Plural“ nur diese Sätze, bei „Singular“ alles wie vorher
+// deutscher Satz dePl/dePlPast/dePlFut; bei „Plural“ nur diese Sätze, bei „Singular“ alles wie vorher.
+// Fertige Sätze (30.11.): 26 bestätigte Pluralsätze (ruPl/dePl) bei Dativ 5, Frage 6, Modal 4, Aufforderung 10, Rede 1
 const { chromium } = require('playwright');
 const ERWARTET = [
   'я читаю новые книги', 'он видит большие дома', 'мы любим старые города', 'я звоню хорошим врачам', 'они ждут быстрые поезда',
@@ -19,7 +20,7 @@ const ERWARTET = [
   const r = await p.evaluate(() => {
     setAppView('grammar'); openSentenceBuild(); wgState.sbAuswahl = false;
     const out = {};
-    const mitPl = SB_ITEMS.filter(i => i.dePl);
+    const mitPl = SB_ITEMS.filter(i => i.dePl && !i.ru);
     out.anzahl = ['sentence', 'prepsentence'].map(t => mitPl.filter(i => i.type === t).length);
     out.futFehlt = mitPl.filter(i => !!i.deFut !== !!i.dePlFut || !i.dePlPast).map(i => i.dePl);
     const bau = (i, zeit, num) => { wgState.type = i.type; wgState.tense = zeit; wgState.sbNumber = num; return WG_BUILDERS[i.type](i); };
@@ -29,7 +30,8 @@ const ERWARTET = [
     out.sg = SB_ITEMS.filter(i => i.type === 'sentence' || i.type === 'prepsentence').filter(i => { const t = bau(i, 'present', 'sg'); return t.promptDe !== i.de; }).length;
     // Zahl-Schalter sichtbar, Pool bei „Plural“ nur Sätze mit dePl, bei „Beide“ gemischt
     setWgType('sentence'); out.sichtbar = document.getElementById('sb-num-field').style.display !== 'none';
-    setWgType('modal'); out.modalVersteckt = document.getElementById('sb-num-field').style.display === 'none';
+    setWgType('nebensatz'); out.modalVersteckt = document.getElementById('sb-num-field').style.display === 'none';
+    setWgType('modal'); out.modalSichtbar = document.getElementById('sb-num-field').style.display !== 'none';
     setWgType('prepsentence'); setSbNumber('pl'); wgState.tense = 'present';
     const gesehen = new Set(), ohne = [];
     for (let i = 0; i < 40; i++) { const sb = sbPick('prepsentence'); gesehen.add(sb.dePl); if (!sb.dePl) ohne.push(sb.de); }
@@ -43,7 +45,22 @@ const ERWARTET = [
     // Auswahl: Zahl-Zeile erscheint auch mit Ganzer Satz allein
     wgState.sbAuswahl = true; wgState.sbSel = 'sentence:present'; sbAuswahlSync();
     out.auswahlZahl = document.getElementById('sb-num-field').style.display !== 'none';
-    wgState.sbAuswahl = false; setSbNumber('sg');
+    wgState.sbAuswahl = false;
+    // fertige Sätze mit Pluralsatz
+    const fest = SB_ITEMS.filter(i => i.ruPl);
+    out.festAnzahl = ['dative', 'question', 'modal', 'imperative', 'rede'].map(t => fest.filter(i => i.type === t).length).join();
+    out.festFalsch = fest.map(i => { wgState.type = i.type; wgState.sbNumber = 'pl'; wgState.tense = 'present'; const t = WG_BUILDERS.fixed(i);
+      const okBloecke = i.fest || !sbFixedBlocks(i.parts, i.ru.replace(/,?\s*пожалуйста,?/i, '').trim()) || !!sbFixedBlocks(i.parts, i.ruPl.replace(/,?\s*пожалуйста,?/i, '').trim());
+      return t.answer === i.ruPl && t.promptDe === i.dePl && t.alt.length > 0 && okBloecke ? '' : i.ruPl + ' → ' + t.answer + ' / ' + t.promptDe + ' / Blöcke ' + okBloecke; }).filter(Boolean);
+    out.festSg = fest.filter(i => { wgState.type = i.type; wgState.sbNumber = 'sg'; return WG_BUILDERS.fixed(i).answer !== i.ru; }).map(i => i.ru);
+    const dai = fest.find(i => i.ruPl === 'Дай мне книги'); wgState.type = 'imperative'; wgState.sbNumber = 'pl';
+    out.daiAlt = WG_BUILDERS.fixed(dai).alt.includes('Дай книги мне');
+    out.hintPl = (() => { const x = fest.find(i => i.ruPl === 'Сколько стоят билеты'); wgState.type = 'question'; return WG_BUILDERS.fixed(x).hint; })();
+    // „Plural“ bei Aufforderung: nur Sätze mit ruPl
+    setWgType('imperative'); setSbNumber('pl'); const ohneImp = [];
+    for (let i = 0; i < 40; i++) { const x = sbPick('imperative'); if (!x.ruPl) ohneImp.push(x.ru); }
+    out.impNurPl = ohneImp;
+    setSbNumber('sg');
     return out;
   });
   ok('22 + 9 Sätze mit Plural, Zeiten vollständig', r.anzahl.join() === '22,9' && !r.futFehlt.length, [r.anzahl, r.futFehlt]);
@@ -52,7 +69,13 @@ const ERWARTET = [
   ok('deutscher Satz je Zeit aus dePl/dePlPast/dePlFut', r.de === 0, r.de);
   ok('Vergangenheit/Zukunft im Plural gebildet', r.vergangen === 'я читал новые книги | я буду думать о важных днях' || r.vergangen === 'я читала новые книги | я буду думать о важных днях', r.vergangen);
   ok('Singular unverändert', r.sg === 0, r.sg);
-  ok('Zahl-Schalter bei Ganzer Satz sichtbar, bei Modalsatz nicht', r.sichtbar && r.modalVersteckt);
+  ok('Zahl-Schalter bei Ganzer Satz und Modalsatz sichtbar, bei Nebensatz nicht', r.sichtbar && r.modalSichtbar && r.modalVersteckt);
+  ok('fertige Sätze: 5/6/4/10/1 Pluralsätze', r.festAnzahl === '5,6,4,10,1', r.festAnzahl);
+  ok('fertige Sätze: Plural = bestätigter Satz, deutsch dePl, Satzglieder tauschbar', !r.festFalsch.length, r.festFalsch);
+  ok('fertige Sätze: Singular unverändert', !r.festSg.length, r.festSg);
+  ok('Дай мне книги: auch „Дай книги мне“', r.daiAlt);
+  ok('Pluralhinweis bei Frage (Verb nach der Sache)', /nach der Sache/.test(r.hintPl), r.hintPl);
+  ok('„Plural“ bei Aufforderung: nur Sätze mit Pluralsatz', !r.impNurPl.length, r.impNurPl);
   ok('„Plural“: nur Sätze mit Pluralsatz, mehrere verschiedene', !r.nurPl.length && r.plVielfalt >= 5, [r.nurPl, r.plVielfalt]);
   ok('„Beide“: Singular und Plural gemischt', r.beide === 2, r.beide);
   ok('Stoffwort (хлеб) bleibt im Singular', r.brot.length === 1 && /хлеб$/.test(r.brot[0]), r.brot);
