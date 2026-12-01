@@ -33,7 +33,7 @@ const CAT = 'Begrüßungen & Redewendungen';
       gender: GENDER_SKIP_CATS.has(CAT) };
   }, [CAT, NEU]).catch(e => ({ fehler: e.message }));
   ok('Kategorie heißt „' + CAT + '“, alter Name weg', r.gibt && !r.alt, JSON.stringify(r).slice(0, 200));
-  ok('48 Karten (30.11.: всего доброго / всего хорошего und извините / простите zusammengelegt)', r.n === 48, r.n);
+  ok('50 Karten (30.11.: всего доброго / всего хорошего und извините / простите zusammengelegt; +сколько стоит, +который час / сколько времени)', r.n === 50, r.n);
   ok('30 Redewendungen in der Kategorie', JSON.stringify(r.hinten) === JSON.stringify(NEU.map(x => x[0])), (r.hinten || []).join(', '));
   ok('Stufen wie bestätigt', JSON.stringify(r.stufen) === JSON.stringify(NEU.map(x => x[1])), (r.stufen || []).join(' '));
   ok('всего доброго auf A2 (Lexikalisches Minimum)', r.vd === 'A2', r.vd);

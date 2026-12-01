@@ -2594,7 +2594,15 @@ const vocab = {
         {ru:"их", tr:"ich", de:["ihr (von ihnen)"]},
         {ru:"тот", tr:"tot", de:["jener"]},
         {ru:"друг друга", tr:"drug druga", de:["einander"]},
-        {ru:"кое-кто", tr:"koje-kto", de:["irgendjemand"]}
+        {ru:"кое-кто", tr:"koje-kto", de:["irgendjemand"]},
+        {ru:"как долго", tr:"kak dolgo", de:["wie lange"]},
+        {ru:"в котором часу", tr:"w kotorom tschassu", de:["um wie viel Uhr"]},
+        {ru:"какого числа", tr:"kakogo tschisla", de:["am Wievielten","an welchem Datum"]},
+        {ru:"с какого времени", tr:"s kakogo wremeni", de:["seit wann"]},
+        {ru:"до каких пор", tr:"do kakich por", de:["bis wann"]},
+        {ru:"насколько", tr:"naskol'ko", de:["inwieweit","wie sehr"]},
+        {ru:"отчего", tr:"ottschego", de:["warum","wovon"]},
+        {ru:"каков", tr:"kakow", de:["wie","wie beschaffen"]}
       ]
     ],
     newBlock: [],
@@ -2670,7 +2678,9 @@ const vocab = {
         {ru:"познакомьтесь", tr:"posnakom'tes'", de:["Darf ich vorstellen"]},
         {ru:"приходите в гости", tr:"prichodite w gosti", de:["Kommen Sie zu Besuch"]},
         {ru:"дорогие друзья", tr:"dorogije drus'ja", de:["Liebe Freunde"]},
-        {ru:"как здоровье", tr:"kak sdorow'je", de:["Wie geht es gesundheitlich?"]}
+        {ru:"как здоровье", tr:"kak sdorow'je", de:["Wie geht es gesundheitlich?"]},
+        {ru:"сколько стоит", tr:"skol'ko stoit", de:["Was kostet"]},
+        {ru:"который час / сколько времени", tr:"kotoryj tschas / skol'ko wremeni", de:["Wie spät ist es"], ruAlt:["который час", "сколько времени", "который час/сколько времени"]}
       ]
     ],
     newBlock: [],
