@@ -1065,6 +1065,7 @@ let vocabListPool = [];
   new MutationObserver(() => {
     if (ov.classList.contains('open')) return;
     const tb = document.getElementById('vocab-table-body');
+    vlRest = null; vlLauf++;   // stückweisen Aufbau abbrechen
     if (tb && tb.firstChild) tb.textContent = '';
     vocabListPool = [];
     vocabListRows = [];
@@ -1124,13 +1125,20 @@ function openVocabList() {
 
   document.getElementById('vocab-search').value = '';
   document.getElementById('vocab-sort').value = 'default';
+  // immer links oben beginnen (sonst bleibt eine alte waagerechte Rollposition stehen) – vor dem Füllen, damit die
+  // Tabelle stückweise aufgebaut werden kann (renderVocabTable)
+  const vb = document.querySelector('#overlay-vocab .overlay-body'); if (vb) { vb.scrollLeft = 0; vb.scrollTop = 0; }
   renderVocabTable();
   document.getElementById('overlay-vocab').classList.add('open');
-  // immer links oben beginnen (sonst bleibt eine alte waagerechte Rollposition stehen)
-  const vb = document.querySelector('#overlay-vocab .overlay-body'); if (vb) { vb.scrollLeft = 0; vb.scrollTop = 0; }
 }
 
 let vocabListRows = [];
+// Stückweiser Aufbau (1.12.2026): alle ~4000 Zeilen auf einmal einzusetzen und anzuordnen dauerte bei vollem Lernstand rund 1 s
+// (am Handy mehrere Sekunden). Steht die Liste oben, kommen die ersten VL_ERSTE Zeilen sofort, der Rest in Stücken direkt danach;
+// ist sie heruntergerollt (z. B. Merkzeichen gesetzt), alles auf einmal, damit nichts springt. vocabListFlush() setzt den Rest sofort ein.
+const VL_ERSTE = 150, VL_STUECK = 500;
+let vlRest = null, vlLauf = 0;
+function vocabListFlush() { if (vlRest) { const r = vlRest; vlRest = null; vlLauf++; document.getElementById('vocab-table-body').insertAdjacentHTML('beforeend', r.join('')); } }
 function renderVocabTable() {
   const search = document.getElementById('vocab-search').value.trim().toLowerCase();
   const sortMode = document.getElementById('vocab-sort').value;
@@ -1169,7 +1177,10 @@ function renderVocabTable() {
 
   const tbody = document.getElementById('vocab-table-body');
   const emptyMsg = document.getElementById('vocab-empty');
+  // Rollposition vor dem Leeren lesen: danach würde das Lesen die Tabelle zusammenfallen lassen und nach oben springen
+  const vb = document.querySelector('#overlay-vocab .overlay-body'), oben = !vb || vb.scrollTop < 200;
   tbody.innerHTML = '';
+  vlRest = null; const lauf = ++vlLauf;
   vocabListRows = list;
   // Zeilen als ein HTML-Text auf einmal einsetzen (statt 3600 einzelner Elemente) – Klick über die Tabelle
   if (!tbody.dataset.klick) {
@@ -1208,7 +1219,19 @@ function renderVocabTable() {
         <td class="td-score">${pill}${(le => le && le.d ? ' <span class="ever-ok runs-' + le.d + '" role="img" title="' + lifeRunsText(le) + '" aria-label="' + lifeRunsText(le) + '"><i class="ti ti-circle-check" aria-hidden="true"></i>' + le.d + '/' + LIFE_RUNS_MAX + '</span>' + lifeStufeHinweisHtml(le, jetzt) : '')(lifeVocabEntry(w))}</td>
         <td class="td-bookmark">${bookmarkCell}</td></tr>`);
     });
-    tbody.innerHTML = rows.join('');
+    const stueckweise = rows.length > VL_ERSTE && oben;
+    tbody.innerHTML = (stueckweise ? rows.slice(0, VL_ERSTE) : rows).join('');
+    if (stueckweise) {
+      vlRest = rows.slice(VL_ERSTE);
+      const weiter = () => {
+        if (lauf !== vlLauf || !vlRest) return;   // inzwischen neu aufgebaut oder schon eingesetzt
+        const teil = vlRest.splice(0, VL_STUECK);
+        if (!vlRest.length) vlRest = null;
+        tbody.insertAdjacentHTML('beforeend', teil.join(''));
+        if (vlRest) setTimeout(weiter, 0);
+      };
+      setTimeout(weiter, 0);
+    }
   }
 }
 

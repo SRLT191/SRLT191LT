@@ -60,7 +60,7 @@ const { chromium } = require('playwright');
   ok('5 graue Schrift im hellen Design ≥ 4,5 : 1 auf allen Flächen, Hinweis ohne Abblenden', Object.values(k).filter(Array.isArray).every(a => a.every(x => x >= 4.5)) && k.hintOpacity === '1', JSON.stringify(k));
 
   // 8 Vokabelliste als ein Block, Klick öffnet Details
-  const v = await p.evaluate(async () => { setAppView('vocab'); openVocabList(); const rows = document.querySelectorAll('#vocab-table-body tr[data-i]'); const r2 = rows[2]; r2.querySelector('td').click();
+  const v = await p.evaluate(async () => { setAppView('vocab'); openVocabList(); vocabListFlush(); const rows = document.querySelectorAll('#vocab-table-body tr[data-i]'); const r2 = rows[2]; r2.querySelector('td').click();
     const det = document.getElementById('overlay-worddetail').classList.contains('open') && document.getElementById('wd-ru').textContent === vocabListRows[2].ru;
     closeOverlay('overlay-worddetail'); const bm = rows[3].querySelector('.bookmark-mini-btn'); const vorher = document.getElementById('overlay-worddetail').classList.contains('open'); bm.click(); const nachBm = document.getElementById('overlay-worddetail').classList.contains('open');
     toggleBookmark(vocabListRows[3].ru); closeOverlay('overlay-vocab'); await new Promise(r => setTimeout(r, 30)); return { n: rows.length, det, bmOhneDetails: !vorher && !nachBm, leer: vocabListRows.length }; });

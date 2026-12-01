@@ -4,14 +4,17 @@ const { chromium } = require('playwright');
 const WURZEL = path.resolve(__dirname, '..');
 const TYPEN = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 let ersatz = null; // wenn gesetzt: so wird index.html ausgeliefert (simuliert neue Version)
+let langsam = 0, nr = 0;   // Verzögerung für index.html (schlechtes Netz) · Zähler je Auslieferung (Kopfzeile x-nr)
+const marke = d => '"' + require('crypto').createHash('md5').update(d).digest('hex') + '"';
 const server = http.createServer((q, a) => {
   let u = decodeURIComponent(q.url.split('?')[0]);
   if (u === '/umleitung') { a.writeHead(302, { Location: '/' }); return a.end(); }
   if (u.endsWith('/')) u += 'index.html';
   const f = path.join(WURZEL, path.normalize(u));
   if (!f.startsWith(WURZEL + path.sep) || /node_modules|\.git/.test(f)) { a.writeHead(404); return a.end(); }
-  if (u === '/index.html' && ersatz) { a.writeHead(200, { 'Content-Type': TYPEN['.html'] }); return a.end(ersatz); }
-  fs.readFile(f, (e, d) => { if (e) { a.writeHead(404); return a.end(); } a.writeHead(200, { 'Content-Type': TYPEN[path.extname(f)] || 'application/octet-stream' }); a.end(d); });
+  const senden = d => setTimeout(() => { a.writeHead(200, { 'Content-Type': TYPEN[path.extname(f)] || 'application/octet-stream', 'ETag': marke(d), 'x-nr': String(++nr) }); a.end(d); }, u === '/index.html' ? langsam : 0);
+  if (u === '/index.html' && ersatz) return senden(ersatz);
+  fs.readFile(f, (e, d) => { if (e) { a.writeHead(404); return a.end(); } senden(d); });
 });
 (async () => {
   await new Promise(r => server.listen(0, '127.0.0.1', r));
@@ -66,6 +69,21 @@ const server = http.createServer((q, a) => {
     ersatz = fs.readFileSync(path.join(WURZEL, 'index.html'), 'utf8').replace('<title>Russisch Sprachtool</title>', '<title>Neue Version</title>');
     await p.reload(); await p.waitForTimeout(300); const t = await p.title(); ersatz = null;
     return { ok: t === 'Neue Version', info: t };
+  });
+  const kopieNr = () => p.evaluate(async () => { const r = await caches.match(new URL('index.html', location.href).href); return r ? r.headers.get('x-nr') : null; });
+  await check('Unveränderte Datei wird nicht neu gespeichert, geänderte schon', async () => {
+    await p.reload(); await p.waitForTimeout(400); const a = await kopieNr();
+    await p.reload(); await p.waitForTimeout(400); await p.reload(); await p.waitForTimeout(400); const b2 = await kopieNr();
+    ersatz = fs.readFileSync(path.join(WURZEL, 'index.html'), 'utf8').replace('<title>Russisch Sprachtool</title>', '<title>Noch neuer</title>');
+    await p.reload(); await p.waitForTimeout(400); const c = await kopieNr(); ersatz = null; await p.reload(); await p.waitForTimeout(400);
+    return { ok: !!a && a === b2 && c !== b2, info: 'Kopie Nr. ' + a + ' → ' + b2 + ' → ' + c };
+  });
+  await check('Schlechtes Netz: nach 3 s die gespeicherte Kopie, neue Fassung beim nächsten Öffnen', async () => {
+    ersatz = fs.readFileSync(path.join(WURZEL, 'index.html'), 'utf8').replace('<title>Russisch Sprachtool</title>', '<title>Langsam neu</title>');
+    langsam = 6000; const t0 = Date.now(); await p.reload({ waitUntil: 'domcontentloaded' }); const dauer = Date.now() - t0; const t1 = await p.title();
+    const geht = await p.evaluate(() => typeof setAppView === 'function');
+    await p.waitForTimeout(6000); langsam = 0; await p.reload(); await p.waitForTimeout(300); const t2 = await p.title(); ersatz = null; await p.reload(); await p.waitForTimeout(300);
+    return { ok: dauer < 5000 && t1 !== 'Langsam neu' && geht && t2 === 'Langsam neu', info: Math.round(dauer / 100) / 10 + ' s · ' + t1 + ' → ' + t2 };
   });
   await check('GitHub-Anfragen gehen am Helfer vorbei', () => {
     const s = fs.readFileSync(path.join(WURZEL, 'sw.js'), 'utf8');
