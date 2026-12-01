@@ -45,7 +45,7 @@ const { chromium } = require('playwright');
       if (!c.answer || /undefined/.test(c.answer + c.promptDe)) fehler.push('kaputt ' + c.answer); }
     return { gesehen: [...gesehen].sort().join(' '), fehler: fehler.slice(0, 3).join(' | '), sel: wgState.sbSel };
   });
-  ok('Aufgaben mischen alle Kombinationen, je mit Abzeichen', !r.fehler && r.gesehen.split(' ').length === 6, r.gesehen + ' · ' + r.sel + ' ' + r.fehler);
+  ok('Aufgaben mischen alle Kombinationen, je mit Abzeichen', !r.fehler && r.gesehen.split(' ').length === 8, r.gesehen + ' · ' + r.sel + ' ' + r.fehler);
   // gespeichert
   await p.evaluate(() => flushSaves && flushSaves());
   const p2 = await ctx.newPage(); await p2.goto('file://' + APP_PATH); await p2.waitForTimeout(400);
