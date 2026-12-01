@@ -908,37 +908,65 @@ function afterProgressChange() {
   if (typeof updateHearquizInfo === 'function' && hqState && hqState.pool) updateHearquizInfo();
 }
 
-const scores = loadScores();
-// Einmalig: Lernstand, Gesamtstand und Merkliste der zusammengelegten Einzelkarten
-// auf die neue Karte übertragen (Zählungen addiert, „gelernt seit“ das Frühere).
-(function migrateMergedCards() {
-  const pairs = Object.entries(MERGED_CARDS);
+// Zusammengelegte Karten (MERGED_CARDS): Einzelkarten-Schlüssel in die Karte falten – beim Start und für jede eingelesene
+// Sicherung bzw. lernstand.json (foldStateData in mergeAllFromBackup). Gibt es die Karte noch nicht, werden die Einzelkarten
+// zusammengezählt (getrennte Verläufe, z. B. alte Sicherung); gibt es sie schon, ist ein Einzelkarten-Eintrag eine alte Kopie
+// und wird wie beim Abgleich zusammengeführt (das Höhere, Fehlerzähler bleibt). Vorher wurde auch dann addiert und der
+// Fehlerzähler ging verloren: kam der alte Eintrag über lernstand.json bei jedem Öffnen zurück, stieg „Oft falsch“ um 1 (1.12.2026).
+function foldMergedCards(m, art) {
+  if (!m || typeof m !== 'object' || Array.isArray(m)) return false;
   const n = v => { const x = Number(v); return Number.isFinite(x) && x >= 0 ? x : 0; };
-  const srs = (a, b) => ({ correct: n(a.correct) + n(b.correct), wrong: n(a.wrong) + n(b.wrong), box: Math.max(n(a.box), n(b.box)), lastSeen: Math.max(n(a.lastSeen), n(b.lastSeen)) });
-  const life = (a, b) => ({ c: n(a.c) + n(b.c), w: n(a.w) + n(b.w), mb: Math.max(n(a.mb), n(b.mb)),
-    l: n(a.l) && n(b.l) ? Math.min(n(a.l), n(b.l)) : (n(a.l) || n(b.l)), d: Math.max(n(a.d), n(b.d)), dd: Math.max(n(a.dd), n(b.dd)), lr: Math.max(n(a.lr), n(b.lr)), z: Math.max(n(a.z), n(b.z)), dw: Math.max(n(a.dw), n(b.dw)) });
-  const fix = (m, fn) => {
-    if (!m || typeof m !== 'object') return false;
-    let ch = false;
-    pairs.forEach(([ru, parts]) => parts.forEach(pt => {
-      if (!m[pt] || typeof m[pt] !== 'object') return;
-      m[ru] = m[ru] && typeof m[ru] === 'object' ? fn(m[ru], m[pt]) : m[pt];
-      delete m[pt]; ch = true;
-    }));
-    return ch;
-  };
-  const raw = (k, f) => { try { const st = stateKind(k), o = st ? loadState(k) : JSON.parse(localStorage.getItem(k) || 'null'); if (o && f(o)) { if (st) storeState(k, o); else localStorage.setItem(k, JSON.stringify(o)); } } catch (e) {} };
-  if (fix(scores, srs)) saveScores();
-  raw(scoresKeyFor(scoresDir === 'de-ru' ? 'ru-de' : 'de-ru'), o => fix(o, srs));
-  raw(GRAMMAR_SRS_KEY, o => Object.keys(o).filter(t => t.startsWith('hearquiz')).map(t => fix(o[t], srs)).some(Boolean));
-  raw(LIFETIME_KEY, o => [fix(o.v, life), ...Object.keys(o.g || {}).filter(t => t.startsWith('hearquiz')).map(t => fix(o.g[t], life))].some(Boolean));
-  raw('vokabeltrainer-bookmarks', o => {
-    if (!Array.isArray(o)) return false;
-    let ch = false;
-    o.forEach((r, i) => { const hit = pairs.find(([, parts]) => parts.includes(r)); if (hit) { o[i] = hit[0]; ch = true; } });
-    if (ch) { const u = [...new Set(o)]; o.length = 0; o.push(...u); }
-    return ch;
+  const summe = art === 'life'
+    ? (a, b) => ({ c: n(a.c) + n(b.c), w: n(a.w) + n(b.w), mb: Math.max(n(a.mb), n(b.mb)),
+        l: n(a.l) && n(b.l) ? Math.min(n(a.l), n(b.l)) : (n(a.l) || n(b.l)), d: Math.max(n(a.d), n(b.d)), dd: Math.max(n(a.dd), n(b.dd)),
+        z: Math.max(n(a.z), n(b.z)), dw: Math.max(n(a.dw), n(b.dw)), f: lifeFehler(cleanLifeEntry(a)) + lifeFehler(cleanLifeEntry(b)) })
+    : (a, b) => ({ correct: n(a.correct) + n(b.correct), wrong: n(a.wrong) + n(b.wrong), box: Math.max(n(a.box), n(b.box)), lastSeen: Math.max(n(a.lastSeen), n(b.lastSeen)) });
+  const zusammen = art === 'life' ? mergeLifeEntry : mergeSrsEntry;
+  let ch = false;
+  Object.entries(MERGED_CARDS).forEach(([ru, parts]) => {
+    const da = parts.filter(pt => m[pt] && typeof m[pt] === 'object');
+    if (!da.length) return;
+    if (m[ru] && typeof m[ru] === 'object') da.forEach(pt => { const e = zusammen(m[ru], m[pt]); if (e) m[ru] = e; });
+    else m[ru] = da.map(pt => m[pt]).reduce((a, b) => summe(a, b));
+    da.forEach(pt => { delete m[pt]; });
+    ch = true;
   });
+  return ch;
+}
+function foldMergedBookmarks(o) {
+  if (!Array.isArray(o)) return false;
+  let ch = false;
+  o.forEach((r, i) => { const hit = Object.entries(MERGED_CARDS).find(([, parts]) => parts.includes(r)); if (hit) { o[i] = hit[0]; ch = true; } });
+  if (ch) { const u = [...new Set(o)]; o.length = 0; o.push(...u); }
+  return ch;
+}
+// Lernstand-Teile (Übungsstand, Hörquiz im Grammatik-Lernstand, Gesamtstand) eines Objekts falten
+const FOLD_TEILE = {
+  srs: o => foldMergedCards(o, 'srs'),
+  grammar: o => Object.keys(o).filter(t => t.startsWith('hearquiz')).map(t => foldMergedCards(o[t], 'srs')).some(Boolean),
+  life: o => [foldMergedCards(o.v, 'life'), ...Object.keys(o.g || {}).filter(t => t.startsWith('hearquiz')).map(t => foldMergedCards(o.g[t], 'life'))].some(Boolean)
+};
+// Sicherung bzw. lernstand.json (Schlüssel → Text, schon mit normalizeStateData): Einzelkarten falten
+function foldStateData(data) {
+  const out = Object.assign({}, data);
+  [SCORES_STORAGE_KEY, SCORES_DE_RU_KEY, GRAMMAR_SRS_KEY, LIFETIME_KEY].forEach(k => {
+    if (typeof out[k] !== 'string') return;
+    const art = stateKind(k), o = unpackState(art, out[k]);
+    if (o && typeof o === 'object' && !Array.isArray(o) && FOLD_TEILE[art](o)) out[k] = packState(art, o);
+  });
+  if (typeof out['vokabeltrainer-bookmarks'] === 'string') {
+    try { const o = JSON.parse(out['vokabeltrainer-bookmarks']); if (foldMergedBookmarks(o)) out['vokabeltrainer-bookmarks'] = JSON.stringify(o); } catch (e) {}
+  }
+  return out;
+}
+const scores = loadScores();
+(function migrateMergedCards() {
+  const raw = (k, f) => { try { const st = stateKind(k), o = st ? loadState(k) : JSON.parse(localStorage.getItem(k) || 'null'); if (o && f(o)) { if (st) storeState(k, o); else localStorage.setItem(k, JSON.stringify(o)); } } catch (e) {} };
+  if (foldMergedCards(scores, 'srs')) saveScores();
+  raw(scoresKeyFor(scoresDir === 'de-ru' ? 'ru-de' : 'de-ru'), FOLD_TEILE.srs);
+  raw(GRAMMAR_SRS_KEY, o => typeof o === 'object' && !Array.isArray(o) && FOLD_TEILE.grammar(o));
+  raw(LIFETIME_KEY, o => typeof o === 'object' && !Array.isArray(o) && FOLD_TEILE.life(o));
+  raw('vokabeltrainer-bookmarks', foldMergedBookmarks);
 })();
 // Einmalig (8.11.): Umformen – Vergangenheit je Verb statt je Person („он + делать:Vergangenheit“ → „past:делать“),
 // Futur unter eigenen Schlüssel „transform:future“ (zählt nicht mehr)
@@ -1589,6 +1617,7 @@ function filterByResetMarks(key, raw, M) {
 function mergeAllFromBackup(data) {
   flushSaves();
   data = normalizeStateData(data);   // ältere Sicherungen: Lernstand unter den alten Schlüsseln
+  data = foldStateData(data);        // Einzelkarten zusammengelegter Karten nicht wieder einschleppen
   const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   const a = parseResetMarks(get(RESET_MARKS_KEY)), b = parseResetMarks(typeof data[RESET_MARKS_KEY] === 'string' ? data[RESET_MARKS_KEY] : null);
