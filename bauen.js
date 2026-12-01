@@ -8,16 +8,54 @@
 // Reihenfolge: 00-kopf.html, <style> 01-stil.css </style>, 02-koerper.html,
 //              <script> quelle/js/*.js nach Dateiname </script>, 99-ende.html.
 // Die JS-Teile sind ein einziges Skript (gemeinsamer Gültigkeitsbereich); ihre Reihenfolge ist die des Dateinamens.
+// Datenteile (NN-daten-*.js): große, reine Daten-Deklarationen werden beim Bauen als JSON.parse('…') eingebettet –
+// der Browser liest JSON 2- bis 3-mal schneller als dieselben Daten als JS-Literal (1.12.2026). quelle/ bleibt unverändert.
 const fs = require('fs');
+const vm = require('vm');
 const path = require('path');
 const Q = path.join(__dirname, 'quelle');
 const lies = f => fs.readFileSync(path.join(Q, f), 'utf8');
+
+// Nur Werte, die JSON verlustfrei abbildet (keine Funktionen, undefined, NaN/Infinity, -0, Lücken, Set/Map/Date …)
+function jsonSicher(v) {
+  if (v === null || typeof v === 'string' || typeof v === 'boolean') return true;
+  if (typeof v === 'number') return Number.isFinite(v) && !Object.is(v, -0);
+  if (Array.isArray(v)) { for (let i = 0; i < v.length; i++) if (!(i in v) || !jsonSicher(v[i])) return false; return true; }
+  if (typeof v === 'object' && Object.prototype.toString.call(v) === '[object Object]') {
+    const proto = Object.getPrototypeOf(v); if (proto && Object.getPrototypeOf(proto) !== null) return false;   // nur einfache Objekte
+    return Object.keys(v).every(k => jsonSicher(v[k])) && Object.getOwnPropertySymbols(v).length === 0;
+  }
+  return false;
+}
+const JSON_AB = 20000;   // kleinere Deklarationen bleiben, wie sie sind
+function datenAlsJson(src) {
+  const z = src.split('\n'), out = [];
+  for (let i = 0; i < z.length;) {
+    const m = /^(const|let|var) ([A-Za-z_$][\w$]*) = /.exec(z[i]);
+    if (!m) { out.push(z[i++]); continue; }
+    // Ende der Deklaration: nächste Zeile, die in Spalte 0 mit etwas anderem als ] } ) beginnt
+    let j = i + 1;
+    while (j < z.length && (z[j] === '' || /^[\s\]\})]/.test(z[j]))) j++;
+    let e = j; while (e > i + 1 && z[e - 1].trim() === '') e--;
+    const text = z.slice(i, e).join('\n'), ausdruck = text.slice(m[0].length).replace(/;\s*$/, '');
+    let neu = null;
+    if (text.length >= JSON_AB && !ausdruck.includes('__proto__')) {
+      try {
+        const wert = vm.runInNewContext('(' + ausdruck + '\n)', Object.create(null), { timeout: 10000 });
+        if (typeof wert === 'object' && wert !== null && jsonSicher(wert)) neu = m[1] + ' ' + m[2] + ' = JSON.parse(' + JSON.stringify(JSON.stringify(wert)).replace(/<\//g, '<\\/') + ');';
+      } catch (err) { /* kein reines Datenliteral – bleibt */ }
+    }
+    if (neu) out.push(neu); else out.push(...z.slice(i, e));
+    i = e;
+  }
+  return out.join('\n');
+}
 
 function bauen() {
   const js = fs.readdirSync(path.join(Q, 'js')).filter(f => f.endsWith('.js')).sort();
   for (const f of js) if (!/^\d\d-[a-z0-9-]+\.js$/.test(f)) throw new Error('Dateiname ohne Nummer: quelle/js/' + f);
   const teile = [lies('00-kopf.html'), '<style>\n', lies('01-stil.css'), '</style>\n', lies('02-koerper.html'), '<script>\n',
-    ...js.map(f => { const s = lies('js/' + f); if (!s.endsWith('\n')) throw new Error('quelle/js/' + f + ' endet nicht mit Zeilenumbruch'); return s; }),
+    ...js.map(f => { const s = lies('js/' + f); if (!s.endsWith('\n')) throw new Error('quelle/js/' + f + ' endet nicht mit Zeilenumbruch'); return /^\d\d-daten-/.test(f) ? datenAlsJson(s) : s; }),
     '</script>\n', lies('99-ende.html')];
   return teile.join('');
 }
@@ -73,4 +111,4 @@ if (require.main === module) {
   schreibe(ziel, neu);
   console.log('index.html gebaut (' + Math.round(neu.length / 1024) + ' KB' + (alt === neu ? ', unverändert' : '') + ')');
 }
-module.exports = { bauen, bauenWennNoetig, seite, SEITE };
+module.exports = { bauen, bauenWennNoetig, seite, SEITE, datenAlsJson };

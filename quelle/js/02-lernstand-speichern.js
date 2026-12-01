@@ -234,7 +234,13 @@ function lifeNextDue(e) {
   if (!d || d >= LIFE_RUNS_MAX) return 0;
   return (e.dd || 0) + LIFE_STEP_DAYS[d] * LIFE_DAY_MS;
 }
-function lifeDateTime(t) { return new Date(t).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+// Formatierer einmal anlegen: toLocaleString legt ihn bei jedem Aufruf neu an – in der Vokabelliste (3 Daten je Wort,
+// rund 4000 Wörter) kostete das bei vollem Lernstand 2 s (1.12.2026)
+let LIFE_DATUM_FORMAT = null;
+function lifeDateTime(t) {
+  if (!LIFE_DATUM_FORMAT) LIFE_DATUM_FORMAT = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  return LIFE_DATUM_FORMAT.format(new Date(t));
+}
 // „Wiederholt: 3 von 5 · nächste Stufe ab … · zuletzt geübt …“
 function lifeRunsText(e) {
   if (!e || (!e.d && !e.z)) return '';
