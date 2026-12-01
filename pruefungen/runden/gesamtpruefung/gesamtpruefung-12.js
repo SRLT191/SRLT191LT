@@ -36,7 +36,7 @@ const { chromium } = require('playwright');
     out.gut = [['большой', 'семья'], ['хороший', 'семья'], ['умный', 'сосед'], ['тёмный', 'ночь'], ['первый', 'студент']].filter(([a, n]) => !wgFits(a, n));
     out.kueche = SB_ORTE['кухня'][0];
     out.sredi = PREP_SATZ['среди:Gen.'][0].n.join(' ');
-    out.sb = ['Ich bin müde.', 'Wir haben Hunger.', 'Sie kennen den kurzen Weg.', 'Ihr kennt die richtige Antwort.', 'Ihr könnt das Fenster öffnen.'].filter(d => !SB_ITEMS.some(i => i.de === d));
+    out.sb = ['Ich bin müde.', 'Wir haben Hunger.', 'Sie kennen den kurzen Weg.', 'Ihr kennt die richtige Antwort.', 'Ihr könnt das Fenster öffnen.'].filter(d => !SB_ITEMS.some(i => i.de === d || (i.de && i.de.present === d)));
     out.aspekt = ASPECT_SATZ.find(x => /уже уехал/.test(x.ru)).correct;
     return out;
   });

@@ -46,6 +46,8 @@ function sbPick(type) {
   let pool = SB_ITEMS.filter(i => i.type === poolType && (type !== 'possession' || i.owner));
   // Zukunft gibt es nur für Sätze mit deutscher Zukunftsform, Plural nur für zählbare Wörter (19.11.)
   if (wgState.tense === 'future' && (type === 'sentence' || type === 'prepsentence')) pool = pool.filter(i => i.deFut);
+  // Dativ-Satz, Frage, Modalsatz: Vergangenheit/Zukunft nur bei Sätzen mit Zeitformen (30.11.)
+  if (wgState.tense !== 'present' && SB_ZEIT_FEST.includes(type)) pool = pool.filter(i => typeof i.ru === 'object' && i.ru[wgState.tense]);
   if (sbZahlAktiv(type) && wgState.sbNumber === 'pl') pool = pool.filter(sbPluralOk);
   const ids = pool.map(sbItemId);
   const nextId = progressNext(sbSrsKey(), ids, sbState.currentId);
@@ -77,10 +79,10 @@ function setWgType(t) {
   const hasNumber = (t === 'adjnoun' || t === 'prepphrase');
   if (numSwitcher) numSwitcher.style.display = hasNumber ? '' : 'none';
   const tenseSwitcher = wgEl('tense-switcher');
-  // Zeitstufen gibt es für Satz, Satz mit Präposition sowie Besitz und Verneinung
-  const mitZeit = ['sentence', 'prepsentence', 'possession', 'negation'].includes(t);
+  // Zeitstufen gibt es für Satz, Satz mit Präposition, Besitz, Verneinung, Dativ-Satz, Frage und Modalsatz
+  const mitZeit = SB_ZEIT_TYPEN.includes(t);
   if (tenseSwitcher) tenseSwitcher.style.display = mitZeit ? '' : 'none';
-  // Zukunft bei Satz, Satz mit Präposition, Besitz und Verneinung (seit 19.11. alle vier mit Zeit)
+  // Zukunft bei allen Satzarten mit Zeit
   const futureBtn = document.getElementById('sb-tense-future');
   const mitZukunft = mitZeit;
   // Zahl bei allen Satzarten außer Ort / Richtung und Nebensatz
@@ -137,7 +139,9 @@ function toggleHoertrainerInfo() {
 // Klick auf eine neue Satzart: kommt mit allen Zeiten dazu und wird angetippt; Klick auf eine gewählte,
 // nicht angetippte: wird angetippt (Zeile „Zeit“ zeigt ihre Zeiten); zweiter Klick: abgewählt.
 // Klick auf eine Zeit: für die angetippte Satzart dazu oder ab. Je eine Satzart und eine Zeit bleiben immer.
-const SB_ZEIT_TYPEN = ['sentence', 'prepsentence', 'possession', 'negation'];
+// Zeiten seit 30.11. auch bei Dativ-Satz, Frage und Modalsatz (dort nur Sätze mit Zeitformen, ru als { present, past, future })
+const SB_ZEIT_TYPEN = ['sentence', 'prepsentence', 'possession', 'negation', 'dative', 'question', 'modal'];
+const SB_ZEIT_FEST = ['dative', 'question', 'modal'];
 const SB_ZEITEN = ['present', 'past', 'future'];
 const SB_TYP_NAME = { sentence: 'Ganzer Satz', prepsentence: 'Satz + Präposition', possession: 'Besitz', negation: 'Verneinung',
   dative: 'Dativ-Satz', question: 'Frage', modal: 'Modalsatz', imperative: 'Aufforderung', place: 'Ort / Richtung', nebensatz: 'Nebensatz', rede: 'Indirekte Rede' };
@@ -429,16 +433,22 @@ const WG_BUILDERS = {
   // Fertige Sätze aus SB_ITEMS (Dativ, Frage, Modalsatz)
   fixed(sb) {
     // Sätze mit Zeitformen (ru/de als { present, past, future })
+    let z = 'present';
     if (typeof sb.ru === 'object') {
-      const z = wgState.tense in sb.ru ? wgState.tense : 'present';
+      z = wgState.tense in sb.ru ? wgState.tense : 'present';
       const zeitHint = z === 'past' ? ' — Vergangenheit' : z === 'future' ? ' — Zukunft' : '';
       let h = sb.hint;
-      if (z !== 'present' && h.startsWith('нет')) h = (z === 'past' ? 'не было' : 'не будет') + h.slice(3)
+      if (z !== 'present' && h && h.startsWith('нет')) h = (z === 'past' ? 'не было' : 'не будет') + h.slice(3)
         .replace('es gibt kein …', z === 'past' ? 'es gab kein …' : 'es wird kein … geben');
-      sb = Object.assign({}, sb, { ru: sb.ru[z], de: sb.de[z], hint: h + zeitHint });
+      const zeitwert = x => (x && typeof x === 'object' && !Array.isArray(x)) ? x[z] : x;
+      sb = Object.assign({}, sb, { ru: sb.ru[z], de: sb.de[z], hint: (h || '') + zeitHint, zeitHint,
+        ruPl: zeitwert(sb.ruPl), dePl: zeitwert(sb.dePl),
+        // weitere Fassungen je Zeit (weibliche Form, Wortstellung); die Präsens-Fassungen gelten nur im Präsens
+        alt: z === 'present' ? sb.alt : (sb.altZeit || {})[z] || (sb.altZeit ? [] : sb.alt),
+        altPl: z === 'present' ? sb.altPl : (sb.altPlZeit || {})[z] || [] });
     }
     // Plural (30.11.): bestätigter Pluralsatz statt des Singularsatzes
-    if (sb.ruPl && sbNumberFor(sb) === 'pl') sb = Object.assign({}, sb, { ru: sb.ruPl, de: sb.dePl, alt: sb.altPl || [], hint: sb.hintPl || sb.hint });
+    if (sb.ruPl && sbNumberFor(sb) === 'pl') sb = Object.assign({}, sb, { ru: sb.ruPl, de: sb.dePl, alt: sb.altPl || [], hint: sb.hintPl ? sb.hintPl + (sb.zeitHint || '') : sb.hint });
     // Freie Wortstellung: Die Satzglieder dürfen getauscht werden (не bleibt
     // an seinem Wort, Präpositionen und давай am folgenden, das Fragewort vorn).
     // пожалуйста darf fehlen oder vorn, nach dem ersten Satzglied oder am Ende stehen.
@@ -455,7 +465,8 @@ const WG_BUILDERS = {
     });
     alt = [...new Set(alt)];
     // я/ты + должен (рад, готов): auch die weibliche Form gilt
-    const fm = sb.ru.match(/^(?:Я|Ты)(?: не)? (должен|рад|готов)(?= )/);
+    // (nur im Präsens; in Vergangenheit/Zukunft stehen die weiblichen Fassungen in altZeit)
+    const fm = z === 'present' ? sb.ru.match(/^(?:Я|Ты)(?: не)? (должен|рад|готов)(?= )/) : null;
     return {
       alt,
       femSwap: fm ? [fm[1], { 'должен': 'должна', 'рад': 'рада', 'готов': 'готова' }[fm[1]]] : null,
