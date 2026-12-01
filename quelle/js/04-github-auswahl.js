@@ -35,10 +35,12 @@ function ghFnv(parts) {
 const GH_SYNC_KEYS = ['vokabeltrainer-texte', SCORES_STORAGE_KEY, SCORES_DE_RU_KEY, GRAMMAR_SRS_KEY, LIFETIME_KEY, 'vokabeltrainer-bookmarks', 'vokabeltrainer-daylog', 'vokabeltrainer-reset-marks', 'vokabeltrainer-level-plan', 'vokabeltrainer-level-exam'];
 function ghSyncHash(data) { return ghFnv(GH_SYNC_KEYS.map(k => k + '=' + ghCanonRaw(typeof data[k] === 'string' ? data[k] : null) + ';')); }
 // lernstand.json zum Vergleichen: alte Schlüssel übernommen, Lernstand einheitlich im Speicherformat 2
-// (ein Eintrag kann dort auch als Objekt stehen – inhaltlich gleich ist dann gleich)
-function ghStateNorm(data) {
-  const d = normalizeStateData(data);
+// (ein Eintrag kann dort auch als Objekt stehen – inhaltlich gleich ist dann gleich); Einzelkarten zusammengelegter
+// Karten gefaltet wie beim Einlesen (sonst zählte die Wortzahl-Sperre „объяснить“ als eigenes Wort und hielte den Abgleich an)
+function ghStateNorm(data, falten = true) {
+  let d = normalizeStateData(data);
   Object.keys(STATE_OLD_KEYS).forEach(k => { if (typeof d[k] === 'string') { const r = stateRepack(k, d[k]); if (r != null) d[k] = r; } });
+  if (falten) d = foldStateData(d);
   return d;
 }
 function ghCanonHash(get) { return ghFnv(GH_STATE_KEYS.map(k => k + '=' + ghCanonRaw(get(k)) + ';')); }
@@ -170,7 +172,9 @@ async function ghSync() {
       // Lernstand auf GitHub schon gleich? Dann nichts hochladen (kein neuer Eintrag im Verlauf)
       // … außer die Datei stammt noch von einer App-Fassung vor Speicherformat 2: dann neu schreiben,
       // damit alte Fassungen sie ab jetzt abweisen
-      if (remoteDaten && remote.data.app === APP_ID && ghSyncHash(payload.data) === ghSyncHash(remoteDaten)) {
+      // … und außer sie enthält noch Einzelkarten zusammengelegter Karten: dann neu schreiben, damit sie verschwinden
+      const mitEinzelkarten = remoteDaten && ghSyncHash(ghStateNorm(remote.data.data, false)) !== ghSyncHash(remoteDaten);
+      if (remoteDaten && remote.data.app === APP_ID && !mitEinzelkarten && ghSyncHash(payload.data) === ghSyncHash(remoteDaten)) {
         const s2 = ghSettings(); s2.lastSync = new Date().toISOString(); s2.hash = ghLocalHash(); ghSaveSettings(s2);
         ghBusy = false;
         if (reload) ghApplyMerged('Stand von einem anderen Gerät übernommen ' + ghTime(s2.lastSync));
