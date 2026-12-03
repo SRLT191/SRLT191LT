@@ -39,6 +39,7 @@ const { chromium } = require('playwright');
       ['Pronomen мой f', () => setPronounGender('fem'), () => { fill(); checkPronounTable(); }, 'pronoun:fem'],
       ['Pronomen umformen', () => openPronForm(), () => drill(PRONFORM_DRILL), 'pronform'],
       ['ни-Wörter', () => openNi(), () => drill(NI_DRILL), 'ni'],
+      ['Datum und Uhrzeit', () => openDatum(), () => drill(DU_DRILL), 'datum'],
       ['Präpositionen Kasus wählen', () => { openCaseDrill(); setCaseMode('abstract'); }, () => choice(CASE_CHOICE), 'case'],
       ['Präpositionen Wort einsetzen', () => setCaseMode('word'), () => { document.getElementById('case-input').value = caseState.wordCurrent.answer; checkCaseWord(); }, 'case:word'],
       ['Wortgruppen', () => { openWordgroup(); setWgAnswerMode('type'); }, () => { wgEl('input').value = wgState.current.answer; checkWordgroup(); }, 'wordgroup'],
