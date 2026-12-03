@@ -17,7 +17,7 @@
     --c-warn: #8a5a00;      /* Warnhinweise (Tipps, „≠ Deutsch“, oft falsch) – ≥ 4,5 : 1 auf Weiß */
     --c-text-muted: #5f5f5b;
     --c-text-faint: #6a6a66;
-    --c-text-dim: #777;
+    --c-text-dim: #6b6b6b; /* 3.12.: #777 hatte auf #F0F0EC nur 3,9:1 */
     --c-text-de: #444;
     --c-text-label: #333;
     --c-text-icon: #666;
@@ -66,7 +66,7 @@
     --c-text-label: #cdd1d8;
     --c-text-icon: #8a9099;
     --c-on-accent: #0b1b2c;
-    --c-accent: #4C9FE8;
+    --c-accent: #5AA8EC; /* 3.12.: #4C9FE8 hatte auf --c-accent-soft-bg nur 4,4:1 */
     --c-accent-strong: #6FB2EE;
     --g-m: #7fb0ff; --g-f: #ff8f86; --g-n: #74d394; --g-pl: #a9b0b8;
     --c-accent-soft-bg: #1d3550;
@@ -245,7 +245,6 @@
   #session-goal-label { font-size: 12px; color: var(--c-text-muted); margin-bottom: 4px; }
   #session-goal-track { height: 6px; border-radius: 999px; background: var(--c-border-light); overflow: hidden; }
   #session-goal-bar { height: 100%; background: var(--c-accent); border-radius: 999px; transition: width .25s; }
-  @media (max-width: 700px) { .reset-label { display: none; } }
   .settings-select { font: inherit; font-size: 12px; color: var(--c-text-secondary); background: transparent; border: 0.5px solid var(--c-border); border-radius: 999px; padding: 2px 6px; cursor: pointer; }
   /* Labels nur noch als title-Tooltips, nicht im DOM sichtbar */
   #toggle-label { display: none; }
@@ -906,7 +905,7 @@
   @media (hover: none) { .rd-modus button { min-height: 44px; } }
   .rd-modus small { color: var(--c-text-muted); font-size: 11px; }
   .rd-modus button.on small { color: inherit; opacity: .85; }
-  @media (max-width: 520px) { .rd-modus small { display: none; } }
+  @media (max-width: 520px) { .rd-modus small { display: none; } .rd-modus button { flex: 1 1 auto; padding: 7px 6px; white-space: nowrap; } }   /* 3.12.: „Übersetzen“ brach sonst unter dem Symbol um */
   .rd-art { font-size: 12.5px; color: var(--c-text-muted); margin: 0 0 6px; }
   .rd-text[data-de] { font-family: 'Noto Sans', system-ui, sans-serif; font-size: 17px; }
   .rd-s.verdeckt { color: var(--c-text-muted); letter-spacing: 2px; background: var(--c-surface-alt); margin: 0 2px; }
@@ -987,6 +986,8 @@
   .overlay-title i { font-size: 16px; color: var(--c-accent); }
   .overlay-close { border: none; background: none; font-size: 20px; color: var(--c-text-muted); cursor: pointer; line-height: 1; padding: 2px 4px; border-radius: 6px; }
   .overlay-close:hover { background: var(--c-bg-page); color: var(--c-text-secondary); }
+  /* 3.12.: auf Touch-Geräten und schmalen Schirmen mindestens 44 × 44 px (vorher 19 × 24 px) */
+  @media (pointer: coarse), (max-width: 700px) { .overlay-close { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; margin: -10px -10px -10px 0; } }
   .overlay-body { overflow-y: auto; padding: 0.75rem 1.25rem 1.25rem; flex: 1; }
 
   /* vocab table */
@@ -1237,7 +1238,6 @@
   .cat-check-row-new span:first-of-type { color: var(--c-accent-strong); font-weight: 600; }
   .hq-flip-answer { min-height: 54px; display: flex; flex-direction: column; justify-content: center; gap: 4px;
     font-size: 22px; font-weight: 600; color: var(--c-text-primary); overflow-wrap: anywhere; }
-  .hq-flip-answer .hq-flip-sub { font-size: 15px; font-weight: 400; color: var(--c-text-muted); }
   .hq-flip-answer .hq-flip-tr { font-size: 15px; font-weight: 400; font-style: italic; color: var(--c-text-faint); }
   .hq-flip-answer .hq-flip-hidden { font-size: 17px; font-weight: 400; color: var(--c-text-faint); }
   .cat-group-title { font-size: 11px; font-weight: 600; color: var(--c-text-muted); letter-spacing: 0.06em; text-transform: uppercase; padding: 12px 6px 4px; }
@@ -1323,7 +1323,7 @@
   .sb-erkl { display: flex; flex-direction: column; gap: 2px; margin: 8px auto 0; max-width: 560px; text-align: left; font-size: 13.5px; font-weight: 400; color: var(--c-text-secondary); }
   .sb-erkl > span { padding: 3px 8px; border-left: 3px solid var(--c-border); }
   .sb-erkl b { color: var(--c-text-primary); }
-  .gt-task-result .case-tipp, [id$="-result"] > .case-tipp { display: block; margin-top: 4px; color: var(--c-warn); }
+  [id$="-result"] > .case-tipp { display: block; margin-top: 4px; color: var(--c-warn); }
   .gd-grp-t { color: var(--gd-c); }
   .gdl-zusatz { font-weight: 400; font-size: 12.5px; color: var(--c-text-muted); }
   #gender-list-body .rkl-head { flex-wrap: wrap; row-gap: 4px; }
@@ -1442,7 +1442,6 @@
     .grammar-panel .overlay-body { overflow-x: auto; min-width: 0; }
     .grammar-panel-header { min-width: 0; }
     .list-toolbar { gap: 6px; }
-    .reset-label { display: none; }
   }
   @media (max-width: 370px) {
     #sidebar-tools .tile-tool span { display: none; }
@@ -1738,7 +1737,6 @@
     #home-today { position: relative; gap: 0; } #home-today .home-today-top .home-ring { position: absolute; top: 12px; right: 14px; width: 56px; height: 56px; } #home-today .home-today-top .home-ring span { width: 44px; height: 44px; font-size: 12px; }
   }
   .home-card { background: var(--c-surface); border: 0.5px solid var(--c-border-light); border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-  .home-card.home-row { flex-direction: row; align-items: center; gap: 16px; }
   .home-g-nie { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .home-g-heute b { color: var(--c-text-primary); font-weight: 600; }
   .home-today-top { display: flex; align-items: center; gap: 14px; }

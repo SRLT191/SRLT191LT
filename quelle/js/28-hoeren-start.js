@@ -207,7 +207,7 @@ function updateHoertrainerCatCount() {
   const words = chosen.length ? htAuswahlWoerter().length : 0;
   const el = document.getElementById('hoertrainer-cat-count');
   if (el) el.textContent = !chosen.length ? 'Noch keine Kategorie gewählt'
-    : (chosen.length === 1 ? '1 Kategorie' : chosen.length + ' Kategorien') + ' · ' + words + ' Wörter'
+    : (chosen.length === 1 ? '1 Kategorie' : chosen.length + ' Kategorien') + ' · ' + fmtN(words) + ' Wörter'
       + (htOpts.level ? ' bis ' + htOpts.level : '') + (words ? ' · ca. ' + htDauerMin(words) + ' Min.' : '');
   const play = document.getElementById('ht-play-btn');
   if (play) play.disabled = !chosen.length || !words;
@@ -480,7 +480,7 @@ function updateHearquizInfo() {
   const info = document.getElementById('hq-opt-info');
   if (info) {
     const n = hqState.selectedCats.size;
-    info.textContent = '· ' + pool.length + ' Wörter' + (hqState.level ? ' · bis ' + hqState.level : '') + ' · ' + (n ? n + (n === 1 ? ' Kategorie' : ' Kategorien') : 'alle Kategorien');
+    info.textContent = '· ' + fmtN(pool.length) + ' Wörter' + (hqState.level ? ' · bis ' + hqState.level : '') + ' · ' + (n ? n + (n === 1 ? ' Kategorie' : ' Kategorien') : 'alle Kategorien');
   }
 }
 function toggleHearquizInfo() {

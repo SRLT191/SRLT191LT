@@ -105,6 +105,7 @@ const PRONOUN_GROUPS = [
 // ── Verneinung · ни-Wörter (29.11.2026, Inhalt bestätigt) ──
 // Verneint antworten: Frage → verneinte Antwort. w = geübtes ни-Wort (Karte im Wortschatz),
 // de = deutsche Antwort (Hilfe), ohneNe = Antwort ohne не (kein Verb), alt = weitere richtige Antworten.
+// Bei „Я … не <Verb>-л“ gilt die weibliche Form (-ла) von selbst mit (niAntworten, 3.12.2026).
 const NI_ANTWORTEN = [
   { f: 'Кто пришёл?', a: 'Никто не пришёл.', w: 'никто', de: 'Niemand ist gekommen.' },
   { f: 'Кого ты видел?', a: 'Я никого не видел.', w: 'никто', de: 'Ich habe niemanden gesehen.' },
@@ -120,7 +121,7 @@ const NI_ANTWORTEN = [
   { f: 'Какие у тебя вопросы?', a: 'У меня нет никаких вопросов.', w: 'никакой', de: 'Ich habe keinerlei Fragen.' },
   { f: 'Как я могу тебе помочь?', a: 'Ты никак не можешь мне помочь.', w: 'никак', de: 'Du kannst mir auf keine Weise helfen.' },
   { f: 'Ты устал?', a: 'Я нисколько не устал.', w: 'нисколько / ничуть', de: 'Ich bin kein bisschen müde.' },
-  { f: 'Кто пришёл – брат или сестра?', a: 'Не пришёл ни брат, ни сестра.', w: 'ни', de: 'Weder der Bruder noch die Schwester ist gekommen.' },
+  { f: 'Кто пришёл – брат или сестра?', a: 'Не пришёл ни брат, ни сестра.', alt: ['Ни брат, ни сестра не пришли.'], w: 'ни', de: 'Weder der Bruder noch die Schwester ist gekommen.' },
   { f: 'Чья это сумка?', a: 'Это ничья сумка.', w: 'ничей', de: 'Das ist niemandes Tasche.', ohneNe: true },
 ];
 // Form bilden: Vorgabe (mit Präposition „к + никто“) → Form. p = Präposition (dann steht sie zwischen ни und dem Pronomen)

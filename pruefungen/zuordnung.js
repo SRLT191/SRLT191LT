@@ -23,7 +23,7 @@ const BEREICHE = {
   'lernstand-speichern': ['speicher', 'sicherung', 'zuruecksetzen', 'lernstand', 'lernlogik', 'wiederholung'],
   'startseite': ['startseite', 'heute', 'oft-falsch', 'fehlerzaehler'],
   'github-auswahl': ['github', 'mehrfachauswahl'],
-  'daten-beispielsaetze': ['saetze', 'redewendungen'],
+  'daten-beispielsaetze': ['saetze', 'redewendungen', 'beispielsatz'],
   'kategorien-bloecke': ['bloecke', 'kategorien', 'karte-seitenleiste', 'zusammengelegte'],
   'daten-stufen': ['stufen'],
   'stufen-oberflaeche': ['stufen', 'einstufungstest', 'liste-stufe'],

@@ -1,6 +1,6 @@
 const APP_PATH = require('path').resolve(__dirname, '..', 'index.html');
 // Pronomen · ни-Wörter (29.11.): Verneint antworten (16 bestätigte Sätze), Form bilden (никто/ничто, mit Präposition),
-// Liste im ⋯-Menü; Tipps (не vergessen, не ohne Verb, Präposition zwischen ни und Pronomen); Satzzeichen zählen nicht
+// Liste im ⋯-Menü; weibliche Form und alt-Antworten gelten (3.12.); Tipps (не vergessen, не ohne Verb, Präposition zwischen ни und Pronomen); Satzzeichen zählen nicht
 const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(); const R = []; const errs = [];
@@ -26,6 +26,14 @@ const { chromium } = require('playwright');
       const res = document.getElementById('ni-result').textContent;
       return /^Richtig/.test(res) && !/Tippfehler/.test(res) ? '' : t.answer + ' → ' + res;
     }).filter(Boolean);
+    // weitere richtige Antworten (3.12.): weibliche Vergangenheit bei „Я …“, alt-Feld; jede gilt ohne Tippfehler und bleibt so stehen
+    const pruef = (id, val) => { const t = niTasks().find(x => x.id === id); niState.current = t; niState.answered = false; niState.lastInput = '';
+      const inp = document.getElementById('ni-input'); inp.value = val; checkNi(); const res = document.getElementById('ni-result').textContent;
+      return /^Richtig/.test(res) && !/Tippfehler/.test(res) ? inp.value : 'falsch: ' + res; };
+    const idVon = a => 'antwort:' + NI_ANTWORTEN.findIndex(x => x.a === a);
+    out.varianten = [pruef(idVon('Я никого не видел.'), 'я никого не видела'), pruef(idVon('Я ничего не купил.'), 'Я ничего не купила.'),
+      pruef(idVon('Не пришёл ни брат, ни сестра.'), 'ни брат ни сестра не пришли')];
+    out.weiblichZahl = niTasks().filter(t => t.typ === 'antwort' && t.antworten.some(a => / не \S+ла[ .]/.test(a))).length;
     out.formen = niTasks().filter(t => t.typ === 'form').map(t => {
       niState.current = t; niState.answered = false; niState.lastInput = '';
       document.getElementById('ni-input').value = t.answer; checkNi();
@@ -63,6 +71,8 @@ const { chromium } = require('playwright');
   ok('16 Antworten + 15 Formen = 31 Aufgaben, Kopf und Gesamtstand stimmen', r.anzahl.join() === '16,15' && r.total === 31 && /von 31 gelernt/.test(r.kopf) && r.quelle === 31, [r.anzahl, r.total, r.kopf, r.quelle]);
   ok('Aufgaben-IDs eindeutig', r.idsEindeutig); ok('alle ни-Wörter haben eine Karte', !r.ohneKarte.length, r.ohneKarte);
   ok('jede Antwort ohne Satzzeichen/klein = richtig, kein Tippfehler', !r.antworten.length, r.antworten);
+  ok('weibliche Form („Я никого не видела.“) und „Ни брат, ни сестра не пришли.“ gelten als richtig', r.varianten.join('|') === 'Я никого не видела.|Я ничего не купила.|Ни брат, ни сестра не пришли.', r.varianten);
+  ok('alle Ich-Antworten in der Vergangenheit haben die weibliche Form (7)', r.weiblichZahl === 7, r.weiblichZahl);
   ok('jede Form richtig erkannt', !r.formen.length, r.formen);
   ok('Tipp: не fehlt', /не vor dem Verb/.test(r.tipps[0]), r.tipps[0]);
   ok('Tipp: kein не ohne Verb', /Ohne Verb steht kein не/.test(r.tipps[1]), r.tipps[1]);

@@ -26,7 +26,7 @@ const { chromium } = require('playwright');
   await check('Fortschrittszeile zeigt erledigt von gesamt (wie die Zähler)', () => ev(() => {
     const w = getPool()[0]; updateScore(w, true); updateProgress();
     const t = document.getElementById('progress-text').textContent, tot = +document.getElementById('info-total').textContent, open = +document.getElementById('info-open').textContent;
-    return { ok: t === (tot - open) + ' von ' + tot + ' erledigt' && !document.getElementById('info-panel').offsetParent, info: t };
+    return { ok: t === fmtN(tot - open) + ' von ' + fmtN(tot) + ' erledigt' && !document.getElementById('info-panel').offsetParent, info: t };
   }));
   await check('Lernkarte: Anhören, Aussprache, Merken, Details unter dem Wort', () => ev(() => {
     const ids = ['speak-btn', 'transcription-btn', 'bookmark-btn', 'detail-btn']; const row = document.getElementById('card-actions');
