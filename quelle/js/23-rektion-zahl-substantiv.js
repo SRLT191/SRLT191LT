@@ -520,6 +520,8 @@ function toggleNumNounInfo() {
 }
 
 function openNumNoun() {
+  // Weitere Einstellungen beim Öffnen zugeklappt (3.12.)
+  const weitere = document.getElementById('nn-weitere'); if (weitere) weitere.open = false;
   numNounState.done = 0;
   numNounState.correct = 0;
   nnMarkButtons();

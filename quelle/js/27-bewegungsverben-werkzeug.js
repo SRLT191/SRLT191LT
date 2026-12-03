@@ -2,6 +2,7 @@
 const motionState = {
   mode: 'pair',
   dir: 'fwd',          // fwd: einmalig -> wiederholt, back: umgekehrt
+  hintVisible: true,   // Hilfe: deutsche Bedeutung beim Partnerverb (3.12.)
   current: null,
   done: 0,
   correct: 0,
@@ -134,6 +135,12 @@ function setMotionMode(mode) {
     if (view) view.style.display = mode === m ? 'block' : 'none';
   });
   if (mode === 'list') renderMotionList();
+  updateGtSettingsSummary();
+}
+function toggleMotionHint() { motionState.hintVisible = !motionState.hintVisible; saveToolSettings(); applyMotionHint(); updateGtSettingsSummary(); }
+function applyMotionHint() {
+  setGtToggle(document.getElementById('motion-hint-toggle'), motionState.hintVisible);
+  const de = document.getElementById('motion-pair-de'); if (de) de.style.visibility = motionState.hintVisible ? '' : 'hidden';
 }
 
 function setMotionDir(dir) {
@@ -168,12 +175,13 @@ function restartMotionPair(forcePair) {
   input.value = ''; input.className = 'conj-input'; input.disabled = false;
   clearPartialFeedback(input);
   document.getElementById('motion-pair-q').innerHTML =
-    '<span class="case-prep" lang="ru">' + given + '</span>' + d.de +
+    '<span class="case-prep" lang="ru">' + given + '</span><span id="motion-pair-de">' + d.de + '</span>' +
     '<span class="case-hint">' + givenLabel + ' — gesucht: ' + wantLabel + 'r Partner</span>';
   document.getElementById('motion-pair-result').textContent = '';
   document.getElementById('motion-pair-note').style.display = 'none';
   document.getElementById('motion-pair-score').textContent =
     motionState.done ? motionState.correct + ' von ' + motionState.done + ' richtig' : '';
+  applyMotionHint();
   gtRundeAnzeige('motion-pair');
 }
 

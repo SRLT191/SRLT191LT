@@ -10,8 +10,9 @@ const { chromium } = require('playwright');
   await p.goto('file://' + APP_PATH); await p.waitForTimeout(400);
   const r = await p.evaluate(() => {
     setAppView('grammar'); openConjugate(); const out = {};
-    const leiste = document.querySelector('#overlay-conjugate .gt-settings-row, .grammar-panel.open .gt-settings-row');
-    // seit 11.11. stehen alle Einstellungen in der Leiste (einheitlich), im ⋯-Menü nur „Leeren“
+    const leiste = document.querySelector('#overlay-conjugate .gt-settings-body');
+    // seit 11.11. stehen alle Einstellungen in der Leiste (einheitlich), im ⋯-Menü nur „Leeren“;
+    // seit 3.12. Hilfe, Erklärung, ohne Tabelle und Vorlesen unter „Weitere Einstellungen“ – weiter in der Leiste
     out.leiste = !!leiste.querySelector('#conj-sort-btn') && !!leiste.querySelector('#conj-scope-btn') && !!leiste.querySelector('#conj-class-toggle') && !!leiste.querySelector('#conj-endings-toggle') && !!leiste.querySelector('.grammar-note-toggle');
     const menu = document.querySelector('.grammar-panel.open .gt-more-menu');
     out.menu = !menu.querySelector('#conj-sort-btn') && !menu.querySelector('#conj-scope-btn') && !menu.querySelector('.grammar-note-toggle') && /Leeren/.test(menu.textContent);
@@ -45,7 +46,7 @@ const { chromium } = require('playwright');
   ok('Nur Endungen: Stamm пиш vorgegeben, Endungen genügen, wird gespeichert', r.stamm.length === 6 && r.stamm.every(x => x === 'пиш') && /^6 \/ 6 richtig/.test(r.richtig) && r.srs && r.srs.correct === 1, JSON.stringify([r.stamm, r.richtig, r.srs]));
   ok('Aufdecken zeigt nur die Endung; falsche Endung wird erkannt', r.aufgedeckt[0] === 'у' && r.aufgedeckt[1] === 'пиш' && /^0 \/ 6 richtig/.test(r.falsch), JSON.stringify([r.aufgedeckt, r.falsch]));
   ok('kein Stamm beim буду-Futur; Vergangenheit писа|л; Wechsel bleibt sichtbar (хо|чу, хо|тим)', r.futur === 0 && r.vgh.join() === 'писа' && r.stems.хотеть === 'хо' && r.stems.zweiWort === '' && r.stems.быть === 'буд', JSON.stringify([r.futur, r.vgh, r.stems]));
-  ok('Kurzfassung nennt eingeschaltete Schalter; Zähler „In dieser Sitzung“', /Hilfe · Nur Endungen/.test(r.sum) && /^In dieser Sitzung: \d+ von \d+ Tabellen richtig$/.test(r.score), JSON.stringify([r.sum, r.score]));
+  ok('Kurzfassung nennt eingeschaltete Schalter; Zähler „In dieser Sitzung“', /Hilfe/.test(r.sum) && /Nur Endungen/.test(r.sum) && /^In dieser Sitzung: \d+ von \d+ Tabellen richtig$/.test(r.score), JSON.stringify([r.sum, r.score]));
   await p.reload(); await p.waitForTimeout(400);
   const gemerkt = await p.evaluate(() => { setAppView('grammar'); openConjugate(); return [conjState.classHint, conjState.endings, document.getElementById('conj-endings-toggle').getAttribute('aria-pressed')]; });
   ok('Schalter bleiben nach dem Neuladen', gemerkt.join() === 'true,true,true', JSON.stringify(gemerkt));
