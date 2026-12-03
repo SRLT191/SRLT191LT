@@ -1919,7 +1919,8 @@ function speakPronForm() {
 // der Komparativ (больше, интереснее) oder der Superlativ (самый новый).
 // Alle Formen stehen fest in der Tabelle – nichts wird per Regel geraten.
 // Aufbau je Adjektiv: s = Kurzformen [m, f, n, Pl] (null = ungebräuchlich),
-// c = Komparativ (Array: erste Form ist die Hauptform), x = Sonderform des Superlativs.
+// c = Komparativ (Array: erste Form ist die Hauptform), x = Sonderform des Superlativs,
+// de = Bedeutung, wo das Adjektiv nicht in declensionData steht.
 const ADJ_FORMS = {
   'новый':      { s: ['нов', 'нова', 'ново', 'новы'], c: ['новее'] },
   'тёплый':     { s: ['тёпел', 'тепла', 'тепло', 'теплы'], c: ['теплее'] },
@@ -1980,6 +1981,11 @@ const ADJ_FORMS = {
   'смелый':     { s: ['смел', 'смела', 'смело', 'смелы'], c: ['смелее'] },
   'скромный':   { s: ['скромен', 'скромна', 'скромно', 'скромны'], c: ['скромнее'] },
   'вкусный':    { s: ['вкусен', 'вкусна', 'вкусно', 'вкусны'], c: ['вкуснее'] },
+  // Kurzformen aus Issue #236 (bestätigt 3.12.): ohne Komparativ; nicht in der Deklinationstabelle, daher Bedeutung de
+  'довольный':  { s: ['доволен', 'довольна', 'довольно', 'довольны'], c: null, de: 'zufrieden' },
+  'занятый':    { s: ['занят', 'занята', 'занято', 'заняты'], c: null, de: 'beschäftigt' },
+  'знакомый':   { s: ['знаком', 'знакома', 'знакомо', 'знакомы'], c: null, de: 'bekannt' },
+  'живой':      { s: ['жив', 'жива', 'живо', 'живы'], c: null, de: 'lebendig' },
 };
 // Komparative, die nicht der Regel „Stamm + -ее“ oder „Konsonantenwechsel + -е“ folgen
 const ADJ_COMP_IRREG = ['лучше', 'хуже', 'больше', 'меньше', 'старше', 'моложе', 'младше', 'дешевле', 'тоньше', 'глубже', 'шире', 'уже', 'выше', 'ниже', 'короче', 'слаще'];
@@ -2047,7 +2053,8 @@ function adjShortRule(adj, form) {
   const stamm = adj.replace(/(ый|ой|ий)$/, '');
   const ohne = stamm.replace(/ё/g, 'е');
   if (form.replace(/ё/g, 'е') === ohne) return 'männlich: Endung weg';
-  if (form.length > stamm.length && /[её]н$|[оё]к$|[её]л$/.test(form)) return 'männlich: Endung weg, flüchtiges е/о schiebt sich ein';
+  // ь im Stamm zählt nicht mit (довольн-ый → доволен)
+  if (form.length > stamm.replace(/ь/g, '').length && /[её]н$|[оё]к$|[её]л$/.test(form)) return 'männlich: Endung weg, flüchtiges е/о schiebt sich ein';
   return 'Endung -а / -о / -ы (-и) an den Stamm';
 }
 function adjCompRule(c) {
@@ -2083,7 +2090,7 @@ function buildAdjFormTask() {
   const prev = adjFormState.current ? adjFormState.current.id : null;
   const id = progressNext('adjform', ids, prev);
   const it = pool.find(x => x.id === id) || pool[Math.floor(Math.random() * pool.length)];
-  const de = (declensionData[it.adj] || {}).de || (it.typ === 'ppp' ? 'Partizip von ' + adjPppVerb(it.adj) + ' (' + tfDe(adjPppVerb(it.adj)) + ')' : '');
+  const de = (declensionData[it.adj] || {}).de || (ADJ_FORMS[it.adj] || {}).de || (it.typ === 'ppp' ? 'Partizip von ' + adjPppVerb(it.adj) + ' (' + tfDe(adjPppVerb(it.adj)) + ')' : '');
   const t = Object.assign({}, it);
   if (it.satz) {
     t.from = it.satz.ru.replace('___', '____');
