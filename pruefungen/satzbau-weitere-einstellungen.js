@@ -1,7 +1,8 @@
 const APP_PATH = require('path').resolve(__dirname, '..', 'index.html');
 // Satzbau und Wortgruppen (3.12.): Antwort, Vorgabe, Hinweis, Vorlesen (Wortgruppen: Hilfe, Antwort, Vorlesen) stehen in
 // einem eingeklappten Abschnitt „Weitere Einstellungen“; eingeklappt zeigt die Kopfzeile die aktuellen Werte;
-// beim Öffnen des Werkzeugs zu; Satzart, Zahl, Zeit (Wortgruppen: Art, Zahl, Fall, Wörter) bleiben sichtbar
+// beim Öffnen des Werkzeugs zu; Satzart, Zahl, Zeit (Wortgruppen: Art, Zahl, Fall, Wörter) bleiben sichtbar.
+// „Satzart zeigen“ aus: Satzart über der Aufgabe erst nach Prüfen oder Lösung (3.12.), Einstellung bleibt gespeichert
 const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(); const R = []; const errs = [];
@@ -27,6 +28,26 @@ const { chromium } = require('playwright');
     ok('Satzbau: geänderter Hinweis steht in der Kopfzeile' + tag, /Hinweis: nie/.test(kopf2), kopf2);
     await p.evaluate(() => { document.getElementById('sb-weitere').open = true; openWordgroup(); openSentenceBuild(); });
     ok('Satzbau: beim Öffnen des Werkzeugs wieder zu' + tag, await p.evaluate(() => !document.getElementById('sb-weitere').open));
+    // Satzart zeigen aus → Satzart erst nach Prüfen / Lösung
+    const art = await p.evaluate(() => {
+      const r = {};
+      wgState.sbAuswahl = true; wgState.sbSel = 'sentence:present;negation:past'; sbAuswahlSync(); restartWordgroup();
+      const chip = () => document.querySelector('#overlay-sentencebuild .sb-auswahl-chip');
+      const sicht = () => !!chip() && getComputedStyle(chip()).visibility !== 'hidden';
+      r.anfangs = sicht();
+      toggleSbArt(); r.ausSofort = sicht(); r.gespeichert = JSON.parse(localStorage.getItem(TOOL_SETTINGS_KEY) || '{}').sbArtZeigen;
+      restartWordgroup(); r.neueAufgabe = sicht();
+      document.getElementById(wgId('input')).value = 'x'; checkWordgroup(); r.nachPruefen = sicht();
+      nextWordgroup(); r.weiter = sicht();
+      revealWordgroup ? revealWordgroup() : wgOfferRate(); r.nachLoesung = sicht();
+      r.kopf = document.querySelector('#sb-weitere .gt-weitere-sum').textContent;
+      toggleSbArt(); restartWordgroup(); r.wiederAn = sicht();
+      wgState.sbAuswahl = false; sbAuswahlSync();
+      return r;
+    });
+    ok('Satzart zeigen: an = sichtbar, aus = verdeckt bis Prüfen/Lösung, gespeichert' + tag,
+      art.anfangs && !art.ausSofort && art.gespeichert === false && !art.neueAufgabe && art.nachPruefen && !art.weiter && art.nachLoesung && art.wiederAn, art);
+    ok('Satzart zeigen steht in der Kopfzeile' + tag, /Satzart zeigen aus/.test(art.kopf), art.kopf);
     // Wortgruppen
     await p.evaluate(() => openWordgroup());
     await p.evaluate(() => { const t = document.querySelector('#overlay-wordgroup .gt-settings-toggle'); if (t.getAttribute('aria-expanded') !== 'true') t.click(); });

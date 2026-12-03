@@ -723,6 +723,8 @@
   .gt-weitere[open] .gt-weitere-chev { transform: none; }
   .gt-weitere-sum { font-weight: 400; opacity: .75; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .gt-weitere > .gt-settings-row { padding-top: 6px; }
+  /* Satzart erst mit der Lösung (3.12.): Platz bleibt, damit nichts springt */
+  .sb-auswahl-chip.sb-art-verdeckt { visibility: hidden; }
   .gt-settings-sep { width: 1px; align-self: stretch; min-height: 24px; background: var(--c-border); margin: 0 4px; }
   /* Augen-Knöpfe: beim Überfahren/Fokus der Zeile deutlicher (12.11.) */
   .conj-row:hover .conj-reveal-one-btn, .conj-row:focus-within .conj-reveal-one-btn, .conj-reveal-one-btn:focus-visible { color: var(--c-text-muted); }
