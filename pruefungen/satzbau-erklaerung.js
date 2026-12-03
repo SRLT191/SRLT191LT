@@ -33,6 +33,10 @@ const { chromium, devices } = require('playwright');
       if (!(f === nounDeclensionData[sb.noun].sg[k] || (!sb.wohin && f === (NOUN_LOCATIVE[sb.noun] || {})[SB_ORTE[sb.noun][0]]))) gut = false;
       if (!/^(Ich|Du|Er|Sie|Wir|Ihr) /.test(x.promptDe) || !x.promptDe.includes(sb.wohin ? SB_ORTE[sb.noun][2] : SB_ORTE[sb.noun][1])) gut = false; }
     // Modalsatz verweist für нужно/надо/можно auf den Dativ-Satz (1.12.)
+    // Им am Satzanfang = они im Dativ, nicht он im Instrumental; deutscher Satz mit Verb in der Mehrzahl (3.12.)
+    out.im = sbErklaerung(['Им', 'было', 'интересно']).replace(/<[^>]+>/g, ' ');
+    out.imMit = sbErklaerung(['Я', 'говорю', 'с', 'ним']).replace(/<[^>]+>/g, ' ');
+    out.imDe = (SB_ITEMS.find(i => i.parts === 'они + интересно') || {}).de;
     out.modalDativ = (document.querySelector('.sb-type-info[data-sbtype="modal"]') || {}).textContent || '';
     out.ort = { gut, n: satz.size, items: SB_ITEMS.filter(i => i.type === 'place').length, zeit: getComputedStyle(document.getElementById('sb-tense-switcher')).display, knopf: !!document.getElementById('sb-type-place'), info: !!document.querySelector('.sb-type-info[data-sbtype="place"]') };
     const lok = SB_ITEMS.find(i => i.type === 'place' && i.noun === 'мост' && !i.wohin); wgState.current = null; const t = WG_BUILDERS.place(lok); out.most = t.answer.split(' ').slice(1).join(' ');
@@ -51,6 +55,9 @@ const { chromium, devices } = require('playwright');
   ok('Erklärung: мою nicht als Verb gelesen', !/мыть/.test(r.e5), r.e5);
   ok('Tipps: Fall, Person, о → об; richtig = kein Tipp', /Nominativ.*nach нет steht der Genitiv: парка/.test(r.t[0][0]) && /Akkusativ: школу/.test(r.t[1][0]) && /er\/sie-Form.*встречаю/.test(r.t[2][0]) && /об statt о/.test(r.t[3][0]) && !r.t[4].length, r.t);
   ok('Werkzeug: Tipp und Erklärung nach falscher Antwort, Erklärung nach Aufdecken', r.werkzeug.tipp && r.werkzeug.erkl && r.aufdecken, r.werkzeug);
+  ok('Им am Satzanfang: они, Dativ', /Им\s*← они: Dativ/.test(r.im) && !/Instrumental/.test(r.im), r.im);
+  ok('ним nach с bleibt Instrumental', /Instrumental/.test(r.imMit), r.imMit);
+  ok('Им интересно: deutsch mit Verb in der Mehrzahl', r.imDe && r.imDe.present === 'Sie finden es interessant.' && r.imDe.past === 'Sie fanden es interessant.' && r.imDe.future === 'Sie werden es interessant finden.', r.imDe);
   ok('Erklärtext Modalsatz: нужно/надо/можно ohne Subjekt → Dativ-Satz', /Ohne Subjekt → Dativ-Satz/.test(r.modalDativ) && /Мне нужно работать/.test(r.modalDativ), r.modalDativ.slice(0, 80));
   ok('Ort / Richtung: Formen, Verb, deutscher Satz, nur Präsens', r.ort.gut && r.ort.items === 34 && r.ort.zeit === 'none' && r.ort.knopf && r.ort.info && r.ort.n > 20, r.ort);
   ok('Ort / Richtung: на мосту', r.most === 'на мосту', r.most);
