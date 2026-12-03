@@ -5,4 +5,4 @@
 - Eingeklappt zeigt die Kopfzeile die aktuellen Werte (z. B. „Tippen · Nur Deutsch · Hinweis: nie · Vorlesen an“). Beim Öffnen des Werkzeugs ist der Abschnitt zu.
 - Satzbau mit „Auswahl“: neuer Schalter „Satzart zeigen“ (unter Weitere Einstellungen, Standard an). Aus: Satzart und Zeit über der Aufgabe (z. B. „Verneinung · Vergangenheit“) erscheinen erst nach dem Prüfen oder mit der Lösung. Die Einstellung wird gespeichert.
 - Prüfung: neu `satzbau-weitere-einstellungen` (24 Punkte, PC und Handy); `hilfen` prüft auch „Satzart zeigen“.
-- PR #278.
+- PR #278, Schalter „Satzart zeigen“: PR #279.
