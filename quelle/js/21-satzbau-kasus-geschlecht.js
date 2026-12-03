@@ -116,6 +116,8 @@ function openWordgroup() {
   if (!WG_PHRASE_TYPES.includes(wgState.type)) wgState.type = 'adjnoun';
   if (!wgState.pairs) wgState.pairs = buildWordgroupPairs();
   wgState.done = 0; wgState.correct = 0;
+  // Weitere Einstellungen beim Öffnen des Werkzeugs zugeklappt (3.12.)
+  const weitere = document.getElementById('wg-weitere'); if (weitere) weitere.open = false;
   setWgType(wgState.type);
   showGrammarPanel('wordgroup');
 }
@@ -124,6 +126,8 @@ function openSentenceBuild() {
   if (!WG_SENTENCE_TYPES.includes(wgState.type)) wgState.type = 'sentence';
   if (!wgState.pairs) wgState.pairs = buildWordgroupPairs();
   wgState.done = 0; wgState.correct = 0;
+  // Weitere Einstellungen beim Öffnen des Werkzeugs zugeklappt (3.12.)
+  const weitere = document.getElementById('sb-weitere'); if (weitere) weitere.open = false;
   setWgType(wgState.type);
   showGrammarPanel('sentencebuild');
 }

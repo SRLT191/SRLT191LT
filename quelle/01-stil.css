@@ -715,6 +715,14 @@
     .hoertrainer-loop-row { min-height: 36px; }
     .hoertrainer-loop-row input[type="checkbox"] { width: 22px; height: 22px; margin: 7px; }
   }
+  /* Weitere Einstellungen (3.12.): selten umgestellte Punkte eingeklappt, Kopfzeile mit den aktuellen Werten */
+  .gt-weitere { border-top: 1px solid var(--c-border); padding-top: 6px; margin-top: 2px; }
+  .gt-weitere-kopf { display: flex; align-items: center; gap: 8px; cursor: pointer; list-style: none; padding: 6px 2px; font-weight: 600; color: var(--c-text-muted, inherit); }
+  .gt-weitere-kopf::-webkit-details-marker { display: none; }
+  .gt-weitere-chev { transition: transform .15s; transform: rotate(-90deg); }
+  .gt-weitere[open] .gt-weitere-chev { transform: none; }
+  .gt-weitere-sum { font-weight: 400; opacity: .75; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .gt-weitere > .gt-settings-row { padding-top: 6px; }
   .gt-settings-sep { width: 1px; align-self: stretch; min-height: 24px; background: var(--c-border); margin: 0 4px; }
   /* Augen-Knöpfe: beim Überfahren/Fokus der Zeile deutlicher (12.11.) */
   .conj-row:hover .conj-reveal-one-btn, .conj-row:focus-within .conj-reveal-one-btn, .conj-reveal-one-btn:focus-visible { color: var(--c-text-muted); }
