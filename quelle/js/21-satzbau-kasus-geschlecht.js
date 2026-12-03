@@ -128,6 +128,7 @@ function openSentenceBuild() {
   wgState.done = 0; wgState.correct = 0;
   // Weitere Einstellungen beim Öffnen des Werkzeugs zugeklappt (3.12.)
   const weitere = document.getElementById('sb-weitere'); if (weitere) weitere.open = false;
+  applySbArt();
   setWgType(wgState.type);
   showGrammarPanel('sentencebuild');
 }
@@ -849,6 +850,16 @@ function wgSyncSpeak() {
 }
 
 // zeigt die Aufgabe je nach Antwortmodus (Eingabe oder Klick-Bausteine)
+// Satzart über der Aufgabe (3.12.): mit „Satzart zeigen“ aus erst nach Prüfen oder Lösung sichtbar
+function sbArtVerdeckt() { return wgState.tool === 'sentence' && wgState.sbArtZeigen === false; }
+function sbArtAufdecken() { const c = wgEl('q') && wgEl('q').querySelector('.sb-auswahl-chip'); if (c) c.classList.remove('sb-art-verdeckt'); }
+function toggleSbArt() {
+  wgState.sbArtZeigen = wgState.sbArtZeigen === false;
+  saveToolSettings(); applySbArt(); updateGtSettingsSummary();
+  const c = wgEl('q') && wgEl('q').querySelector('.sb-auswahl-chip');
+  if (c) c.classList.toggle('sb-art-verdeckt', sbArtVerdeckt() && !wgState.answered && !wgState.revealed);
+}
+function applySbArt() { setGtToggle(document.getElementById('sb-art-toggle'), wgState.sbArtZeigen !== false); }
 function renderWordgroupTask() {
   // In den Wortgruppen lassen sich die Grundformen ausblenden — dann steht nur
   // die deutsche Entsprechung da (im Satzbau machen das die Hilfestufen).
@@ -857,7 +868,7 @@ function renderWordgroupTask() {
   const deGross = !zeigeTop && wgState.tool === 'sentence';
   const cur = wgState.current;
   const abz = sbAuswahlAn() && cur.sbType
-    ? '<span class="cf-form-chip sb-auswahl-chip">' + SB_TYP_NAME[cur.sbType] + (SB_ZEIT_TYPEN.includes(cur.sbType) ? ' · ' + SB_ZEIT_NAME[cur.sbTense] : '') + '</span>'
+    ? '<span class="cf-form-chip sb-auswahl-chip' + (sbArtVerdeckt() && !wgState.answered && !wgState.revealed ? ' sb-art-verdeckt' : '') + '">' + SB_TYP_NAME[cur.sbType] + (SB_ZEIT_TYPEN.includes(cur.sbType) ? ' · ' + SB_ZEIT_NAME[cur.sbTense] : '') + '</span>'
     : wgAuswahlAn() && cur.wgType
     ? '<span class="cf-form-chip sb-auswahl-chip">' + WG_TYP_NAME[cur.wgType] + (WG_ZAHL_TYPEN.includes(cur.wgType) ? ' · ' + WG_ZAHL_NAME[cur.wgNumber] : '') + '</span>' : '';
   wgEl('q').innerHTML = abz +
@@ -977,6 +988,7 @@ function checkWordgroup() {
   }
   const ersteAntwort = !wgState.answered;
   wgState.answered = true;
+  sbArtAufdecken();
   wgSyncSpeak(); renderWgStepwise();
   if (ersteAntwort) speakWordgroupAuto();
   if (wgState.answerMode === 'type') {
@@ -1141,6 +1153,7 @@ function revealWordgroup() {
   }
   const neu = !wgState.answered;
   wgState.answered = true;
+  sbArtAufdecken();
   wgSyncSpeak(); renderWgStepwise();
   if (neu) { wgOfferRate(); speakWordgroupAuto(); }
 }
@@ -1156,6 +1169,7 @@ function wgMark(cur, ok) {
 function wgOfferRate() {
   const cur = wgState.current;
   wgState.revealed = true; wgState.rOk = false;
+  sbArtAufdecken();
   if (cur.srsKey) progressSeen('wordgroup', cur.srsKey);
   if (cur.sbId) progressSeen(sbSrsKey(), cur.sbId);
   wgEl('result').innerHTML = sbErklaerung((cur.fullAnswer || cur.answer).split(' '));
@@ -1190,6 +1204,7 @@ function revealWordgroupStep() {
   if (wgState.revealStep >= toks.length) {
     const neu = !wgState.answered;
     wgState.answered = true;
+    sbArtAufdecken();
     wgSyncSpeak();
     if (wgState.answerMode === 'type') {
       const input = wgEl('input');

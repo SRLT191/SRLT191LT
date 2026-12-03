@@ -515,7 +515,7 @@ function syncGtToggles() {
   const st = {
     'noun-hint-toggle': () => nounState.hintVisible, 'case-hint-toggle': () => caseState.hintVisible,
     'cf-hint-toggle': () => caseFormState.hintVisible, 'ca-hint-toggle': () => caseAdjState.hintVisible,
-    'pronform-hint-toggle': () => pronFormState.hintVisible, 'ni-hint-toggle': () => niState.hintVisible, 'transform-hint-toggle': () => transformState.hintVisible,
+    'pronform-hint-toggle': () => pronFormState.hintVisible, 'ni-hint-toggle': () => niState.hintVisible, 'sb-art-toggle': () => wgState.sbArtZeigen !== false, 'transform-hint-toggle': () => transformState.hintVisible,
     'wg-hint-toggle': () => wgState.hintVisible, 'adjform-hint-toggle': () => adjFormState.hintVisible, 'rektion-hint-toggle': () => rektionState.hintVisible,
     'rektion-anders-toggle': () => rektionState.nurAnders, 'rektion-pron-toggle': () => rektionState.pron,
   };
