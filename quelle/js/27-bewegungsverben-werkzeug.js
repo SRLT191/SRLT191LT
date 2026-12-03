@@ -185,10 +185,20 @@ function restartMotionPair(forcePair) {
   gtRundeAnzeige('motion-pair');
 }
 
+// Tipp bei falscher Antwort (3.12.): vorgegebenes Verb abgeschrieben oder ein Verb eines anderen Paars
+function motionPairTipp(val, t) {
+  const v = normalizeYo(String(val || '').trim().toLowerCase()); if (!v) return '';
+  const gesucht = motionState.dir === 'fwd' ? 'das wiederholte (ходить-Typ)' : 'das einmalige (идти-Typ)';
+  if (v === normalizeYo(t.given)) return 'Das ist das vorgegebene Verb – gesucht ist ' + gesucht + ' Partnerverb derselben Bewegung.';
+  const fremd = Object.entries(motionData).find(([k, d]) => k !== t.pair && [d.det.inf, d.indet.inf].map(normalizeYo).includes(v));
+  if (fremd) return v + ' gehört zu ' + fremd[0] + ' (' + fremd[1].de + '). Gesucht ist der Partner von ' + t.given + ' (' + motionData[t.pair].de + ').';
+  return '';
+}
 const MOTION_DRILL = {
   p: 'motion-pair', st: motionState, task: () => motionState.current,
   srs: () => 'motion:' + motionState.dir, id: t => t.pair,
   restart: () => restartMotionPair(), weiter: 'das nächste Paar',
+  extra: (t, ok) => { const x = ok === false ? motionPairTipp(document.getElementById('motion-pair-input').value, t) : ''; return x ? '<span class="case-tipp">' + htmlEsc(x) + '</span>' : ''; },
   runde: gtRundeRegistrieren('motion-pair', { restart: () => restartMotionPair(), panel: 'motion-pair-view', q: 'motion-pair-q', score: 'motion-pair-score',
     zeile: t => gtRundeZeile('<span lang="ru">' + htmlEsc(t.given) + '</span>', t.answer) }) && 'motion-pair',
   after: () => showMotionPairNote(),

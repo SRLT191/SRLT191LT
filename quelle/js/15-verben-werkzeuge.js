@@ -905,10 +905,21 @@ function restartAspect() {
     aspectState.done ? aspectState.correct + ' von ' + aspectState.done + ' richtig' : '';
   gtRundeAnzeige('aspect');
 }
+// Tipp bei falscher Antwort (3.12.): vorgegebenes Verb abgeschrieben oder ein Verb des anderen Aspekts eingegeben
+function aspectTipp(val, t) {
+  const v = normalizeYo(String(val || '').trim().toLowerCase()); if (!v) return '';
+  const willPf = aspectState.dir === 'fwd', gesucht = willPf ? 'vollendete' : 'unvollendete';
+  if (v === normalizeYo(t.given.toLowerCase())) return 'Das ist das vorgegebene Verb – gesucht ist sein ' + gesucht + 'r Partner.';
+  const P = aspectPairs(), ipf = new Set(Object.keys(P).map(normalizeYo)), pf = new Set(Object.values(P).map(d => normalizeYo(d.pf)));
+  if (willPf && ipf.has(v) && !pf.has(v)) return v + ' ist unvollendet – gesucht ist ein vollendetes Verb (meist mit Vorsilbe oder anderem Suffix).';
+  if (!willPf && pf.has(v) && !ipf.has(v)) return v + ' ist vollendet – gesucht ist ein unvollendetes Verb (oft -ыва-/-ива- oder ohne Vorsilbe).';
+  return '';
+}
 const ASPECT_DRILL = {
   p: 'aspect', st: aspectState, task: () => aspectState.current,
   srs: () => 'aspect:' + aspectState.dir, id: t => t.ipf,
   restart: () => restartAspect(), weiter: 'das nächste Paar',
+  extra: (t, ok) => { const x = ok === false ? aspectTipp(document.getElementById('aspect-input').value, t) : ''; return x ? '<span class="case-tipp">' + htmlEsc(x) + '</span>' : ''; },
   runde: gtRundeRegistrieren('aspect', { restart: () => restartAspect(), panel: 'aspect-practice', q: 'aspect-q', score: 'aspect-score',
     zeile: t => gtRundeZeile('<span lang="ru">' + htmlEsc(t.given) + '</span>', t.answer) }) && 'aspect',
   after: t => {
