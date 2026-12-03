@@ -308,7 +308,7 @@ function gtMenueErgaenzen() {
     const view = document.getElementById(R.panel), panel = view && view.closest('.grammar-panel'); if (!panel || view.dataset.rundeMenue) return;
     view.dataset.rundeMenue = '1';
     const kopf = panel.querySelector('.grammar-panel-header'); if (!kopf) return;
-    const ansicht = view !== panel && view.id && panel.querySelector('.gt-more-item[data-view]') ? ' data-view="' + view.id + '"' : '';
+    const ansicht = view !== panel && view.id ? ' data-view="' + view.id + '"' : '';
     let more = kopf.querySelector('.gt-more');
     if (!more) {
       kopf.insertAdjacentHTML('beforeend', '<div class="gt-more"><button aria-expanded="false" aria-haspopup="menu" aria-label="Weitere Aktionen" class="gt-more-btn" onclick="toggleGtMore(this)" title="Weitere Aktionen" type="button"><i class="ti ti-dots"></i></button><div class="gt-more-menu"></div></div>');

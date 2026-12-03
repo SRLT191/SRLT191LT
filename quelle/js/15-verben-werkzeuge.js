@@ -777,7 +777,8 @@ function toggleAspectHint() { aspectState.hintVisible = !aspectState.hintVisible
 function setAspectMode(mode) {
   aspectState.mode = mode;
   ['practice', 'satz', 'list'].forEach(m => {
-    document.getElementById('aspect-mode-' + m).classList.toggle('active', mode === m);
+    const btn = document.getElementById('aspect-mode-' + m);   // Liste steht seit 3.12. im ⋯-Menü
+    if (btn) btn.classList.toggle('active', mode === m);
     document.getElementById('aspect-' + m).style.display = mode === m ? '' : 'none';
   });
   if (mode === 'list') renderAspectList();

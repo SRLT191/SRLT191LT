@@ -16,7 +16,7 @@ const { chromium } = require('playwright');
     out.ids = new Set(RK_VERBS.map(rkVerbId)).size === RK_VERBS.length;
     setAppView('grammar'); openRektion(); setRektionMode('choose');
     // Liste im Fenster
-    document.getElementById('rektion-mode-list').click();
+    openRektionList();
     const ov = document.getElementById('overlay-rektionlist');
     out.offen = ov.classList.contains('open'); out.imWerkzeug = !!document.querySelector('#overlay-rektion .rkl-row');
     const gruppen = [...ov.querySelectorAll('.rkl-group')]; out.gruppen = gruppen.map(g => g.querySelector('.rkl-title').textContent + ' ' + g.querySelector('.rkl-n').textContent);
@@ -31,10 +31,10 @@ const { chromium } = require('playwright');
     // Gruppe üben
     const knopf = [...ov.querySelectorAll('.rkl-group')].find(g => /^к \+ Dativ/.test(g.querySelector('.rkl-title').textContent)).querySelector('.rkl-ueben'); knopf.click();
     out.uebe = { offen: ov.classList.contains('open'), mode: rektionState.mode, alle: rektionState.queue.every(t => t.verb.r === 'kDat'), n: rektionState.queue.length };
-    document.getElementById('rektion-mode-list').click(); [...ov.querySelectorAll('.rkl-group')].find(g => /^из/.test(g.querySelector('.rkl-title').textContent)).querySelector('.rkl-ueben').click();
+    openRektionList(); [...ov.querySelectorAll('.rkl-group')].find(g => /^из/.test(g.querySelector('.rkl-title').textContent)).querySelector('.rkl-ueben').click();
     out.uebe2 = { mode: rektionState.mode, n: rektionState.queue.length };
     const info = document.getElementById('rektion-info-panel').textContent;
-    out.info = /Liste:/.test(info) && /Runden zu 15/.test(info) && /zwei Schritten/.test(info) && /nur die Ergänzung/.test(info) && /зависеть/.test(info);
+    out.info = /Liste nach Fall \(⋯-Menü\):/.test(info) && /Runden zu 15/.test(info) && /zwei Schritten/.test(info) && /nur die Ergänzung/.test(info) && /зависеть/.test(info);
     out.tasten = [...document.querySelectorAll('#rektion-opts .case-opt')].length; rkArt('fall'); const nf = document.querySelectorAll('#rektion-opts .case-opt').length; restartRektion(); rkArt(rkOpt(rektionState.current.verb.r).prep ? 'praep' : 'fall'); out.tasten = [out.tasten, nf, RK_OPTIONS.length];
     return out;
   });
