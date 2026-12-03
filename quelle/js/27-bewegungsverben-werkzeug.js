@@ -135,8 +135,6 @@ function setMotionMode(mode) {
     if (view) view.style.display = mode === m ? 'block' : 'none';
   });
   if (mode === 'list') renderMotionList();
-  // Richtung gilt nur für „Partner“; die Leiste „Einstellungen“ bleibt für Hilfe und Vorlesen (3.12.)
-  const dirFeld = document.getElementById('motion-dir-field'); if (dirFeld) dirFeld.style.display = mode === 'pair' ? '' : 'none';
   updateGtSettingsSummary();
 }
 function toggleMotionHint() { motionState.hintVisible = !motionState.hintVisible; saveToolSettings(); applyMotionHint(); updateGtSettingsSummary(); }

@@ -1,5 +1,5 @@
 const APP_PATH = require('path').resolve(__dirname, '..', 'index.html');
-// Einstellungen (3.12.): Bewegungsverben haben die Leiste „Einstellungen“ (Hilfe, Richtung nur bei „Partner“, Vorlesen);
+// Einstellungen (3.12.): Bewegungsverben haben die Leiste „Einstellungen“ (Hilfe, Vorlesen; die Richtung bleibt Reiter wie bei Aspektpaaren);
 // Konjugieren (Hilfe, Erklärung, ohne Tabelle, Vorlesen) und Zahl + Substantiv (Hilfe, nur regelmäßige, Vorlesen):
 // selten genutzte Schalter unter „Weitere Einstellungen“, beim Öffnen zu, Kopfzeile mit den Werten
 const { chromium } = require('playwright');
@@ -14,12 +14,11 @@ const { chromium } = require('playwright');
     const aufklappen = id => { const t = document.querySelector('#overlay-' + id + ' .gt-settings-toggle'); if (t.getAttribute('aria-expanded') !== 'true') t.click(); };
     // Bewegungsverben
     GRAMMAR_PANEL_OPENERS.motion(); setMotionMode('pair'); aufklappen('motion');
-    out.mLeiste = [sicht('#motion-hint-toggle'), sicht('#motion-dir-btn-fwd'), sicht('#overlay-motion .gram-speak-toggle')];
+    out.mLeiste = [sicht('#motion-hint-toggle'), sicht('#overlay-motion .gram-speak-toggle'), !document.querySelector('#overlay-motion .gt-settings-body #motion-dir-btn-fwd')];
     const de = () => getComputedStyle(document.getElementById('motion-pair-de')).visibility !== 'hidden';
     out.mHilfe = [de()]; toggleMotionHint(); out.mHilfe.push(de()); restartMotionPair(); out.mHilfe.push(de());
     out.mGespeichert = JSON.parse(localStorage.getItem(TOOL_SETTINGS_KEY) || '{}').motionHintVisible; toggleMotionHint();
-    setMotionMode('quiz'); out.mRichtungQuiz = sicht('#motion-dir-btn-fwd'); out.mLeisteQuiz = sicht('#overlay-motion .gram-speak-toggle');
-    setMotionMode('pair'); out.mRichtungPair = sicht('#motion-dir-btn-fwd');
+    setMotionMode('quiz'); out.mLeisteQuiz = sicht('#overlay-motion .gram-speak-toggle'); setMotionMode('pair');
     // Konjugieren
     GRAMMAR_PANEL_OPENERS.conjugate(); aufklappen('conjugate');
     out.kZu = !document.getElementById('conj-weitere').open;
@@ -35,9 +34,9 @@ const { chromium } = require('playwright');
     out.nKopf = document.querySelector('#nn-weitere .gt-weitere-sum').textContent;
     return out;
   });
-  ok('Bewegungsverben: Leiste mit Hilfe, Richtung, Vorlesen', r.mLeiste.every(Boolean), r.mLeiste);
+  ok('Bewegungsverben: Leiste mit Hilfe und Vorlesen, Richtung bleibt Reiter', r.mLeiste.every(Boolean), r.mLeiste);
   ok('Bewegungsverben: Hilfe blendet die Bedeutung aus, auch bei neuer Aufgabe; gespeichert', r.mHilfe.join() === 'true,false,false' && r.mGespeichert === false, [r.mHilfe, r.mGespeichert]);
-  ok('Bewegungsverben: Richtung nur bei „Partner“, Leiste auch bei „Wahl“', !r.mRichtungQuiz && r.mLeisteQuiz && r.mRichtungPair);
+  ok('Bewegungsverben: Leiste auch bei „Wahl“', r.mLeisteQuiz);
   ok('Konjugieren: Weitere Einstellungen zu, Aspekt/Zeit/Nur Endungen sichtbar', r.kZu && r.kSicht.every(Boolean), r.kSicht);
   ok('Konjugieren: Hilfe, ohne Tabelle, Erklärung, Vorlesen eingeklappt', r.kVerdeckt.every(x => !x), r.kVerdeckt);
   ok('Konjugieren: Kopfzeile nennt die Werte', /Hilfe (an|aus)/.test(r.kKopf) && /Erklärung zur Form (an|aus)/.test(r.kKopf) && /Vorlesen (an|aus)/.test(r.kKopf), r.kKopf);
