@@ -45,6 +45,13 @@ const possessiveData = {
     fem:   { "Nom.":"ваша","Gen.":"вашей","Dat.":"вашей","Akk.":"вашу","Instr.":"вашей","Präp.":"вашей" },
     neut:  { "Nom.":"ваше","Gen.":"вашего","Dat.":"вашему","Akk.":"ваше","Instr.":"вашим","Präp.":"вашем" },
     plural:{ "Nom.":"ваши","Gen.":"ваших","Dat.":"вашим","Akk.":"ваши","Instr.":"вашими","Präp.":"ваших" } },
+  // чей (3.12., bestätigt): Frage-Possessiv „wessen“, eigenes Muster mit ь (чьего, чью, чьи)
+  "чей": { de: "wessen",
+    masc:  { "Nom.":"чей","Gen.":"чьего","Dat.":"чьему","Akk.":"чей","Instr.":"чьим","Präp.":"чьём" },
+    fem:   { "Nom.":"чья","Gen.":"чьей","Dat.":"чьей","Akk.":"чью","Instr.":"чьей","Präp.":"чьей" },
+    neut:  { "Nom.":"чьё","Gen.":"чьего","Dat.":"чьему","Akk.":"чьё","Instr.":"чьим","Präp.":"чьём" },
+    plural:{ "Nom.":"чьи","Gen.":"чьих","Dat.":"чьим","Akk.":"чьи","Instr.":"чьими","Präp.":"чьих" },
+    note: "Frage nach dem Besitzer: Чей это дом? Чья это книга? Wie мой, aber mit ь: чьего, чью, чьи. Akkusativ bei Lebewesen wie der Genitiv: чьего брата, чьих детей." },
 };
 
 // Fragewörter und Reflexivpronomen: eine Form je Fall (себя hat keinen Nominativ)
