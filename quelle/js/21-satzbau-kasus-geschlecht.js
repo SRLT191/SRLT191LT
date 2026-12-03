@@ -2159,9 +2159,22 @@ function restartAdjForm() {
   gtRundeAnzeige('adjform');
 }
 // Wo zwei Formen richtig sind (старше/старее, лучший/самый лучший), gilt jede
+// Tipp bei falscher Antwort (3.12.): unregelmäßiger Komparativ, Superlativ mit самый, Kurzform mit Langendung
+function adjFormTipp(val, t) {
+  const v = normalizeYo(String(val || '').trim().toLowerCase()); if (!v) return '';
+  if (t.typ === 'comp' && t.alts.some(a => ADJ_COMP_IRREG.includes(a)) && /ее$/.test(v)) return 'Unregelmäßiger Komparativ – nicht mit -ее: ' + t.adj + ' → ' + t.answer + '.';
+  if (t.typ === 'sup' && !/^самый /.test(v) && t.alts.some(a => /^самый /.test(a)) && !t.alts.map(normalizeYo).includes(v)) return 'Superlativ: самый + Grundform (' + t.alts.find(a => /^самый /.test(a)) + ').';
+  if (t.typ === 'short') {
+    const e = ADJ_FORMS[t.adj] || {};
+    if (e.sn) return e.sn;
+    if (/(ый|ий|ой|ая|яя|ое|ее|ые|ие)$/.test(v)) return 'Kurzform ohne Langendung: männlich Endung weg (нов), weiblich -а, sächlich -о, Plural -ы/-и.';
+  }
+  return '';
+}
 const ADJFORM_DRILL = {
   p: 'adjform', st: adjFormState, task: () => adjFormState.current,
   srs: () => 'adjform', id: t => t.id, answers: t => t.alts, restart: () => restartAdjForm(), zufall: true,
+  extra: (t, ok) => { const x = ok === false ? adjFormTipp(document.getElementById('adjform-input').value, t) : ''; return x ? '<span class="case-tipp">' + htmlEsc(x) + '</span>' : ''; },
   runde: gtRundeRegistrieren('adjform', { gruppe: x => ({ short: 'Kurzform', comp: 'Komparativ', sup: 'Superlativ' })[x.typ] || x.typ, restart: () => restartAdjForm(), panel: 'overlay-adjform', q: 'adjform-q', score: 'adjform-score',
     zeile: t => t.satz ? { satz: '<span lang="ru">' + htmlEsc(t.from).replace(/_{2,}|…/, '<b>' + htmlEsc(t.answer) + '</b>') + '</span>' } : gtRundeZeile('<span lang="ru">' + htmlEsc(t.from) + '</span> → ' + t.task, t.answer) }) && 'adjform',
 };
