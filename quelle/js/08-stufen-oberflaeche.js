@@ -189,7 +189,7 @@ function openLevelOverview() {
   let links = '<div class="lvl-hrow"><h4 class="lvl-h">Wörter</h4>' + legende + '</div><div class="lvl-rows">' + rows.map(r => {
     const l = r.L, g = r.sicher + r.arbeit, txt = homeZeileText(r, W) + ' · aktuell (Übungsstand): ' + st[l].learned + ' von ' + st[l].total;
     return '<div class="lvl-row' + (l === ziel ? ' lvl-ziel' : '') + '" role="button" tabindex="0" data-stufen="' + r.stufen.join(',') + '" data-total="' + r.total + '" data-l="' + l + '" onclick="levelRowClick(\'' + l + '\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();levelRowClick(\'' + l + '\')}"'
-      + ' title="' + htmlEsc(txt) + '" aria-label="' + l + ': ' + g + ' von ' + r.total + ' Wörtern gelernt · ' + htmlEsc(txt) + ' · Stufenplan öffnen">'
+      + ' title="' + htmlEsc(txt) + '" aria-label="' + l + ': ' + fmtN(g) + ' von ' + fmtN(r.total) + ' Wörtern gelernt · ' + htmlEsc(txt) + ' · Stufenplan öffnen">'
       + lvlBadge(l) + levelBalken(r, l, W) + '<span class="lvl-num">' + g + ' / ' + r.total + '</span><span class="lvl-pct">' + pct(g, r.total) + ' %</span></div>'
       + '<div class="lvl-det" id="lvl-det-' + l + '" hidden>' + htmlEsc(txt) + ' <button type="button" class="home-lv-link" onclick="levelRowClick(\'' + l + '\', true)">Stufenplan ' + l + ' →</button></div>';
   }).join('') + '</div>';
@@ -377,7 +377,7 @@ function renderLevelPlan(l) {
       + '<i class="ti ti-flag"></i> ' + l + ' abschließen</button>';
   }
   h += '</div><ul class="lvl-check">';
-  h += '<li>' + hak(ever / (words.length || 1) >= LEVEL_PLAN_DONE) + '<span><strong>Wörter ' + l + '</strong>: ' + ever + ' von ' + words.length + ' schon einmal gelernt (' + pct(ever, words.length) + ' %)'
+  h += '<li>' + hak(ever / (words.length || 1) >= LEVEL_PLAN_DONE) + '<span><strong>Wörter ' + l + '</strong>: ' + fmtN(ever) + ' von ' + fmtN(words.length) + ' schon einmal gelernt (' + pct(ever, words.length) + ' %)'
     + ' · ' + sicher + ' sicher (' + LIFE_RUNS_MAX + '× mit Abstand wiederholt)</span></li>';
   const everTexts = {}; updateGrammarTileProgress(lifetimeAsSrs(), everTexts);
   const tools = Object.keys(GRAMMAR_TOOL_LEVEL).filter(t => GRAMMAR_TOOL_LEVEL[t] === l);

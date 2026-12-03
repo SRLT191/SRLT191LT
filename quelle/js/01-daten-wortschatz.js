@@ -2654,6 +2654,8 @@ const vocab = {
         {ru:"уважаемые пассажиры", tr:"uwaschajemyje passaschiry", de:["Sehr geehrte Fahrgäste"]},
         {ru:"я говорю по-русски", tr:"ja goworju po-russki", de:["Ich spreche Russisch"]},
         {ru:"моя фамилия", tr:"moja familija", de:["Mein Nachname ist"]},
+        {ru:"сколько стоит", tr:"skol'ko stoit", de:["Was kostet"]},
+        {ru:"который час / сколько времени", tr:"kotoryj tschas / skol'ko wremeni", de:["Wie spät ist es"], ruAlt:["который час", "сколько времени", "который час/сколько времени"]},
         {ru:"за здоровье", tr:"sa sdorow'je", de:["Prost","Zum Wohl"]},
         {ru:"добро пожаловать", tr:"dobro poschalowat'", de:["Willkommen"]},
         {ru:"приятного аппетита", tr:"prijatnogo appetita", de:["Guten Appetit"]},
@@ -2678,9 +2680,7 @@ const vocab = {
         {ru:"познакомьтесь", tr:"posnakom'tes'", de:["Darf ich vorstellen"]},
         {ru:"приходите в гости", tr:"prichodite w gosti", de:["Kommen Sie zu Besuch"]},
         {ru:"дорогие друзья", tr:"dorogije drus'ja", de:["Liebe Freunde"]},
-        {ru:"как здоровье", tr:"kak sdorow'je", de:["Wie geht es gesundheitlich?"]},
-        {ru:"сколько стоит", tr:"skol'ko stoit", de:["Was kostet"]},
-        {ru:"который час / сколько времени", tr:"kotoryj tschas / skol'ko wremeni", de:["Wie spät ist es"], ruAlt:["который час", "сколько времени", "который час/сколько времени"]}
+        {ru:"как здоровье", tr:"kak sdorow'je", de:["Wie geht es gesundheitlich?"]}
       ]
     ],
     newBlock: [],
@@ -2732,9 +2732,9 @@ const vocab = {
         {ru:"всё-таки", tr:"wsjo-taki", de:["trotzdem","doch","immerhin"]},
         {ru:"хоть", tr:"chot'", de:["wenigstens","zumindest"]},
         {ru:"как раз", tr:"kak ras", de:["gerade","genau (im richtigen Moment)"]},
+        {ru:"ни", tr:"ni", de:["nicht einmal","weder … noch"]},
         {ru:"якобы", tr:"jakoby", de:["angeblich"]},
-        {ru:"вряд ли", tr:"wrjad li", de:["kaum","wohl kaum"]},
-        {ru:"ни", tr:"ni", de:["nicht einmal","weder … noch"]}
+        {ru:"вряд ли", tr:"wrjad li", de:["kaum","wohl kaum"]}
       ]
     ],
     newBlock: [],
@@ -2783,12 +2783,12 @@ const vocab = {
         {ru:"всякий", tr:"wsjakij", de:["jeglicher"]},
         {ru:"столько", tr:"stol'ko", de:["so viel"]},
         {ru:"самый", tr:"samyj", de:["der …ste (Superlativ)"]},
+        {ru:"никакой", tr:"nikakoj", de:["kein","keinerlei"]},
         {ru:"ничто / ничего", tr:"nitschto / nitschego", de:["nichts"], ruAlt:["ничто", "ничего", "ничто/ничего"]},
         {ru:"чей", tr:"tschej", de:["wessen"]},
         {ru:"нечто", tr:"netschto", de:["etwas"]},
         {ru:"иной", tr:"inoj", de:["andersartig","anders"]},
-        {ru:"ничей", tr:"nitschej", de:["niemandes"]},
-        {ru:"никакой", tr:"nikakoj", de:["kein","keinerlei"]}
+        {ru:"ничей", tr:"nitschej", de:["niemandes"]}
       ]
     ],
     newBlock: [],
@@ -2912,10 +2912,10 @@ const vocab = {
         {ru:"впереди", tr:"wperedi", de:["vorn"]},
         {ru:"сзади", tr:"ssadi", de:["hinten"]},
         {ru:"недалеко", tr:"nedaleko", de:["nicht weit"]},
-        {ru:"сверху", tr:"swerchu", de:["oben"]},
-        {ru:"снизу", tr:"snisu", de:["unten"]},
         {ru:"нигде", tr:"nigde", de:["nirgends"]},
         {ru:"никуда", tr:"nikuda", de:["nirgendwohin"]},
+        {ru:"сверху", tr:"swerchu", de:["oben"]},
+        {ru:"снизу", tr:"snisu", de:["unten"]},
         {ru:"ниоткуда", tr:"niotkuda", de:["von nirgendwoher"]}
       ]
     ],
@@ -2989,10 +2989,10 @@ const vocab = {
         {ru:"пешком", tr:"peschkom", de:["zu Fuß"]},
         {ru:"громко", tr:"gromko", de:["laut"]},
         {ru:"неплохо", tr:"neplocho", de:["nicht schlecht"]},
+        {ru:"никак", tr:"nikak", de:["auf keine Weise"]},
         {ru:"нарочно", tr:"narotschno", de:["absichtlich"]},
         {ru:"отдельно", tr:"otdel'no", de:["getrennt"]},
-        {ru:"молча", tr:"moltscha", de:["schweigend"]},
-        {ru:"никак", tr:"nikak", de:["auf keine Weise"]}
+        {ru:"молча", tr:"moltscha", de:["schweigend"]}
       ]
     ],
     newBlock: [],

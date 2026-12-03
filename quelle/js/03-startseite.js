@@ -1154,7 +1154,7 @@ function updateInfoPanel() {
   const pt = document.getElementById('progress-text');
   if (pt) {
     const offen = pool.length ? +document.getElementById('info-open').textContent : 0;
-    pt.innerHTML = pool.length ? '<b>' + (pool.length - offen) + '</b> von ' + pool.length + (activeMain === 'exam' && levelExam ? ' abgefragt' : ' erledigt') : '';
+    pt.innerHTML = pool.length ? '<b>' + fmtN(pool.length - offen) + '</b> von ' + fmtN(pool.length) + (activeMain === 'exam' && levelExam ? ' abgefragt' : ' erledigt') : '';
   }
 }
 

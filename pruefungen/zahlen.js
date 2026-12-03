@@ -34,7 +34,7 @@ function befehleJeTabelle(plan) {
     const ws = cats.flatMap(c => getAllWordsOfCat(c));
     const zwei = ws.filter(w => / \/ /.test(w.ru)).length;
     const lv = {}; ws.forEach(w => { const l = wordLevel(w); lv[l] = (lv[l] || 0) + 1; });
-    return { kategorien: cats.length, karten: ws.length, zwei, woerter: ws.length + zwei, lv, texte: TEXTE.length,
+    return { kategorien: cats.length, karten: ws.length, zwei, woerter: ws.length + zwei, lv, texte: TEXTE.length, hoeren: document.querySelectorAll('[id^="lchip-"]').length,
       gramm: Object.fromEntries(Object.entries(GRAMMAR_CATS).map(([k, v]) => [k, v.length])) };
   });
   await browser.close();
@@ -56,7 +56,8 @@ function befehleJeTabelle(plan) {
     ['PLAN', /\*\*Umfang heute:\*\* \d+ Karten mit \d+ russischen Wörtern in \d+ Kategorien \(\d+ Karten mit zwei Wörtern/,
       `**Umfang heute:** ${fmt(app.karten)} Karten mit ${app.woerter} russischen Wörtern in ${app.kategorien} Kategorien (${app.zwei} Karten mit zwei Wörtern`],
     ['PLAN', /\d+ Grammatikwerkzeuge in \d+ Oberkategorien \([^)]*\)/, `${werkzeuge} Grammatikwerkzeuge in ${Object.keys(app.gramm).length} Oberkategorien (${oberText})`],
-    ['PLAN', /\d+ Grammatik- und 3 Hörwerkzeuge/, `${werkzeuge} Grammatik- und 3 Hörwerkzeuge`],
+    ['PLAN', /\d+ Grammatik- und \d+ Hörwerkzeuge/, `${werkzeuge} Grammatik- und ${app.hoeren} Hörwerkzeuge`],
+    ['PLAN', /Oberkategorien \([^)]*\) und \d+ Hörwerkzeuge/, `Oberkategorien (${oberText}) und ${app.hoeren} Hörwerkzeuge`],
     ['PLAN', /Ansicht Textverständnis \(Texte nach Stufe zum Übersetzen; \d+ Texte/, `Ansicht Textverständnis (Texte nach Stufe zum Übersetzen; ${app.texte} Texte`],
     ['PLAN', /\(Karten: A1 \d+ · A2 \d+ · B1 \d+ · B2 \d+ · C1 \d+;/, `(Karten: ${lvText};`],
     ['PLAN', /Alle neun Tabellen, also jeden Befehl dieses Plans \(\d+ Befehle\)/, `Alle neun Tabellen, also jeden Befehl dieses Plans (${gesamt} Befehle)`],

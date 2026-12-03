@@ -2477,7 +2477,7 @@ const SENTENCE_OVERRIDES = {
   "никак": [ { ru: 'Я ___ не могу открыть дверь.', de: 'Ich kann die Tür ___ öffnen.' } ],
   "ни": [ { ru: 'У меня нет ___ одного рубля.', de: 'Ich habe ___ einen Rubel.' } ],
   "нисколько": [ { ru: 'Я ___ не устал.', de: 'Ich bin ___ müde.' } ],
-  "который час": [ { ru: 'Извините, ___?', de: 'Entschuldigung, ___?' } ],
+  "который час": [ { ru: 'Извините, ___?', de: 'Entschuldigung, wie spät ist es?' } ], // 3.12.: feste deutsche Fassung, die Lücke setzte „Wie“ groß mitten in den Satz
   "договор": [ { ru: 'Вот ваш ___.', de: 'Hier ist Ihr ___.' } ], // 30.11.: Karte „договор / контракт“ zeigt den bestätigten A1-Satz (vorher SENTENCE_PAIRS)
   "ничуть": [ { ru: 'Он ___ не изменился.', de: 'Er hat sich ___ verändert.' } ],
   "сколько стоит": [ { ru: '___ этот хлеб?', de: '___ dieses Brot?' } ],

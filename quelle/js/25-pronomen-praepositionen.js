@@ -714,9 +714,16 @@ function revealCaseWord() {
 const niState = { scope: 'all', hintVisible: true, current: null, done: 0, correct: 0, answered: false, lastCorrect: false, lastInput: '' };
 const NI_SCOPES = ['antwort', 'form'];
 const NI_SCOPE_NAME = { antwort: 'Verneint antworten', form: 'Form bilden' };
+// Alle richtigen Antworten: Musterantwort, weitere Antworten (alt) und bei „Я …“ die weibliche Vergangenheit
+// („Я никого не видела.“) – vorher galt nur die männliche Form (Gesamtprüfung 18, 3.12.2026)
+function niAntworten(x) {
+  const alle = [x.a, ...(x.alt || [])];
+  alle.slice().forEach(a => { if (/^Я /.test(a)) { const f = a.replace(/ не ([а-яё]+л)(?=[\s.,!?]|$)/g, ' не $1а'); if (f !== a) alle.push(f); } });
+  return [...new Set(alle)];
+}
 function niTasks() {
   return [
-    ...NI_ANTWORTEN.map((x, i) => ({ typ: 'antwort', id: 'antwort:' + i, from: x.f, say: x.f, answer: x.a, de: x.de, task: 'verneint antworten', ohneNe: !!x.ohneNe, w: x.w })),
+    ...NI_ANTWORTEN.map((x, i) => ({ typ: 'antwort', id: 'antwort:' + i, from: x.f, say: x.f, answer: x.a, antworten: niAntworten(x), de: x.de, task: 'verneint antworten', ohneNe: !!x.ohneNe, w: x.w })),
     ...NI_FORMEN.map(x => ({ typ: 'form', id: 'form:' + (x.p ? x.p + ':' : '') + x.von + ':' + x.k, from: (x.p ? x.p + ' + ' : '') + x.von, say: x.von,
       answer: x.a, de: x.von === 'никто' ? 'niemand' : 'nichts', task: x.p ? 'mit Präposition (' + CF_KASUS_NAME[x.k] + ')' : CF_KASUS_NAME[x.k], p: x.p || '' })),
   ];
@@ -774,14 +781,15 @@ function restartNi() {
 }
 const NI_DRILL = {
   p: 'ni', st: niState, task: () => niState.current,
-  srs: () => 'ni', id: t => t.id, restart: () => restartNi(), zufall: true, extra: niExtra,
+  srs: () => 'ni', id: t => t.id, restart: () => restartNi(), zufall: true, extra: niExtra, answers: t => t.antworten || [t.answer],
   runde: gtRundeRegistrieren('ni', { gruppe: x => NI_SCOPE_NAME[x.typ] || x.typ, restart: () => restartNi(), panel: 'overlay-ni', q: 'ni-q', score: 'ni-score',
     zeile: t => gtRundeZeile('<span lang="ru">' + htmlEsc(t.from) + '</span>' + (t.typ === 'form' ? ' → ' + t.task : ''), t.answer) }) && 'ni',
 };
 // Eingabe, die sich nur in Satzzeichen oder Großschreibung unterscheidet, gilt als genau richtig
 function checkNi() {
   const t = niState.current, input = document.getElementById('ni-input');
-  if (t && input && !niState.answered && niNorm(input.value) && niNorm(input.value) === niNorm(t.answer)) input.value = t.answer;
+  const gleich = t && input && !niState.answered && niNorm(input.value) ? (t.antworten || [t.answer]).find(a => niNorm(a) === niNorm(input.value)) : null;
+  if (gleich) input.value = gleich;
   gtCheck(NI_DRILL);
 }
 function revealNi() { gtReveal(NI_DRILL); }
