@@ -567,6 +567,21 @@ function updateGtSettingsSummary(root) {
     });
     const sum = box.querySelector('.gt-settings-sum');
     if (sum) sum.textContent = parts.length ? parts.join(' · ') : 'Standard';
+    // Weitere Einstellungen (3.12.): eingeklappt stehen in der Kopfzeile alle aktuellen Werte
+    box.querySelectorAll('.gt-weitere').forEach(w => {
+      const werte = [];
+      w.querySelectorAll('.tense-switcher').forEach(sw => {
+        const label = (sw.closest('.gt-field') || {}).querySelector ? sw.closest('.gt-field').querySelector('.gt-field-label') : null;
+        const aktiv = [...sw.querySelectorAll('.mode-btn.active')].map(a => a.textContent.trim()).join('+');
+        if (aktiv) werte.push(label && label.textContent.trim() === 'Hinweis' ? 'Hinweis: ' + aktiv.toLowerCase() : aktiv);
+      });
+      w.querySelectorAll('.gt-toggle').forEach(t => {
+        const name = (t.querySelector('span') || t).textContent.trim();
+        werte.push(name + (t.getAttribute('aria-pressed') === 'true' ? ' an' : ' aus'));
+      });
+      const ws = w.querySelector('.gt-weitere-sum');
+      if (ws) ws.textContent = w.open ? '' : werte.join(' · ');
+    });
   });
 }
 // ⋯-Menü in der Kopfzeile; Einträge mit data-view nur, wenn diese Ansicht sichtbar ist
