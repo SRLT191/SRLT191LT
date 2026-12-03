@@ -144,6 +144,7 @@ const TOOL_SETTINGS = [
   ['nounMuster', ...tsProp(() => nounState, 'muster'), TS_BOOL],
   ['aspectDir', ...tsProp(() => aspectState, 'dir'), tsOneOf('fwd', 'back')],
   ['motionDir', ...tsProp(() => motionState, 'dir'), tsOneOf('fwd', 'back')],
+  ['motionHintVisible', ...tsProp(() => motionState, 'hintVisible'), TS_BOOL],
   ['caseScope', ...tsProp(() => caseState, 'scope'), tsOneOf('all', 'single', 'dual')],
   ['caseMode', ...tsProp(() => caseState, 'mode'), tsOneOf('abstract', 'word')],
   ['caseHintVisible', ...tsProp(() => caseState, 'hintVisible'), TS_BOOL],
@@ -923,6 +924,8 @@ function revealAspect() { gtReveal(ASPECT_DRILL); }
 function nextAspect() { gtNext(ASPECT_DRILL); }
 
 function openConjugate() {
+  // Weitere Einstellungen beim Öffnen zugeklappt (3.12.)
+  const weitere = document.getElementById('conj-weitere'); if (weitere) weitere.open = false;
   rebuildConjVerbSelect();
   conjState.tense = conjState.mixed ? conjMixedTense(document.getElementById('conj-verb-select').value) : 'nonpast';
   conjState.aspect = 'ipf';
