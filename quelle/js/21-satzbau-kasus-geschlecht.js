@@ -1040,7 +1040,8 @@ function sbAnalyse(tokens) {
       continue;
     }
     // Substantiv/Pronomen/Adjektiv: erwarteten Fall bevorzugen
-    const nimm = arten => { const k = c.filter(x => arten.includes(x.art)); return (erwartet && k.find(x => erwartet.includes(x.kasus))) || k.find(x => x.kasus === 'Nom.') || k[0]; };
+    // am Satzanfang ohne Nominativ den Dativ bevorzugen (Им интересно: им = они, Dativ, nicht он, Instrumental)
+    const nimm = arten => { const k = c.filter(x => arten.includes(x.art)); return (erwartet && k.find(x => erwartet.includes(x.kasus))) || k.find(x => x.kasus === 'Nom.') || (i === 0 && k.find(x => x.kasus === 'Dat.')) || k[0]; };
     let n = nimm(['n', 'p']); const a = !n || c.some(x => x.art === 'a') ? nimm(['a']) : null;
     if (a && (!n || c.indexOf(a) < c.indexOf(n) || n.lemma !== t)) {
       // Adjektiv: richtet sich nach dem folgenden Substantiv
