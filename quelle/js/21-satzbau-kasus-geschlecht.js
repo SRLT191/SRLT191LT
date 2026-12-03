@@ -1641,9 +1641,13 @@ function pfPrep(p, form) {
 }
 function buildPronFormTask() {
   const rand = arr => arr[Math.floor(Math.random() * arr.length)];
-  const typ = pronFormState.scope === 'all' ? rand(['case', 'prep', 'poss', 'extra']) : rand(mfListe(pronFormState.scope));
+  const typ = pronFormState.scope === 'all' ? rand(['case', 'prep', 'poss', 'extra', 'svoj']) : rand(mfListe(pronFormState.scope));
   if (typ === 'extra') return rand(pfExtraTasks());
-  if (typ === 'rel') return rand(pfRelTasks());
+  if (typ === 'rel') return rand(pfRelTasks().filter(t => t.typ === 'rel'));
+  if (typ === 'svoj') return rand(pfSvojTasks());
+  if (typ === 'tonibud') return rand(pfToNibudTasks());
+  // Possessiv: jede vierte Aufgabe ist eine его/её/их-Wendung
+  if (typ === 'poss' && Math.random() < 0.25) return rand(pfEgoTasks());
   if (typ === 'case') {
     const pr = rand(PF_PERSONAL), k = rand(PF_CASES);
     const d = pronounDeclensionData[pr];
@@ -1727,10 +1731,10 @@ const PF_REL = [
   ['Это фильм, о ___ все говорят.', 'котором', 'который · Präp. m', 'Das ist der Film, über den alle reden.'],
   ['Это мои друзья, ___ живут в Москве.', 'которые', 'который · Nom. Pl.', 'Das sind meine Freunde, die in Moskau wohnen.'],
   ['Это врач, к ___ я хожу.', 'которому', 'который · Dat. m', 'Das ist der Arzt, zu dem ich gehe.'],
-  ['Мне ___ не звонил.', 'никто', 'niemand', 'Niemand hat mich angerufen.'],
-  ['Я ___ не видел.', 'никого', 'niemanden', 'Ich habe niemanden gesehen.'],
-  ['Он ___ не говорит.', 'ни с кем', 'mit niemandem', 'Er spricht mit niemandem.'],
-  ['Она ___ не думает.', 'ни о чём', 'an nichts', 'Sie denkt an nichts.'],
+  null,   // gestrichen 3.12. – ни-Wörter übt das ни-Werkzeug (Platz bleibt, IDs der übrigen Sätze unverändert)
+  null,   // gestrichen 3.12. – ни-Wörter übt das ни-Werkzeug (Platz bleibt, IDs der übrigen Sätze unverändert)
+  null,   // gestrichen 3.12. – ни-Wörter übt das ни-Werkzeug (Platz bleibt, IDs der übrigen Sätze unverändert)
+  null,   // gestrichen 3.12. – ни-Wörter übt das ни-Werkzeug (Platz bleibt, IDs der übrigen Sätze unverändert)
   ['Мне ___ спросить.', 'некого', 'niemand(en) – zum Fragen', 'Ich habe niemanden, den ich fragen kann.'],
   ['Нам ___ делать.', 'нечего', 'nichts – zu tun', 'Wir haben nichts zu tun.'],
   ['___ звонит в дверь.', 'кто-то', 'jemand', 'Jemand klingelt an der Tür.'],
@@ -1738,14 +1742,88 @@ const PF_REL = [
   ['Он ___ пишет письмо.', 'кому-то', 'jemandem', 'Er schreibt jemandem einen Brief.'],
   ['Расскажи ___ интересное.', 'что-нибудь', 'etwas (Bitte)', 'Erzähl etwas Interessantes.'],
 ];
+// Sätze mit -то/-нибудь aus PF_REL zählen zum Bereich „-то / -нибудь“ (ID bleibt rel:n, damit der Lernstand bleibt)
 function pfRelTasks() {
-  return PF_REL.map(([satz, answer, task, de], i) => ({ typ: 'rel', from: satz, say: satz.replace('___', '…'), satz, task, answer, de, id: 'rel:' + i }));
+  return PF_REL.map((x, i) => x && ({ typ: /-(то|нибудь)$/.test(x[1]) ? 'tonibud' : 'rel', from: x[0], say: x[0].replace('___', '…'), satz: x[0], task: x[2], answer: x[1], de: x[3], id: 'rel:' + i }))
+    .filter(Boolean);
+}
+// ── свой oder его/её/их (3.12., bestätigt): nur 3. Person; [Satz, Lösung, Deutsch, Art] – Art: svoj = gehört dem Subjekt,
+// ego = gehört einem anderen, subj = steht selbst im Subjekt
+const PF_SVOJ = [
+  ['Он любит ___ маму.', 'свою', 'Er liebt seine (eigene) Mutter.', 'svoj'],
+  ['Иван дома. Я знаю ___ маму.', 'его', 'Ich kenne seine Mutter.', 'ego'],
+  ['Она читает ___ книгу.', 'свою', 'Sie liest ihr (eigenes) Buch.', 'svoj'],
+  ['Это Анна. ___ книга на столе.', 'Её', 'Ihr Buch liegt auf dem Tisch.', 'subj'],
+  ['Они живут в ___ доме.', 'своём', 'Sie wohnen in ihrem (eigenen) Haus.', 'svoj'],
+  ['Это наши соседи. Мы были в ___ доме.', 'их', 'Wir waren in ihrem Haus.', 'ego'],
+  ['Брат звонит ___ другу.', 'своему', 'Der Bruder ruft seinen (eigenen) Freund an.', 'svoj'],
+  ['Олег пришёл. Я говорю с ___ сестрой.', 'его', 'Ich spreche mit seiner Schwester.', 'ego'],
+  ['Мама думает о ___ детях.', 'своих', 'Mama denkt an ihre (eigenen) Kinder.', 'svoj'],
+  ['___ дети живут в Москве.', 'Его', 'Seine Kinder wohnen in Moskau.', 'subj'],
+  ['Она показала мне ___ фотографии.', 'свои', 'Sie hat mir ihre (eigenen) Fotos gezeigt.', 'svoj'],
+  ['Мы видели Анну и ___ мужа.', 'её', 'Wir haben Anna und ihren Mann gesehen.', 'ego'],
+  ['Он ищет ___ ключ.', 'свой', 'Er sucht seinen (eigenen) Schlüssel.', 'svoj'],
+  ['Они продают ___ машину.', 'свою', 'Sie verkaufen ihr (eigenes) Auto.', 'svoj'],
+  ['Это наши соседи. Я знаю ___ сына.', 'их', 'Ich kenne ihren Sohn.', 'ego'],
+];
+function pfSvojTasks() {
+  return PF_SVOJ.map(([satz, answer, de, art], i) => ({ typ: 'svoj', from: satz, say: satz.replace('___', '…'), satz, task: 'свой oder его/её/их?', answer, de, art, id: 'svoj:' + i }));
+}
+// ── его/её/их bleiben unverändert (3.12., bestätigt): мой-Wendung → его/её/их-Wendung, Teil des Bereichs Possessiv
+const PF_EGO = [
+  ['моего брата', 'sein', 'его брата'], ['моей сестре', 'ihr', 'её сестре'], ['с моими друзьями', 'ihr (Pl.)', 'с их друзьями'],
+  ['в моём доме', 'sein', 'в его доме'], ['мою книгу', 'ihr', 'её книгу'], ['моему отцу', 'ihr (Pl.)', 'их отцу'],
+  ['о моей маме', 'sein', 'о его маме'], ['моих детей', 'ihr', 'её детей'],
+];
+function pfEgoTasks() {
+  return PF_EGO.map(([von, wer, answer], i) => ({ typ: 'poss', ego: true, from: von, say: von, task: '→ ' + wer, answer, de: 'mein → ' + wer.replace(' (Pl.)', ''), id: 'poss-ego:' + i }));
+}
+// ── -то oder -нибудь (3.12., bestätigt, B1); dazu die vier Sätze aus PF_REL
+const PF_TONIBUD = [
+  ['___ звонил тебе утром.', 'Кто-то', 'Jemand hat dich heute Morgen angerufen.'],
+  ['Тебе ___ звонил?', 'кто-нибудь', 'Hat dich irgendwer angerufen?'],
+  ['Он ___ купил в магазине.', 'что-то', 'Er hat im Laden etwas gekauft.'],
+  ['Купи ___ на ужин.', 'что-нибудь', 'Kauf irgendwas zum Abendessen.'],
+  ['Я ___ поеду в Москву.', 'когда-нибудь', 'Ich fahre irgendwann nach Moskau.'],
+  ['Она ___ уехала.', 'куда-то', 'Sie ist irgendwohin weggefahren.'],
+  ['Давай пойдём ___ вечером.', 'куда-нибудь', 'Lass uns heute Abend irgendwohin gehen.'],
+  ['Я ___ видел этого человека.', 'где-то', 'Ich habe diesen Menschen irgendwo gesehen.'],
+  ['Ты ___ был в Сибири?', 'когда-нибудь', 'Warst du schon einmal in Sibirien?'],
+  ['Мне ___ сказал об этом.', 'кто-то', 'Jemand hat mir davon erzählt.'],
+  ['Спроси ___ на улице.', 'кого-нибудь', 'Frag irgendwen auf der Straße.'],
+  ['Он ___ думает.', 'о чём-то', 'Er denkt über etwas nach.'],
+];
+function pfToNibudTasks() {
+  return PF_TONIBUD.map(([satz, answer, de], i) => ({ typ: 'tonibud', from: satz, say: satz.replace('___', '…'), satz, task: '-то oder -нибудь?', answer, de, id: 'tonibud:' + i }))
+    .concat(pfRelTasks().filter(t => t.typ === 'tonibud'));
+}
+// Tipps bei falscher Antwort (3.12.)
+function pfTipp(val, t) {
+  const v = normalizeYo(String(val || '').toLowerCase().trim()), a = normalizeYo(t.answer.toLowerCase());
+  if (!v) return '';
+  if (t.typ === 'svoj') {
+    if (t.art === 'svoj' && /^(его|её|ее|их)$/.test(v)) return 'Es gehört dem Subjekt des Satzes → свой in der passenden Form.';
+    if (t.art !== 'svoj' && /^сво/.test(v)) return t.art === 'subj' ? 'Im Subjekt selbst steht nie свой → его/её/их.' : 'Es gehört nicht dem Subjekt, sondern einem anderen → его/её/их.';
+    return '';
+  }
+  if (t.ego) {
+    const pr = a.match(/(?:^| )(его|её|их)(?= )/)[1];
+    if (!(' ' + v + ' ').includes(' ' + pr + ' ')) return 'его/её/их ändern sich nie, nur das Substantiv steht im Fall: ' + t.answer + '.';
+    return '';
+  }
+  if (t.typ === 'tonibud') {
+    const stamm = x => x.replace(/-(то|нибудь)$/, '');
+    if (/-(то|нибудь)$/.test(v) && stamm(v) === stamm(a) && v !== a) return /-то$/.test(a)
+      ? '-то: jemand oder etwas Bestimmtes, nur unbekannt – meist in Aussagen über Vergangenheit oder Gegenwart.'
+      : '-нибудь: irgendeiner, egal wer – in Fragen, Bitten und der Zukunft.';
+  }
+  return '';
 }
 // Zahl aller möglichen Aufgaben (für den Fortschritt in der Kopfzeile)
 function pronFormTotal() {
   return PF_PERSONAL.length * PF_CASES.length + PF_PERSONAL.length * PF_PREPS.length
     + Object.keys(possessiveData).length * (4 * 6 + 2 - 2)   // + belebter Akk., − Formen gleich der Grundform
-    + pfExtraTasks().length + PF_REL.length;
+    + pfExtraTasks().length + pfRelTasks().length + PF_SVOJ.length + PF_EGO.length + PF_TONIBUD.length;
 }
 function togglePronFormInfo() {
   const el = document.getElementById('pronform-info-panel');
@@ -1764,7 +1842,7 @@ function togglePronFormHint() {
   saveToolSettings();
   applyPronFormHint();
 }
-const PF_SCOPES = ['case', 'prep', 'poss', 'extra', 'rel'];
+const PF_SCOPES = ['case', 'prep', 'poss', 'extra', 'svoj', 'rel', 'tonibud'];
 function pronFormScopeKlick(v) { setPronFormScope(mfKlick(pronFormState.scope, v, PF_SCOPES)); }
 function setPronFormScope(v) {
   if (!v || (v !== 'all' && !mfListe(v).every(x => PF_SCOPES.includes(x)))) v = 'all';
@@ -1779,6 +1857,7 @@ function openPronForm() {
   setPronFormScope(pronFormState.scope);
   showGrammarPanel('pronform');
 }
+const PF_SATZ_TYPEN = ['rel', 'svoj', 'tonibud'];
 function restartPronForm() {
   const st = pronFormState;
   st.current = gtRundeZwang('pronform') || gtBesteAufgabe(buildPronFormTask, 'pronform', x => x.id);
@@ -1789,10 +1868,10 @@ function restartPronForm() {
   const input = document.getElementById('pronform-input');
   if (input) { input.value = ''; input.className = 'conj-input'; clearPartialFeedback(input); }
   const q = document.getElementById('pronform-q');
-  if (q) q.innerHTML = '<span class="case-prep' + (t.typ === 'rel' ? ' pf-satz' : '') + '" lang="ru">' + htmlEsc(t.from) + '</span>'
+  if (q) q.innerHTML = '<span class="case-prep' + (PF_SATZ_TYPEN.includes(t.typ) ? ' pf-satz' : '') + '" lang="ru">' + htmlEsc(t.from) + '</span>'
     + '<span id="pronform-de">' + t.de + '</span>'
     + '<span class="cf-form-chip">' + t.task + '</span>';
-  if (input) input.placeholder = t.typ === 'rel' ? 'Fehlendes Wort…' : /^mit Präposition/.test(t.task) ? 'Form nach der Präposition…' : String(t.task).replace(/\s*\(.*$/, '') + ' eingeben…';
+  if (input) input.placeholder = PF_SATZ_TYPEN.includes(t.typ) ? 'Fehlendes Wort…' : /^mit Präposition/.test(t.task) ? 'Form nach der Präposition…' : String(t.task).replace(/\s*\(.*$/, '') + ' eingeben…';
   applyPronFormHint();
   document.getElementById('pronform-result').textContent = '';
   document.getElementById('pronform-score').textContent = st.done ? st.correct + ' von ' + st.done + ' richtig' : '';
@@ -1801,7 +1880,8 @@ function restartPronForm() {
 const PRONFORM_DRILL = {
   p: 'pronform', st: pronFormState, task: () => pronFormState.current,
   srs: () => 'pronform', id: t => t.id, restart: () => restartPronForm(), zufall: true,
-  runde: gtRundeRegistrieren('pronform', { gruppe: x => ({ case: 'Personal', prep: 'Mit Präposition', poss: 'Possessiv', extra: 'кто · весь', rel: 'который · никто' })[x.typ] || x.typ, restart: () => restartPronForm(), panel: 'overlay-pronform', q: 'pronform-q', score: 'pronform-score',
+  extra: (t, ok) => { const tipp = ok === false ? pfTipp(document.getElementById('pronform-input').value, t) : ''; return tipp ? '<span class="case-tipp">' + htmlEsc(tipp) + '</span>' : ''; },
+  runde: gtRundeRegistrieren('pronform', { gruppe: x => ({ case: 'Personal', prep: 'Mit Präposition', poss: 'Possessiv', extra: 'кто · весь', svoj: 'свой / его', rel: 'который · некого', tonibud: '-то / -нибудь' })[x.typ] || x.typ, restart: () => restartPronForm(), panel: 'overlay-pronform', q: 'pronform-q', score: 'pronform-score',
     zeile: t => gtRundeZeile('<span lang="ru">' + htmlEsc(t.from) + '</span> → ' + t.task, t.answer) }) && 'pronform',
 };
 function checkPronForm() { gtCheck(PRONFORM_DRILL); }

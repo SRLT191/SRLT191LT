@@ -183,7 +183,7 @@ const TOOL_SETTINGS = [
   ['caKasus', ...tsProp(() => caseAdjState, 'kasus'), v => cfKasusOk(v)],
   ['caGenus', ...tsProp(() => caseAdjState, 'genus'), tsOneOf('all', 'masc', 'fem', 'neut')],
   ['caHintVisible', ...tsProp(() => caseAdjState, 'hintVisible'), TS_BOOL],
-  ['pfScope', ...tsProp(() => pronFormState, 'scope'), tsMulti('case', 'prep', 'poss', 'extra', 'rel')],
+  ['pfScope', ...tsProp(() => pronFormState, 'scope'), tsMulti('case', 'prep', 'poss', 'extra', 'svoj', 'rel', 'tonibud')],
   ['pfHintVisible', ...tsProp(() => pronFormState, 'hintVisible'), TS_BOOL],
   ['niScope', ...tsProp(() => niState, 'scope'), tsMulti('antwort', 'form')],
   ['niHintVisible', ...tsProp(() => niState, 'hintVisible'), TS_BOOL],

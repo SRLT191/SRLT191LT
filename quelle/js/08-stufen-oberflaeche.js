@@ -80,7 +80,7 @@ const GRAMMAR_PART_LEVEL = [
   // кто/весь-Formen; Wechsel в/на (Ort/Richtung); Aufforderung
   ['#pronform-scope-extra', 'A2'], ['#case-scope-btn-dual', 'A2'], ['#sb-type-place', 'A2'], ['#sb-num-pl', 'A2'], ['#sb-type-imperative', 'A2'],
   // B1 (15.11.): Konjunktiv mit бы, Adverbialpartizip, Partizip, Passiv mit -ся
-  ['#transform-scope-btn-konj', 'B1'], ['#sb-type-nebensatz', 'B1'], ['#sb-type-rede', 'B2'], ['#adjform-scope-ppp', 'B2'], ['#aspect-mode-satz', 'B1'], ['#pronform-scope-rel', 'B1'], ['#nn-fall-toggle', 'B1'], ['#transform-scope-btn-gerund', 'B1'], ['#transform-scope-btn-part', 'B1'], ['#transform-scope-btn-passiv', 'B1'],
+  ['#transform-scope-btn-konj', 'B1'], ['#sb-type-nebensatz', 'B1'], ['#sb-type-rede', 'B2'], ['#adjform-scope-ppp', 'B2'], ['#aspect-mode-satz', 'B1'], ['#pronform-scope-rel', 'B1'], ['#pronform-scope-tonibud', 'B1'], ['#pronform-scope-svoj', 'A2'], ['#nn-fall-toggle', 'B1'], ['#transform-scope-btn-gerund', 'B1'], ['#transform-scope-btn-part', 'B1'], ['#transform-scope-btn-passiv', 'B1'],
 ];
 // Abzeichen an Chips, Titeln und höher liegenden Modi; über „Mein Niveau“ gedimmt
 function applyLevelMarks() {
