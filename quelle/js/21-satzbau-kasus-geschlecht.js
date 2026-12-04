@@ -62,13 +62,15 @@ function sbPick(type) {
 // Die letzte eingeschaltete Unterart einer Satzart bleibt an.
 const SB_UNTERARTEN = {
   dative: [['nravitsya', 'нравиться', 'Dativ + нравиться + Sache im Nominativ'], ['zustand', 'Zustandswort auf -о', 'Dativ + Zustandswort auf -о: Мне холодно'],
-    ['modal', 'нужно/надо/можно + Inf.', 'Dativ + нужно/надо/можно + Infinitiv'], ['nuzhen', 'нужен + Sache', 'Dativ + нужен/нужна/нужно + Sache']],
+    ['modal', 'нужно/надо/можно/нельзя + Inf.', 'Dativ + нужно/надо/можно/нельзя + Infinitiv'], ['nuzhen', 'нужен + Sache', 'Dativ + нужен/нужна/нужно + Sache']],
   negation: [['ne', 'не + Verb', 'не vor dem Verb'], ['net', 'нет + Genitiv', 'нет + Genitiv: es gibt kein …'], ['ni', 'ни-Wörter', 'Doppelte Verneinung mit ни-Wörtern'], ['besitz', 'у … нет', 'Besitz verneint: у + Genitiv + нет + Genitiv']],
-  question: [['w', 'W-Frage', 'Fragewort zuerst'], ['fall', 'Fragewort mit Fall', 'кому, о чём, с кем'], ['janein', 'Ja/Nein', 'Ja-/Nein-Frage'], ['fest', 'Feste Wendungen', 'Как тебя зовут?, Сколько времени?']],
+  question: [['w', 'W-Frage', 'Fragewort zuerst'], ['fall', 'Fragewort mit Fall', 'кому, кого, чем, о чём, с кем'], ['janein', 'Ja/Nein', 'Ja-/Nein-Frage'], ['fest', 'Feste Wendungen', 'Как тебя зовут?, Как дела?, Сколько тебе лет? …']],
   modal: [['hotet', 'хотеть', 'хотеть + Infinitiv'], ['moch', 'мочь', 'мочь + Infinitiv'], ['umet', 'уметь', 'уметь + Infinitiv'], ['dolzhen', 'должен', 'должен + Infinitiv']],
   imperative: [['bitte', 'Bitte/Befehl', 'meist vollendetes Verb'], ['verbot', 'Verbot', 'не + unvollendetes Verb'], ['davaj', 'давай', 'давай/давайте + мы-Form']],
   place: [['wo', 'wo?', 'в/на + Präpositiv'], ['wohin', 'wohin?', 'в/на + Akkusativ']],
-  nebensatz: [['chtoby', 'чтобы', 'чтобы'], ['esli', 'если', 'если / если бы'], ['kogda', 'когда', 'когда'], ['hotya', 'хотя', 'хотя'], ['li', 'ли', 'ли (ob)']],
+  nebensatz: [['chtoby', 'чтобы', 'чтобы'], ['esli', 'если', 'если / если бы'], ['kogda', 'когда', 'когда'], ['hotya', 'хотя', 'хотя'], ['li', 'ли', 'ли (ob)'],
+    ['potomu', 'потому что', 'потому что – weil'], ['kotory', 'который', 'который – Relativsatz']],
+  rede: [['chto', 'что', 'Aussage: сказал, что …'], ['frage', 'Fragewort', 'спросил, где / когда / почему …'], ['li', 'ли', 'Ja-Nein-Frage: спросил, … ли …'], ['chtoby', 'чтобы', 'Aufforderung, Bitte: сказал / попросил, чтобы …']],
 };
 const SB_FRAGEWOERTER = new Set(['где', 'что', 'кто', 'когда', 'почему', 'куда', 'откуда', 'сколько', 'как', 'чей', 'какой', 'о чём', 'с кем']);
 function sbUnterart(type, i) {
@@ -77,26 +79,32 @@ function sbUnterart(type, i) {
   switch (type) {
     case 'dative': {
       if (parts.includes('нравиться')) return 'nravitsya';
-      const k = parts.findIndex(x => /^(нужно|надо|можно|нужен|нужна|нужны)$/.test(x));
+      const k = parts.findIndex(x => /^(нужно|надо|можно|нельзя|нужен|нужна|нужны)$/.test(x));
       if (k < 0) return 'zustand';
-      return /^(нужно|надо|можно)$/.test(parts[k]) && /(ть|ти|чь)( |$)/.test(parts[k + 1] || '') ? 'modal' : 'nuzhen';
+      return /^(нужно|надо|можно|нельзя)$/.test(parts[k]) && /(ть|ти|чь)( |$)/.test(parts[k + 1] || '') ? 'modal' : 'nuzhen';
     }
     case 'negation':
       if (i.owner) return 'besitz';
       if (parts.includes('нет')) return 'net';
       return parts.some(x => /^ни(кто|что|чего|когда|где|куда|какой)$/.test(x)) ? 'ni' : 'ne';
     case 'question':
-      if (/^(Как тебя зовут|Сколько времени)$/.test(ru)) return 'fest';
+      if (/^(Как тебя зовут|Сколько времени|Как дела|Что случилось|Сколько тебе лет|Как пройти к вокзалу)$/.test(ru)) return 'fest';
       if (!SB_FRAGEWOERTER.has(parts[0])) return 'janein';
-      return parts[0] === 'о чём' || parts[0] === 'с кем' || (parts[0] === 'кто' && erstes !== 'кто') ? 'fall' : 'w';
+      // gebeugtes Fragewort: кто → кому/кого, что → чем
+      return parts[0] === 'о чём' || parts[0] === 'с кем' || ((parts[0] === 'кто' || parts[0] === 'что') && erstes !== parts[0]) ? 'fall' : 'w';
     case 'modal': {
       const v = (parts[1] || '').replace(/^не /, '');
       return { 'хотеть': 'hotet', 'мочь': 'moch', 'уметь': 'umet', 'должен': 'dolzhen' }[v] || null;
     }
     case 'imperative': return erstes === 'не' ? 'verbot' : /^давай/.test(erstes) ? 'davaj' : 'bitte';
     case 'place': return i.wohin ? 'wohin' : 'wo';
-    case 'nebensatz':
-      return /чтобы/.test(ru) ? 'chtoby' : erstes === 'если' ? 'esli' : erstes === 'когда' ? 'kogda' : erstes === 'хотя' ? 'hotya' : / ли /.test(ru) ? 'li' : null;
+    case 'nebensatz': {
+      // Bindewort am Satzanfang oder nach einem Komma
+      const bw = w => new RegExp('(^|, )' + w + '[ ,]', 'i').test(ru);
+      return /чтобы/.test(ru) ? 'chtoby' : /потому что/.test(ru) ? 'potomu' : /котор/.test(ru) ? 'kotory' : bw('если') ? 'esli'
+        : bw('когда') ? 'kogda' : bw('хотя') ? 'hotya' : / ли /.test(ru) ? 'li' : null;
+    }
+    case 'rede': return / ли /.test(ru) ? 'li' : /чтобы/.test(ru) ? 'chtoby' : /, что /.test(ru) ? 'chto' : 'frage';
     default: return null;
   }
 }
