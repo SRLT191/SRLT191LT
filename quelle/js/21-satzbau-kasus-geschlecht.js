@@ -49,10 +49,90 @@ function sbPick(type) {
   // Dativ-Satz, Frage, Modalsatz: Vergangenheit/Zukunft nur bei Sätzen mit Zeitformen (30.11.)
   if (wgState.tense !== 'present' && SB_ZEIT_FEST.includes(type)) pool = pool.filter(i => typeof i.ru === 'object' && i.ru[wgState.tense]);
   if (sbZahlAktiv(type) && wgState.sbNumber === 'pl') pool = pool.filter(sbPluralOk);
+  // ausgeschaltete Unterarten weglassen (4.12.); bliebe nichts übrig, gilt die Auswahl ohne diesen Filter
+  const unter = pool.filter(i => sbUnterAn(type, i));
+  if (unter.length) pool = unter;
   const ids = pool.map(sbItemId);
   const nextId = progressNext(sbSrsKey(), ids, sbState.currentId);
   sbState.currentId = nextId;
   return pool.find(i => sbItemId(i) === nextId) || pool[0];
+}
+// ── Unterarten (4.12.): je Satzart mit mehreren Mustern ein Schalter pro Muster (Einstellungen → Unterarten) ──
+// Zuordnung der Sätze nach ihrer Grundform-Zeile; ausgeschaltet gespeichert („dative.zustand,…“), damit neue Unterarten an sind.
+// Die letzte eingeschaltete Unterart einer Satzart bleibt an.
+const SB_UNTERARTEN = {
+  dative: [['nravitsya', 'нравиться', 'Dativ + нравиться + Sache im Nominativ'], ['zustand', 'Zustandswort auf -о', 'Dativ + Zustandswort auf -о: Мне холодно'],
+    ['modal', 'нужно/надо/можно + Inf.', 'Dativ + нужно/надо/можно + Infinitiv'], ['nuzhen', 'нужен + Sache', 'Dativ + нужен/нужна/нужно + Sache']],
+  negation: [['ne', 'не + Verb', 'не vor dem Verb'], ['net', 'нет + Genitiv', 'нет + Genitiv: es gibt kein …'], ['ni', 'ни-Wörter', 'Doppelte Verneinung mit ни-Wörtern'], ['besitz', 'у … нет', 'Besitz verneint: у + Genitiv + нет + Genitiv']],
+  question: [['w', 'W-Frage', 'Fragewort zuerst'], ['fall', 'Fragewort mit Fall', 'кому, о чём, с кем'], ['janein', 'Ja/Nein', 'Ja-/Nein-Frage'], ['fest', 'Feste Wendungen', 'Как тебя зовут?, Сколько времени?']],
+  modal: [['hotet', 'хотеть', 'хотеть + Infinitiv'], ['moch', 'мочь', 'мочь + Infinitiv'], ['umet', 'уметь', 'уметь + Infinitiv'], ['dolzhen', 'должен', 'должен + Infinitiv']],
+  imperative: [['bitte', 'Bitte/Befehl', 'meist vollendetes Verb'], ['verbot', 'Verbot', 'не + unvollendetes Verb'], ['davaj', 'давай', 'давай/давайте + мы-Form']],
+  place: [['wo', 'wo?', 'в/на + Präpositiv'], ['wohin', 'wohin?', 'в/на + Akkusativ']],
+  nebensatz: [['chtoby', 'чтобы', 'чтобы'], ['esli', 'если', 'если / если бы'], ['kogda', 'когда', 'когда'], ['hotya', 'хотя', 'хотя'], ['li', 'ли', 'ли (ob)']],
+};
+const SB_FRAGEWOERTER = new Set(['где', 'что', 'кто', 'когда', 'почему', 'куда', 'откуда', 'сколько', 'как', 'чей', 'какой', 'о чём', 'с кем']);
+function sbUnterart(type, i) {
+  const parts = (i.parts || '').split(' + '), ru = (typeof i.ru === 'object' && i.ru ? i.ru.present : i.ru) || '';
+  const erstes = ru.split(/[ ,]/)[0].toLowerCase();
+  switch (type) {
+    case 'dative': {
+      if (parts.includes('нравиться')) return 'nravitsya';
+      const k = parts.findIndex(x => /^(нужно|надо|можно|нужен|нужна|нужны)$/.test(x));
+      if (k < 0) return 'zustand';
+      return /^(нужно|надо|можно)$/.test(parts[k]) && /(ть|ти|чь)( |$)/.test(parts[k + 1] || '') ? 'modal' : 'nuzhen';
+    }
+    case 'negation':
+      if (i.owner) return 'besitz';
+      if (parts.includes('нет')) return 'net';
+      return parts.some(x => /^ни(кто|что|чего|когда|где|куда|какой)$/.test(x)) ? 'ni' : 'ne';
+    case 'question':
+      if (/^(Как тебя зовут|Сколько времени)$/.test(ru)) return 'fest';
+      if (!SB_FRAGEWOERTER.has(parts[0])) return 'janein';
+      return parts[0] === 'о чём' || parts[0] === 'с кем' || (parts[0] === 'кто' && erstes !== 'кто') ? 'fall' : 'w';
+    case 'modal': {
+      const v = (parts[1] || '').replace(/^не /, '');
+      return { 'хотеть': 'hotet', 'мочь': 'moch', 'уметь': 'umet', 'должен': 'dolzhen' }[v] || null;
+    }
+    case 'imperative': return erstes === 'не' ? 'verbot' : /^давай/.test(erstes) ? 'davaj' : 'bitte';
+    case 'place': return i.wohin ? 'wohin' : 'wo';
+    case 'nebensatz':
+      return /чтобы/.test(ru) ? 'chtoby' : erstes === 'если' ? 'esli' : erstes === 'когда' ? 'kogda' : erstes === 'хотя' ? 'hotya' : / ли /.test(ru) ? 'li' : null;
+    default: return null;
+  }
+}
+function sbUnterAusListe() { return (wgState.sbUnterAus || '').split(',').filter(Boolean); }
+function sbUnterAn(type, i) {
+  if (!SB_UNTERARTEN[type]) return true;
+  const u = sbUnterart(type, i);
+  return !u || !sbUnterAusListe().includes(type + '.' + u);
+}
+function sbUnterKlick(type, u) {
+  const aus = sbUnterAusListe(), key = type + '.' + u, k = aus.indexOf(key);
+  if (k >= 0) aus.splice(k, 1);
+  else {
+    // die letzte eingeschaltete Unterart einer Satzart bleibt an
+    const an = SB_UNTERARTEN[type].filter(([x]) => !aus.includes(type + '.' + x));
+    if (an.length <= 1) return;
+    aus.push(key);
+  }
+  wgState.sbUnterAus = aus.join(',');
+  saveToolSettings(); sbUnterSync(); restartWordgroup();
+}
+// Zeile „Unterarten“ für die gewählte(n) Satzart(en) aufbauen; Kurzfassung „ohne …“
+function sbUnterSync() {
+  const row = document.getElementById('sb-unter-row'), sw = document.getElementById('sb-unter-switcher');
+  if (!row || !sw) return;
+  const typen = (sbAuswahlAn() ? Object.keys(sbSelLesen()) : [wgState.type]).filter(t => SB_UNTERARTEN[t]);
+  row.style.display = typen.length ? '' : 'none';
+  const aus = sbUnterAusListe(), ohne = [];
+  sw.innerHTML = typen.map(t => (typen.length > 1 ? '<span class="sb-unter-typ">' + htmlEsc(SB_TYP_NAME[t]) + '</span>' : '')
+    + SB_UNTERARTEN[t].map(([u, name, title]) => {
+      const an = !aus.includes(t + '.' + u); if (!an) ohne.push(name);
+      return '<button type="button" class="mode-btn' + (an ? ' active' : '') + '" id="sb-unter-' + t + '-' + u + '" aria-pressed="' + an + '" title="' + htmlEsc(title)
+        + '" onclick="sbUnterKlick(\'' + t + '\', \'' + u + '\')">' + htmlEsc(name) + '</button>';
+    }).join('')).join('');
+  sw.dataset.sumtext = ohne.length ? 'ohne ' + ohne.join(', ') : '';
+  if (typeof updateGtSettingsSummary === 'function') updateGtSettingsSummary();
 }
 // „X von N gelernt" für die Kopfzeile des Satzbau-Werkzeugs
 function sbLearnedCount(store) {
@@ -98,7 +178,7 @@ function setWgType(t) {
   const caseSelect = wgEl('case-switcher');
   // Kasusfilter nur bei adjnoun/detnoun sinnvoll (sonst bestimmt Präp./Zahl/Verb den Kasus)
   if (caseSelect) caseSelect.style.display = (t === 'adjnoun' || t === 'detnoun') ? '' : 'none';
-  if (wgState.tool === 'sentence') sbSyncTypeInfo();
+  if (wgState.tool === 'sentence') { sbSyncTypeInfo(); sbUnterSync(); }
   if (sbAuswahlAn()) sbAuswahlSync();
   if (wgAuswahlAn()) wgAuswahlSync();
   restartWordgroup();
@@ -225,7 +305,7 @@ function sbAuswahlSync() {
   ['sg', 'pl', 'both'].forEach(x => wgToggle('num-' + x, x === (wgState.sbNumber || 'sg')));
   const cs = wgEl('case-switcher'); if (cs) cs.style.display = 'none';
   document.querySelectorAll('#sentencebuild-info-panel .sb-type-info').forEach(d => { d.hidden = d.dataset.sbtype !== f; });
-  if (typeof updateGtSettingsSummary === 'function') updateGtSettingsSummary();
+  sbUnterSync();
 }
 // nächste Kombination für eine Aufgabe: Satzart nach Zufall, dann eine ihrer Zeiten (Plural nur wo möglich)
 // Gleich oft (29.11.): in einer Runde kommt jede gewählte Art (und je Art jede gewählte Zeit bzw. Zahl) ungefähr gleich oft –

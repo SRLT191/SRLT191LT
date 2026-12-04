@@ -553,6 +553,7 @@ function updateGtSettingsSummary(root) {
     const parts = [];
     box.querySelectorAll('.gt-settings-body .tense-switcher').forEach(sw => {
       if (sw.offsetParent === null && sw.style.display === 'none') return;
+      if (sw.dataset.sumtext !== undefined) { if (sw.dataset.sumtext) parts.push(sw.dataset.sumtext); return; }
       if (sw.dataset.sumskip) return;
       const aktiv = [...sw.querySelectorAll('.mode-btn.active')];
       const txt = aktiv.map(a => a.dataset.sum || a.textContent.trim()).join('+');

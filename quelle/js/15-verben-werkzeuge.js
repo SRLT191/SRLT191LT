@@ -159,6 +159,7 @@ const TOOL_SETTINGS = [
   ['sbAuswahl', ...tsProp(() => wgState, 'sbAuswahl'), TS_BOOL],
   ['sbArtZeigen', ...tsProp(() => wgState, 'sbArtZeigen'), TS_BOOL],
   ['sbSel', ...tsProp(() => wgState, 'sbSel'), TS_STR],
+  ['sbUnterAus', ...tsProp(() => wgState, 'sbUnterAus'), TS_STR],
   ['sbFocus', ...tsProp(() => wgState, 'sbFocus'), TS_STR],
   ['wgAuswahl', ...tsProp(() => wgState, 'wgAuswahl'), TS_BOOL],
   ['wgSel', ...tsProp(() => wgState, 'wgSel'), TS_STR],
