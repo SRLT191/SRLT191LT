@@ -2489,6 +2489,16 @@ const SENTENCE_OVERRIDES = {
   "насколько": [ { ru: 'Я не знаю, ___ это правда.', de: 'Ich weiß nicht, ___ das wahr ist.' } ],
   "отчего": [ { ru: '___ ты такой грустный?', de: '___ bist du so traurig?' } ],
   "каков": [ { ru: '___ результат?', de: '___ ist das Ergebnis?' } ],
+  "козёл": [ { ru: 'Он настоящий ___.', de: 'Er ist ein echter ___.' } ],
+  "сволочь": [ { ru: 'Ты ___!', de: 'Du ___!' } ],
+  "урод": [ { ru: 'Какой же ты ___!', de: 'Was für eine ___ du bist!' } ],
+  "тварь": [ { ru: 'Какая ты ___!', de: 'Was für eine ___ du bist!' } ],
+  "дебил": [ { ru: 'Ты что, ___?', de: 'Bist du ein ___?' } ],
+  "ублюдок": [ { ru: 'Он настоящий ___.', de: 'Er ist ein echter ___.' } ],
+  "мразь": [ { ru: 'Он ___.', de: 'Er ist ___.' } ],
+  "говнюк": [ { ru: 'Мой сосед — ___.', de: 'Mein Nachbar ist ein ___.' } ],
+  "засранец": [ { ru: 'Маленький ___!', de: 'Kleiner ___!' } ],
+  "долбоёб": [ { ru: 'Какой же ты ___!', de: 'Was für ein ___ du bist!' } ],
 };
 
 // ── Mehrwort-Sätze (SENTENCE_PAIRS) ────────────────────────────────
