@@ -37,7 +37,7 @@ const { chromium } = require('playwright');
   ok('Aspektpaare „Im Satz“: 14 Sätze (2 C1), Runde, zwei Antworten', r.asp[0] === 14 && r.asp[1] === 2 && r.asp[2] === 14 && r.asp[3] === 2 && r.asp[4], JSON.stringify(r.asp));
   ok('Aspektpaare „Im Satz“: Taste 1/2 wählt, richtig gezählt, Regel angezeigt', r.aspAntw[0] && r.aspAntw[1] === 1 && r.aspAntw[2], JSON.stringify(r.aspAntw));
   ok('Zurück zu „Üben“ blendet den Satzmodus aus', r.aspZurueck);
-  ok('Satzbau: 12 Nebensätze, 4 Sätze indirekte Rede, Aufgabe kommt', r.sb[0] === 12 && r.sb[1] === 4 && r.sb[2] === 'nebensatz' && r.sb[3].length > 5, JSON.stringify(r.sb));
+  ok('Satzbau: mindestens 12 Nebensätze, 4 Sätze indirekte Rede (4.12.: 35 und 14), Aufgabe kommt', r.sb[0] >= 12 && r.sb[1] >= 4 && r.sb[2] === 'nebensatz' && r.sb[3].length > 5, JSON.stringify(r.sb));
   ok('Nebensatz mit ли: feste Wortstellung', r.fest[0] === 'Я не знаю, придёт ли он' || /придёт ли он/.test(r.fest[0]), JSON.stringify(r.fest));
   ok('Indirekte Rede: Aufgabe kommt', r.rede.length > 5, r.rede);
   ok('Bewegungsverben „Vorsilben“: 4 Sätze mit übertragener Bedeutung, 4 verschiedene Formen', r.motion.join() === '14,4,true', JSON.stringify(r.motion));

@@ -72,7 +72,7 @@ const ERWARTET = [
   ok('Vergangenheit/Zukunft im Plural gebildet', r.vergangen === 'я читал новые книги | я буду думать о важных днях' || r.vergangen === 'я читала новые книги | я буду думать о важных днях', r.vergangen);
   ok('Singular unverändert', r.sg === 0, r.sg);
   ok('Zahl-Schalter bei Ganzer Satz und Modalsatz sichtbar, bei Nebensatz nicht', r.sichtbar && r.modalSichtbar && r.modalVersteckt);
-  ok('fertige Sätze: 5/6/4/10/1 Pluralsätze', r.festAnzahl === '5,6,4,10,1', r.festAnzahl);
+  ok('fertige Sätze: 7/6/5/10/1 Pluralsätze (4.12.: +2 Dativ, +1 Modal)', r.festAnzahl === '7,6,5,10,1', r.festAnzahl);
   ok('fertige Sätze: Plural = bestätigter Satz, deutsch dePl, Satzglieder tauschbar', !r.festFalsch.length, r.festFalsch);
   ok('fertige Sätze: Singular unverändert', !r.festSg.length, r.festSg);
   ok('Дай мне книги: auch „Дай книги мне“', r.daiAlt);
