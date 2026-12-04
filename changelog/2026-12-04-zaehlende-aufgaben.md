@@ -5,5 +5,5 @@
 - **Vorrang:** Jede Auswahl nimmt offene zählende Aufgaben vor jeder Übung (`gtZaehlt`, `gtKlasse`; progressNext, Kandidatenwahl, Runden, Umformen, „Nächstes Verb“). Ein Muster ist sicher, wenn seine zählenden Wörter gelernt sind; seine Übung bleibt dann aus, außer mit dem Schalter „Sichere Muster“. Fällige Wiederholungen auf der Startseite nur noch für zählende Aufgaben.
 - **Anzeige:** Unter der Aufgabe steht „zählt“ oder „Übung“, der Tooltip nennt den Grund (Muster und seine zählenden Wörter). Die Kopfzeile zeigt „X von Y gelernt · +Z Übung“ mit Erklärung im Tooltip. Hilfetexte angepasst.
 - Nebenbei behoben: Tipp in „Pronomen umformen“ (его/её/их) stürzte bei Antworten mit её ab, weil ё vorher zu е vereinheitlicht wurde (eigener Fehler aus der Erweiterung um его/её/их).
-- Prüfung: `zaehlende-aufgaben` (neu, ersetzt `muster-sicher`); angepasst `fortschritt-formen`, `grammatik-umformen`, `konjugation-sonderfaelle`, `konjugieren-ueben`, `lernstand-zaehlung`, `sicherung-zusammenfuehren`, `umformen-ueben`, `zahl-substantiv`.
+- Prüfung: `zaehlende-aufgaben` (neu, ersetzt `muster-sicher`); angepasst `fortschritt-formen`, `grammatik-umformen`, `konjugation-sonderfaelle`, `konjugieren-ueben`, `lernstand-zaehlung`, `sicherung-zusammenfuehren`, `umformen-ueben`, `zahl-substantiv`, `aufdecken-bewerten`, `stufen-mehr`.
 - PR: #288

@@ -77,7 +77,7 @@ const TOOLS = [
     }
   }
   // Kopfzeile zählt mit: neues Element per „Gewusst“ (Konjugieren, frisches Verb)
-  const kopf = await p.evaluate(() => { openConjugate(); document.getElementById('conj-verb-select').value = 'писать'; setConjTense('past'); const h0 = hdr(); revealConjugationTable(); document.querySelector('.gt-rate-yes').click(); return [h0, hdr(), (loadGrammarSrs()['conj:past'] || {})['писать']]; });
+  const kopf = await p.evaluate(() => { openConjugate(); setConjTense('past'); const zv = Object.keys(conjugationData).find(v => gtZaehlt('conj:past', v)); document.getElementById('conj-verb-select').value = zv; renderConjugationTable(); const h0 = hdr(); revealConjugationTable(); document.querySelector('.gt-rate-yes').click(); return [h0, hdr(), (loadGrammarSrs()['conj:past'] || {})[zv]]; });
   ok('Klick auf „Gewusst“: Konjugieren-Kopfzeile +1, Lernstand box 1', kopf[1] === kopf[0] + 1 && kopf[2] && kopf[2].box === 1, JSON.stringify(kopf));
   // Runden-Werkzeuge: „Gewusst“ nimmt die Aufgabe aus der Fehlerliste, zählt als richtig
   const runde = await p.evaluate(() => { const out = {};
