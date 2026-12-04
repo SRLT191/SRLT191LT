@@ -12,12 +12,12 @@ const { chromium } = require('playwright');
   await p.goto('file://' + APP_PATH); await p.waitForTimeout(400);
   const r = await p.evaluate(async () => {
     const wait = ms => new Promise(r => setTimeout(r, ms));
-    const calls = []; const orig = window.progressMark; window.progressMark = (k, id, ok) => { calls.push([k, ok]); return orig(k, id, ok); };
+    const calls = []; const orig = window.progressMark; window.progressMark = (k, id, ok) => { calls.push([k, ok, id]); return orig(k, id, ok); };
     const fill = () => document.querySelectorAll('.grammar-panel.open input[data-answer]').forEach(i => { if (i.offsetParent) i.value = i.dataset.answer.split(/\s*[\/|]\s*/)[0]; });
     const drill = c => { const t = c.task(); document.getElementById(c.p + '-input').value = gtAnswers(c, t)[0]; gtCheck(c); };
     const choice = c => gtChoose(c, c.right(c.item()));
     const T = [
-      ['Konjugieren Präsens', () => { openConjugate(); document.getElementById('conj-verb-select').value = 'читать'; setConjTense('nonpast'); }, () => { fill(); checkConjugationTable(); }, 'conj'],
+      ['Konjugieren Präsens', () => { openConjugate(); document.getElementById('conj-verb-select').value = Object.keys(conjugationData).find(v => ['conj', 'conj:past', 'conj:imperative'].every(k => gtZaehlt(k, v))); setConjTense('nonpast'); }, () => { fill(); checkConjugationTable(); }, 'conj'],
       ['Konjugieren Vergangenheit', () => setConjTense('past'), () => { fill(); checkConjugationTable(); }, 'conj:past'],
       ['Konjugieren Futur', () => setConjTense('future'), () => { fill(); checkConjugationTable(); }, 'conj:future'],
       ['Konjugieren Imperativ', () => setConjTense('imperative'), () => { fill(); checkConjugationTable(); }, 'conj:imperative'],
@@ -32,7 +32,7 @@ const { chromium } = require('playwright');
       ['Kasus bilden Subst.', () => openCaseForm('noun'), () => drill(cfDrill('noun')), 'caseform'],
       ['Zahl + Substantiv', () => { openNumNoun(); numNounState.queue = [['стол', 'r24']]; restartNumNoun(); }, () => drill(NUMNOUN_DRILL), 'numnoun'],
       ['Geschlecht', () => { genderState.scope = 'soft'; openGender(); }, () => choice(GENDER_CHOICE), 'gender'],
-      ['Adjektive deklinieren', () => openDecline(), () => { fill(); checkDeclensionTable(); }, 'decl'],
+      ['Adjektive deklinieren', () => { openDecline(); document.getElementById('decl-adj-select').value = Object.keys(declensionData).find(a => gtZaehlt(declSrsKey(), a)); renderDeclensionTable(); }, () => { fill(); checkDeclensionTable(); }, 'decl'],
       ['Kasus bilden Adj.', () => openCaseAdj(), () => drill(cfDrill('adj')), 'caseadj'],
       ['Kurzform & Steigerung', () => openAdjForm(), () => drill(ADJFORM_DRILL), 'adjform'],
       ['Pronomen мой m', () => { openPronoun(); document.getElementById('pronoun-select').value = 'мой'; setPronounGender('masc'); }, () => { fill(); checkPronounTable(); }, 'pronoun'],
@@ -53,18 +53,18 @@ const { chromium } = require('playwright');
       const h0 = hdr(), d0 = day(), c0 = calls.length;
       answer(); await wait(20);
       const c = calls.slice(c0);
-      const plus = key === 'conj:future' || key === 'wordgroup' ? 0 : 1;   // Futur zählt nicht; Wortgruppen erst nach 3 verschiedenen richtigen Antworten
-      out.push({ name, ok: c.length === 1 && c[0][1] === true && c[0][0].startsWith(key) && hdr() === h0 + plus && day() === d0 + 1, info: JSON.stringify({ c, h0, h1: hdr() }) });
+      const plus = key === 'conj:future' || key === 'wordgroup' || (c[0] && !gtZaehlt(c[0][0], c[0][2])) ? 0 : 1;   // Futur zählt nicht; Wortgruppen erst nach 3 verschiedenen richtigen Antworten; Übung (4.12.) zählt nicht
+      out.push({ name, zaehlt: !!c[0] && gtZaehlt(c[0][0], c[0][2]), ok: c.length === 1 && c[0][1] === true && c[0][0].startsWith(key) && hdr() === h0 + plus && day() === d0 + 1, info: JSON.stringify({ c, h0, h1: hdr() }) });
     }
     const all = loadGrammarSrs();
-    const tot = { conj: document.getElementById('gtp-conj').textContent, verbs: Object.keys(conjugationData).length + conjPfVerben().length, noun: document.getElementById('gtp-noun').textContent, nouns: Object.keys(nounDeclensionData).length, nounT: nounTotal(), case: document.getElementById('gtp-case').textContent, prep: PREP_CASES.length + caseWordCount() };
+    const tot = { conj: document.getElementById('gtp-conj').textContent, verbs: Object.keys(conjugationData).length + conjPfVerben().length, conjZ: grammarToolSources().conjugate[1], noun: document.getElementById('gtp-noun').textContent, nouns: Object.keys(nounDeclensionData).length, nounT: nounTotal(), case: document.getElementById('gtp-case').textContent, prep: PREP_CASES.length + caseWordCount() };
     // Auswahlliste der Verben zeigt den Stand der gewählten Zeit
     setConjTense('nonpast'); openFormPicker('conj'); const pill = z => { const tr = [...document.querySelectorAll('#formpicker-body tr')].find(t => t.textContent.includes('иметь')); return tr ? tr.textContent : ''; };
     const praesens = /erledigt/.test(pill()); closeOverlay('overlay-formpicker'); setConjTense('past'); openFormPicker('conj'); const vergangen = /erledigt/.test(pill()); closeOverlay('overlay-formpicker');
     return { out, tot, praesens, vergangen, alt: !!(all.conj && all.conj['иметь']) };
   });
   r.out.forEach(x => ok(x.name + ': richtige Antwort gespeichert, Kopfzeile +1, Tagesprotokoll +1', x.ok, x.ok ? '' : x.info));
-  ok('Gesamtzahlen: Konjugieren = Verben mit Tabelle × 3 (Futur zählt nicht), Substantive je vorhandener Zahl, Präpositionen (Form bilden nur mit Satz)', r.tot.conj.endsWith('von ' + r.tot.verbs * 3 + ' gelernt') && r.tot.noun.endsWith('von ' + r.tot.nounT + ' gelernt') && r.tot.nounT === r.tot.nouns * 2 - 2 && r.tot.case.endsWith('von ' + r.tot.prep + ' gelernt'), JSON.stringify(r.tot));
+  ok('Gesamtzahlen: Konjugieren = zählende Aufgaben (je Muster 5 Verben, seit 4.12.), Substantive je vorhandener Zahl, Präpositionen (Form bilden nur mit Satz)', r.tot.conj.includes('von ' + r.tot.conjZ + ' gelernt') && r.tot.conjZ < r.tot.verbs * 3 && r.tot.noun.endsWith('von ' + r.tot.nounT + ' gelernt') && r.tot.nounT === r.tot.nouns * 2 - 2 && r.tot.case.endsWith('von ' + r.tot.prep + ' gelernt'), JSON.stringify(r.tot));
   ok('bisheriger Lernstand bleibt (gilt fürs Präsens); Verbliste zeigt den Stand der gewählten Zeit', r.alt && r.praesens && !r.vergangen, JSON.stringify([r.alt, r.praesens, r.vergangen]));
   ok('Keine JS-Fehler', errs.length === 0, errs.slice(0, 2).join(' | '));
   R.forEach(x => console.log(x[0], x[1], x[2] ? '· ' + x[2] : ''));

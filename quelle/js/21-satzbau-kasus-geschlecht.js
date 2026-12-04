@@ -1511,29 +1511,32 @@ function cfNounPool(st) {
   });
   return musterFrei(pool, 'caseform', x => 'n:' + x.join(':'));
 }
+// Klassen der Auswahl (4.12.): Lernstand-Gruppe k (0 fällig, 1 zuletzt falsch, 2 neu, 3 gelernt) – offene zählende Aufgaben
+// vor offener Übung, gelernte (zählend oder Übung) zuletzt: 0–2 zählend, 3–5 Übung, 6 gelernt
+function gtKlasse(k, zaehlt) { return k < 3 ? (zaehlt ? k : k + 3) : 6; }
 // Werkzeuge, die ihre Aufgaben zufällig bauen (Kasus bilden Adjektive, Pronomen umformen, Wortgruppen), wählen seit 13.11.
-// aus mehreren Kandidaten nach Lernstand: fällig → zuletzt falsch → neu → am längsten nicht geübt
+// aus mehreren Kandidaten nach Lernstand: fällig → zuletzt falsch → neu → am längsten nicht geübt (zählende zuerst)
 function gtBesteAufgabe(build, key, idOf, n) {
   const srs = loadGrammarSrs()[key] || {}, life = loadLifetime().g[key] || {}, now = Date.now(), seen = new Set(), k = [];
   for (let i = 0; i < (n || 14) * 3 && k.length < (n || 14); i++) { const t = build(); if (!t) continue; const id = idOf(t); if (id == null) return t; if (!seen.has(id)) { seen.add(id); k.push(t); } }
   if (!k.length) return null;
-  const klasse = t => { const id = idOf(t), e = life[id], x = srs[id]; return e && e.d && e.d < LIFE_RUNS_MAX && lifeNextDue(e) <= now ? 0 : x && !srsDone(x) ? 1 : !x ? 2 : 3; };
+  const klasse = t => { const id = idOf(t), e = life[id], x = srs[id]; return gtKlasse(e && e.d && e.d < LIFE_RUNS_MAX && lifeNextDue(e) <= now ? 0 : x && !srsDone(x) ? 1 : !x ? 2 : 3, gtZaehlt(key, id)); };
   const beste = Math.min(...k.map(klasse)), pool = k.filter(t => klasse(t) === beste);
-  if (beste === 3) pool.sort((a, b) => ((srs[idOf(a)] || {}).lastSeen || 0) - ((srs[idOf(b)] || {}).lastSeen || 0));
-  return beste === 3 ? pool[0] : pool[Math.floor(Math.random() * pool.length)];
+  if (beste === 6) pool.sort((a, b) => ((srs[idOf(a)] || {}).lastSeen || 0) - ((srs[idOf(b)] || {}).lastSeen || 0));
+  return beste === 6 ? pool[0] : pool[Math.floor(Math.random() * pool.length)];
 }
 function cfNounRound(st) { return gtLernstandRunde(cfNounPool(st), 'caseform', x => 'n:' + x.join(':'), x => x[0]); }
 // Runde nach Lernstand (12.11.): fällige, zuletzt falsche, neue, dann die am längsten nicht geübten;
 // jedes Wort (wortOf) höchstens einmal je Runde. Kasus bilden und Zahl + Substantiv.
 function gtLernstandRunde(pool, key, idOf, wortOf) {
   const srs = loadGrammarSrs()[key] || {}, life = loadLifetime().g[key] || {}, now = Date.now();
-  const g = [[], [], [], []];
+  const g = [[], [], [], [], [], [], []];
   shuffleInPlace(pool.slice()).forEach(x => {
     const id = idOf(x), e = life[id], s = srs[id];
-    g[e && e.d && e.d < LIFE_RUNS_MAX && lifeNextDue(e) <= now ? 0 : s && !srsDone(s) ? 1 : !s ? 2 : 3].push(x);
+    g[gtKlasse(e && e.d && e.d < LIFE_RUNS_MAX && lifeNextDue(e) <= now ? 0 : s && !srsDone(s) ? 1 : !s ? 2 : 3, gtZaehlt(key, id))].push(x);
   });
   const zuletzt = x => (srs[idOf(x)] || {}).lastSeen || 0;
-  g[3].sort((a, b) => zuletzt(a) - zuletzt(b));
+  g[6].sort((a, b) => zuletzt(a) - zuletzt(b));
   const runde = [], [quelle, grenze] = gtRundeQuelle(g);
   for (const x of quelle) { if (runde.length >= grenze) break; if (!runde.some(y => wortOf(y) === wortOf(x))) runde.push(x); }
   return shuffleInPlace(runde);
@@ -1598,11 +1601,14 @@ function restartCaseForm(t) {
   let task = gtRundeZwang(c.k);
   // Formen sicherer Muster auslassen (Adjektive werden zufällig gezogen); findet sich nichts anderes, gilt jede Aufgabe
   if (!task && t === 'adj') {
-    const bau = egal => { for (let i = 0; i < 60; i++) { const x = buildCaseFormTask(t); if (x && (egal || !musterGesperrt('caseadj', x.id))) return x; } return null; };
+    // zählende Formen zuerst (4.12.): solange davon welche offen sind, nur sie (findet der Zufall keine, auch andere)
+    const srs = loadGrammarSrs().caseadj || {}, offen = musterBauen().items.caseadj.some(([k, id]) => gtZaehlt(k, id) && !srsDone(srs[id]));
+    const bau = egal => { for (let i = 0; i < 60; i++) { const x = buildCaseFormTask(t); if (x && (egal || (!musterGesperrt('caseadj', x.id) && (!offen || i >= 40 || gtZaehlt('caseadj', x.id))))) return x; } return null; };
     task = gtBesteAufgabe(() => bau(false), 'caseadj', x => x.id) || bau(true);
   }
   for (let i = 0; i < 400 && !task; i++) task = buildCaseFormTask(t);
   st.current = task;
+  gtZaehltMarke('overlay-' + c.p, c.srs, task ? task.id : null);
   st.answered = false;
   st.lastCorrect = false;
   st.lastInput = '';
@@ -1907,8 +1913,9 @@ function pfTipp(val, t) {
     return '';
   }
   if (t.ego) {
-    const pr = a.match(/(?:^| )(его|её|их)(?= )/)[1];
-    if (!(' ' + v + ' ').includes(' ' + pr + ' ')) return 'его/её/их ändern sich nie, nur das Substantiv steht im Fall: ' + t.answer + '.';
+    // a und v sind schon ohne ё (её → ее)
+    const m = a.match(/(?:^| )(его|ее|их)(?= |$)/), pr = m && m[1];
+    if (pr && !(' ' + v + ' ').includes(' ' + pr + ' ')) return 'его/её/их ändern sich nie, nur das Substantiv steht im Fall: ' + t.answer + '.';
     return '';
   }
   if (t.typ === 'tonibud') {
@@ -2241,6 +2248,7 @@ function restartAdjForm() {
     + '<span class="case-hint" id="adjform-hint">' + t.rule + '</span>';
   if (input) input.placeholder = t.task.replace(/\s*\(.*$/, '').replace(/ von .*$/, '') + ' eingeben…';
   applyAdjFormHint();
+  gtZaehltMarke('overlay-adjform', 'adjform', t.id);
   document.getElementById('adjform-result').textContent = '';
   document.getElementById('adjform-score').textContent = st.done ? st.correct + ' von ' + st.done + ' richtig' : '';
   gtRundeAnzeige('adjform');
@@ -2429,6 +2437,7 @@ function renderGenderQuestion() {
   document.getElementById('gender-result').textContent = '';
   const item = st.queue[st.index];
   gtSetDone('overlay-gender', !item);
+  gtZaehltMarke('overlay-gender', 'gender', item ? item.id : null);
   if (!item) {
     qEl.innerHTML = gtRoundEndHtml(st.correct, st.queue.length, (st.fehler || []).map(x => ({ frage: '<span lang="ru">' + htmlEsc(x.ru) + '</span> (' + htmlEsc(x.de) + ')', loesung: x.g === 'pl' ? 'nur Plural' : x.g + ' – ' + GENDER_NAME[x.g] })), 'gender', 'repeatGenderErrors()', 'restartGender()', gtFehlerGruppen(st.fehler || [], x => ({ m: 'männlich', f: 'weiblich', n: 'sächlich', pl: 'nur Plural' })[x.g] || x.g));
     optEl.innerHTML = '';

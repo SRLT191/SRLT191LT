@@ -65,8 +65,10 @@ const fs = require('fs');
   // Wortlisten der Muster und Wortgruppen überstehen das Zusammenführen (13.11.)
   await check('„Muster sicher“ und Wortgruppen-Wörter bleiben beim Abgleich erhalten', () => ev(() => {
     const hart = Object.keys(declensionData).filter(a => declensionData[a].typeLabel === 'hart'), mid = 'ca|hart|fem|Gen.';
-    for (let i = 0; i < 10; i++) progressMark('caseadj', 'a:' + hart[i] + ':fem:Gen.', true);
-    const g = loadGrammarSrs(); (g.wordgroup = g.wordgroup || {})['x:y'] = { correct: 3, wrong: 0, box: 3, lastSeen: Date.now(), w: ['a', 'b', 'c'] }; saveGrammarSrs(); flushSaves();
+    // seit 4.12.: sicher = die zählenden Aufgaben des Musters gelernt; die alte Wortliste „muster“ bleibt als Speicher erhalten
+    (musterBauen().aufgaben[mid] || []).forEach(([k, id]) => progressMark(k, id, true));
+    const g = loadGrammarSrs(); g.muster = g.muster || {}; g.muster[mid] = { correct: 10, wrong: 0, box: 5, lastSeen: Date.now(), w: hart.slice(0, 10) };
+    (g.wordgroup = g.wordgroup || {})['x:y'] = { correct: 3, wrong: 0, box: 3, lastSeen: Date.now(), w: ['a', 'b', 'c'] }; saveGrammarSrs(); flushSaves();
     const vor = musterSicher(mid), data = {}; BACKUP_KEYS.forEach(k => { const v = localStorage.getItem(k); if (v !== null) data[k] = v; });
     mergeAllFromBackup(data);                                                    // erster Abgleich bringt die Einträge in die Normalform
     const data2 = {}; BACKUP_KEYS.forEach(k => { const v = localStorage.getItem(k); if (v !== null) data2[k] = v; });

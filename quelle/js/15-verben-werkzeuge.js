@@ -528,13 +528,18 @@ function progressSeen(toolKey, id) {
 // wählt das nächste Item ohne Zeitabstände:
 //   1. nie gesehene  2. offene (gesehen, aber noch nie richtig; am längsten nicht geübte zuerst)
 //   3. sind alle erledigt, die am längsten nicht geübten, damit das Werkzeug weiter Aufgaben hat
+// Zählende Aufgaben zuerst (4.12.): nie gesehene, dann offene zählende vor jeder Übung (gtZaehlt)
 function progressNext(toolKey, allItems, currentId) {
   const all = loadGrammarSrs();
   const map = all[toolKey] || {};
   const unseen = allItems.filter(x => !map[x]);
   const byAge = list => list.slice().sort((a, b) => (map[a].lastSeen || 0) - (map[b].lastSeen || 0));
+  const zaehl = allItems.filter(x => gtZaehlt(toolKey, x));
+  const zNeu = zaehl.filter(x => !map[x]), zOffen = zaehl.filter(x => map[x] && !srsDone(map[x]));
   let pool;
-  if (unseen.length) pool = unseen;
+  if (zNeu.length) pool = zNeu;
+  else if (zOffen.length) { const src = byAge(zOffen); pool = src.slice(0, Math.max(1, Math.ceil(src.length * 0.2))); }
+  else if (unseen.length) pool = unseen;
   else {
     const open = allItems.filter(x => !srsDone(map[x]));
     const src = byAge(open.length ? open : allItems);
@@ -998,6 +1003,7 @@ function renderConjugationTable() {
   gtTableReset('#conj-grid');
   const inf = document.getElementById('conj-verb-select').value || Object.keys(conjugationData)[0];
   refreshFormPicker('conj');
+  gtZaehltMarke('overlay-conjugate', conjSrsKey(), conjId(inf));
   const grid = document.getElementById('conj-grid');
   const noteEl = document.getElementById('conj-note');
   // Verb ohne hinterlegte Tabelle: lieber ehrlich leer lassen als Formen raten.
@@ -1164,9 +1170,15 @@ function nextConjugationVerb() {
   const opts = [...sel.options].map(o => o.value);
   if (!opts.length) return;
   const i = opts.indexOf(sel.value);
-  // Verben überspringen, deren Muster in dieser Zeit sicher ist (von Hand bleiben sie wählbar)
+  // Übung überspringen (von Hand bleibt jedes Verb wählbar): solange zählende Verben dieser Zeit offen sind, alle Übungsverben (4.12.),
+  // sonst die Übung sicherer Muster
   let j = 1;
-  if (!conjState.mixed && conjState.aspect !== 'pf') while (j < opts.length && musterGesperrt(conjSrsKey(), opts[(i + j) % opts.length])) j++;
+  if (!conjState.mixed && conjState.aspect !== 'pf') {
+    const k = conjSrsKey(), map = loadGrammarSrs()[k] || {}, id = v => conjId(v);
+    const offen = opts.some(v => gtZaehlt(k, id(v)) && !srsDone(map[id(v)]));
+    const weg = v => offen ? !gtZaehlt(k, id(v)) : musterGesperrt(k, id(v));
+    while (j < opts.length && weg(opts[(i + j) % opts.length])) j++;
+  }
   sel.value = opts[(i + j) % opts.length];
   saveToolSettings();
   if (conjState.mixed) { setConjTense(conjMixedTense(sel.value), true); return; }

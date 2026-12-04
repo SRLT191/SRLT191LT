@@ -28,7 +28,7 @@ function homeGrammarTools() {
   Object.keys(src).forEach(t => {
     let due = 0; const hard = [];
     src[t][0].forEach(k => Object.entries(g[k] || {}).forEach(([id, e]) => {
-      if (e && e.d > 0 && e.d < LIFE_RUNS_MAX && now >= lifeNextDue(e) && !musterGesperrt(k, id)) due++;
+      if (e && e.d > 0 && e.d < LIFE_RUNS_MAX && now >= lifeNextDue(e) && gtZaehlt(k, id) && (!src[t][4] || !musterGesperrt(k, id))) due++;
       const f = lifeFehler(e); if (e && f >= 2 && (e.d || 0) < LIFE_RUNS_MAX) hard.push({ t, id, f });
     }));
     out[t] = { due, hard };
@@ -157,13 +157,13 @@ const GRAMMAR_CAT_LABEL = { verb: 'Verben', noun: 'Substantive', adj: 'Adjektive
 function grammarToolSources() {
   const aspN = Object.keys(aspectPairs()).length;
   return {
-    conjugate: [CONJ_SRS_KEYS, conjTotal(), null, null, () => musterBauen().items.conjugate], aspect: [['aspect:fwd', 'aspect:back'], aspN * 2],
+    conjugate: musterQuelle('conjugate', CONJ_SRS_KEYS), aspect: [['aspect:fwd', 'aspect:back'], aspN * 2],
     motion: [['motion:fwd', 'motion:back', 'motion:quiz', 'motion:prefix'], motionPairKeys().length * 2 + MOTION_QUIZ.length + MOTION_PREFIX.length],
-    transform: [['transform'], transformTotal(), null, null, () => musterBauen().items.transform], rektion: [['rektion'], rektionTotal(), null, rektionEinheit],
-    noun: [['noun', 'noun:pl'], nounTotal()], caseform: [['caseform'], caseFormTotal('noun'), cfZaehlt, null, () => musterBauen().items.caseform],
-    numnoun: [['numnoun'], numNounNouns().length * 3, nnZaehlt], gender: [['gender'], genderTotal(), genderZaehlt],
-    decline: [DECL_SRS_KEYS, Object.keys(declensionData).length * DECL_SRS_KEYS.length, null, null, () => musterBauen().items.decline],
-    caseadj: [['caseadj'], caseFormTotal('adj'), caZaehlt, null, () => musterBauen().items.caseadj], adjform: [['adjform'], adjFormTotal(), null, null, () => musterBauen().items.adjform],
+    transform: musterQuelle('transform', ['transform']), rektion: [['rektion'], rektionTotal(), null, rektionEinheit],
+    noun: [['noun', 'noun:pl'], nounTotal()], caseform: musterQuelle('caseform', ['caseform'], cfZaehlt),
+    numnoun: [['numnoun'], numNounNouns().length * 2 + nnElfZaehlend().size, nnZaehlt, null, null, numNounNouns().length - nnElfZaehlend().size], gender: [['gender'], genderTotal(), genderZaehlt],
+    decline: musterQuelle('decline', DECL_SRS_KEYS),
+    caseadj: musterQuelle('caseadj', ['caseadj'], caZaehlt), adjform: musterQuelle('adjform', ['adjform']),
     pronoun: [PRONOUN_SRS_KEYS, pronounTotal()], pronform: [['pronform'], pronFormTotal()], ni: [['ni'], niTotal()], datum: [['datum'], duTotal()],
     casedrill: [['case', 'case:word'], PREP_CASES.length + caseWordCount()], wordgroup: [['wordgroup'], 12 + 6 + 14 + 3, wgZaehlt],
     sentencebuild: [Object.keys(loadLifetime().g || {}).filter(k => k.startsWith('sb:')), SB_ITEMS.length],
@@ -171,13 +171,13 @@ function grammarToolSources() {
 }
 // Stand Grammatik (9.11.): Balken und Prozent als Durchschnitt der Werkzeuge – jedes Werkzeug zählt gleich viel,
 // sonst bestimmen die Werkzeuge mit Tausenden Einzelformen (Kasus bilden) das Bild; die Zahlen bleiben echte Anzahlen
-// ── „Muster sitzt“ (12.11.) ──────────────────────────────────────
-// Regelmäßige Formen gehören zu einem Muster (z. B. hartes Adjektiv · weiblich · Genitiv). Hat man ein Muster mit
-// 10 verschiedenen Wörtern richtig (bei kleineren Mustern: mit allen), gilt es als sicher: seine übrigen Formen zählen
-// als gelernt und werden nicht mehr gefragt. Ein Fehler öffnet es wieder (3 weitere richtige Wörter nötig). Ein sicheres
-// Muster kommt in den üblichen Abständen (Stufen bis 5) mit einzelnen Aufgaben zurück. Sonderfälle zählen einzeln.
-// Speicher: Übungsstand „muster“ { Muster: { w: [Wörter], … } }, Stufen im Gesamtstand unter „muster“ (ohne Tageszählung).
-const MUSTER_NEED = 10, MUSTER_KEY = 'muster';
+// ── Muster: zählende Aufgaben und Übung (4.12., vorher „Muster sitzt“ vom 12.11.) ──────────────
+// Regelmäßige Formen gehören zu einem Muster (z. B. hartes Adjektiv · weiblich · Genitiv). Je Muster zählen fest
+// MUSTER_NEED Wörter für den Fortschritt (zuerst die niedrigste Stufe, dann die Reihenfolge im Wortschatz); die übrigen
+// Wörter sind „Übung“: Sie zählen nicht, stehen nicht im „von Y“ und kommen erst dran, wenn die zählenden gelernt sind.
+// Ein Muster ist sicher, wenn seine zählenden Aufgaben gelernt sind; seine Übung bleibt dann aus, außer mit dem Schalter
+// „auch sichere Muster“. Sonderfälle zählen einzeln. Der alte Speicher „muster“ bleibt erhalten, wird aber nicht mehr gelesen.
+const MUSTER_NEED = 5, MUSTER_KEY = 'muster';
 const musterState = { alle: false, zuletzt: {} };   // alle: auch sichere Muster üben
 const MUSTER_TOOLS = { ca: 'caseadj', cf: 'caseform', tf: 'transform', cj: 'conjugate', dc: 'decline', af: 'adjform' };
 let musterDaten = null;
@@ -252,40 +252,87 @@ function musterBauen() {
     add('adjform', 'adjform', x.id, mid, x.adj);
   });
   const need = {}; Object.keys(woerter).forEach(m => { need[m] = Math.min(MUSTER_NEED, woerter[m].size); });
-  musterDaten = { items, von, wort, need, anzahl: Object.fromEntries(Object.entries(woerter).map(([m, w]) => [m, w.size])) };
+  // zählende Wörter je Muster: niedrigste Stufe zuerst, dann Reihenfolge im Wortschatz, dann alphabetisch
+  const rang = musterRang(), r = w => rang.has(w) ? rang.get(w) : 9e9;
+  const zaehlt = {};
+  Object.entries(woerter).forEach(([m, ws]) => { zaehlt[m] = new Set([...ws].sort((a, b) => r(a) - r(b) || a.localeCompare(b, 'ru')).slice(0, need[m])); });
+  const aufgaben = {};   // Muster → zählende Aufgaben [Schlüssel, Kennung]
+  von.forEach((m, kid) => { if (zaehlt[m].has(wort.get(kid))) (aufgaben[m] = aufgaben[m] || []).push(kid.split('\u0001')); });
+  musterDaten = { items, von, wort, need, zaehlt, aufgaben, anzahl: Object.fromEntries(Object.entries(woerter).map(([m, w]) => [m, w.size])) };
   return musterDaten;
 }
 function musterOf(key, id) { return musterBauen().von.get(key + '\u0001' + id) || null; }
+// Rang eines Wortes: Stufe (A1 zuerst) × 100000 + Stelle im Wortschatz; beide Hälften einer Paarkarte
+function musterRang() {
+  const m = new Map(); let i = 0;
+  Object.keys(vocab).forEach(cat => { const c = vocab[cat]; [...(c.blocks || []).flat(), ...(c.newBlock || [])].forEach(w => {
+    const l = LEVELS.indexOf(WORD_LEVEL.get(w.ru)), rr = (l < 0 ? LEVELS.length : l) * 100000 + (i++);
+    w.ru.split(' / ').forEach(h => { if (!m.has(h) || m.get(h) > rr) m.set(h, rr); });
+  }); });
+  return m;
+}
+// Quelle eines Musterwerkzeugs: nur die zählenden Aufgaben; s[5] = Zahl der Übungsaufgaben
+function musterQuelle(tool, keys, filter) {
+  const D = musterBauen(), alle = D.items[tool], z = alle.filter(([k, id]) => gtZaehlt(k, id));
+  return [keys, z.length, filter || null, null, () => z, alle.length - z.length];
+}
+// zählt diese Aufgabe für den Fortschritt? (Übung: weiteres Wort eines Musters, 11–14 bei Zahl + Substantiv, Regelfall beim Geschlecht)
+function gtZaehlt(key, id) {
+  if (id == null) return true;
+  if (key === 'numnoun') return nnZaehlt(id);
+  if (key === 'gender') return genderZaehlt(id);
+  const D = musterBauen(), kid = key + '\u0001' + id, mid = D.von.get(kid);
+  return !mid || D.zaehlt[mid].has(D.wort.get(kid));
+}
+// Muster sicher: alle zählenden Aufgaben gelernt
 function musterSicher(mid) {
   if (!mid) return false;
-  const e = (loadGrammarSrs()[MUSTER_KEY] || {})[mid];
-  return !!e && Array.isArray(e.w) && e.w.length >= musterBauen().need[mid];
+  const all = loadGrammarSrs(), a = musterBauen().aufgaben[mid] || [];
+  return a.length > 0 && a.every(([k, id]) => srsDone((all[k] || {})[id]));
 }
-function musterFaellig(mid) {
-  const e = ((loadLifetime().g || {})[MUSTER_KEY] || {})[mid];
-  return !!e && (e.d || 0) < LIFE_RUNS_MAX && Date.now() >= lifeNextDue(e);
-}
-// wird diese Aufgabe gerade ausgelassen? (Muster sicher, nicht zur Wiederholung fällig, Schalter aus)
+// wird diese Aufgabe gerade ausgelassen? (Übung eines sicheren Musters, Schalter „auch sichere Muster“ aus)
 function musterGesperrt(key, id) {
   if (musterState.alle) return false;
   const mid = musterOf(key, id);
-  return !!mid && musterSicher(mid) && !musterFaellig(mid);
+  return !!mid && !gtZaehlt(key, id) && musterSicher(mid);
 }
 function musterFrei(liste, key, idOf) { const f = liste.filter(x => !musterGesperrt(key, idOf(x))); return f.length ? f : liste; }
-// nach jeder gewerteten Antwort (aus progressMark)
-function musterNote(key, id, ok) {
-  const D = musterBauen(), mid = D.von.get(key + '\u0001' + id); if (!mid) return;
-  const all = loadGrammarSrs(), m = all[MUSTER_KEY] || (all[MUSTER_KEY] = {});
-  const e = m[mid] || (m[mid] = { correct: 0, wrong: 0, box: 0, w: [] });
-  if (!Array.isArray(e.w)) e.w = [];
-  const need = D.need[mid], war = e.w.length >= need, w = D.wort.get(key + '\u0001' + id);
-  if (ok) { e.correct++; e.box = Math.min(GRAMMAR_SRS_MAX_BOX, e.box + 1); if (!e.w.includes(w) && e.w.length < need) e.w.push(w); }
-  else { e.wrong++; e.box = 0; if (war) e.w = e.w.slice(0, Math.max(0, need - 3)); }
-  e.lastSeen = Date.now();
-  const g = loadLifetime().g, lm = g[MUSTER_KEY] || (g[MUSTER_KEY] = {});
-  if (war || e.w.length >= need) lifeNote(lm, mid, ok, e.box, true);
-  musterState.zuletzt[mid.split('|')[0]] = mid;
-  saveGrammarSrs();
+// nach jeder gewerteten Antwort (aus progressMark): nur noch „zuletzt geübtes Muster“ für das Abzeichen
+function musterNote(key, id) {
+  const mid = musterOf(key, id); if (mid) musterState.zuletzt[mid.split('|')[0]] = mid;
+}
+// lesbarer Name eines Musters („hart · weiblich · Genitiv“)
+const MUSTER_WORT = { masc: 'männlich', fem: 'weiblich', neut: 'sächlich', plural: 'Plural', sg: 'Singular', pl: 'Plural' };
+function musterName(mid) { return mid.split('|').slice(1).map(x => MUSTER_WORT[x] || x).join(' · '); }
+// Grund für das Kennzeichen „zählt“ / „Übung“
+function gtZaehltGrund(key, id, z) {
+  const UEB = ' Übung kommt erst dran, wenn die zählenden Aufgaben gelernt sind.';
+  if (key === 'numnoun') return z ? 'Zählt für den Fortschritt.' : 'Übung – zählt nicht: 11–14 hat dieselbe Antwort wie 5–0 (Genitiv Plural) und zählt nur bei ' + nnElfZaehlend().size + ' Wörtern (' + [...nnElfZaehlend()].join(', ') + ').' + UEB;
+  if (key === 'gender') return z ? 'Zählt für den Fortschritt.' : 'Übung – zählt nicht: Regelfall, die Endung zeigt das Geschlecht.';
+  const mid = musterOf(key, id);
+  if (!mid) return 'Zählt für den Fortschritt: Sonderfall, zählt einzeln.';
+  const D = musterBauen(), liste = [...D.zaehlt[mid]].join(', ');
+  return z ? 'Zählt für den Fortschritt: eines der ' + D.need[mid] + ' Wörter, mit denen das Muster „' + musterName(mid) + '“ zählt (' + liste + ').'
+    : 'Übung – zählt nicht: Das Muster „' + musterName(mid) + '“ zählt mit ' + D.need[mid] + ' Wörtern (' + liste + '); weitere Wörter mit derselben Bildung sind Übung.' + UEB;
+}
+// Kennzeichen unter der Aufgabe (nur in Werkzeugen mit Übung)
+function gtZaehltMarke(panelId, key, id) {
+  const panel = document.getElementById(panelId); if (!panel) return;
+  // ohne Layout abzufragen (getClientRects würde hier Übergänge der Seitenleiste auslösen): erste Aufgabe ohne versteckten Vorfahren
+  const sichtbar = x => { for (let e = x; e && e !== panel; e = e.parentElement) if (e.style && e.style.display === 'none') return false; return true; };
+  const task = [...panel.querySelectorAll('.gt-task')].find(sichtbar) || panel.querySelector('.gt-task'); if (!task) return;
+  let m = panel.querySelector('.gt-zaehlt-marke');
+  if (!m || m.parentElement.previousElementSibling !== task) {
+    if (m) m.parentElement.remove();
+    task.insertAdjacentHTML('afterend', '<div class="gt-zaehlt-zeile"><span class="gt-zaehlt-marke" tabindex="0"></span></div>');
+    m = panel.querySelector('.gt-zaehlt-marke');
+  }
+  m.parentElement.hidden = id == null;
+  if (id == null) return;
+  const z = gtZaehlt(key, id);
+  m.textContent = z ? 'zählt' : 'Übung';
+  m.classList.toggle('uebung', !z);
+  m.title = gtZaehltGrund(key, id, z);
 }
 function toggleMusterAlle() {
   musterState.alle = !musterState.alle; saveToolSettings(); musterSync();
@@ -336,9 +383,9 @@ function musterSync() {
     if (!zeile) { const anker = panel.querySelector('.grammar-panel-progress'); if (!anker) return; anker.insertAdjacentHTML('afterend', '<span class="gt-muster"></span>'); zeile = panel.querySelector('.gt-muster'); }
     const mids = Object.keys(D.need).filter(m => m.startsWith(kz + '|') && D.anzahl[m] >= 2);
     const sicher = mids.filter(musterSicher).length, z = musterState.zuletzt[kz];
-    const stand = z && D.anzahl[z] >= 2 ? ' · zuletzt geübt: ' + z.split('|').slice(1).map(x => ({ masc: 'männlich', fem: 'weiblich', neut: 'sächlich', plural: 'Plural', sg: 'Singular', pl: 'Plural' })[x] || x).join(' · ') + ' ' + Math.min(((srs[z] || {}).w || []).length, D.need[z]) + '/' + D.need[z] : '';
+    const stand = z && D.anzahl[z] >= 2 ? 'Zuletzt geübt: ' + musterName(z) + ' – zählt mit ' + [...D.zaehlt[z]].join(', ') + '. ' : '';
     zeile.textContent = mids.length ? 'Muster ' + sicher + '/' + mids.length : '';
-    zeile.title = (stand ? stand.replace(/^ · /, '').replace(/^z/, 'Z') + '. ' : '') + 'Ein Muster ist sicher, wenn du es mit ' + MUSTER_NEED + ' verschiedenen Wörtern richtig hattest (kleinere Muster: mit allen). Seine übrigen Formen zählen dann als gelernt und werden nur noch zur Wiederholung gefragt.';
+    zeile.title = stand + 'Je Muster zählen ' + MUSTER_NEED + ' Wörter für den Fortschritt (kleinere Muster: alle); ein Muster ist sicher, wenn diese gelernt sind. Weitere Wörter mit derselben Bildung sind Übung: Sie zählen nicht und kommen erst dran, wenn die zählenden gelernt sind – bei sicheren Mustern nur mit dem Schalter „auch sichere Muster“.';
   });
 }
 // Einträge eines Werkzeugs im Lernstand. s[4]: optionale Liste aller Aufgaben [Schlüssel, Kennung] (Werkzeuge mit Mustern). s[2]: optionaler Filter (id, Eintrag), z. B. Geschlecht ohne Regelfälle;
@@ -346,13 +393,8 @@ function musterSync() {
 function srcEntries(s, g) {
   const out = []; if (!s) return out;
   if (s[4]) {
-    // Aufgaben eines sicheren Musters übernehmen die Stufe des Musters, wenn sie selbst keine höhere haben
-    const gm = g[MUSTER_KEY] || {};
-    s[4]().forEach(([k, id]) => {
-      const e = (g[k] || {})[id], mid = musterOf(k, id), pe = mid && musterSicher(mid) ? gm[mid] : null;
-      const x = pe && (!e || (pe.d || 0) > (e.d || 0)) ? pe : e;
-      if (x) out.push(x);
-    });
+    // nur die zählenden Aufgaben (4.12.)
+    s[4]().forEach(([k, id]) => { const e = (g[k] || {})[id]; if (e) out.push(e); });
     return out;
   }
   const je = {};
@@ -366,17 +408,28 @@ function srcEntries(s, g) {
 }
 // „X von Y gelernt“ eines Werkzeugs aus dem Übungsstand – mit Filter und Einheit der Quelle (12.11.)
 function srcGelernt(s, all) {
-  if (s[4]) return s[4]().filter(([k, id]) => srsDone((all[k] || {})[id]) || musterSicher(musterOf(k, id))).length + ' von ' + s[1] + ' gelernt';
+  const uebung = s[5] ? ' · +' + s[5] + ' Übung' : '';
+  if (s[4]) return s[4]().filter(([k, id]) => srsDone((all[k] || {})[id])).length + ' von ' + s[1] + ' gelernt' + uebung;
   const units = new Set(); let n = 0;
   s[0].forEach(k => Object.entries(all[k] || {}).forEach(([id, e]) => {
     if (!srsDone(e) || (s[2] && !s[2](id, e))) return;
     if (s[3]) units.add(s[3](id)); else n++;
   }));
-  return (n + units.size) + ' von ' + s[1] + ' gelernt';
+  return (n + units.size) + ' von ' + s[1] + ' gelernt' + uebung;
 }
 // Zählregeln (Prüfung 12.11.)
 function rektionEinheit(id) { if (!id.startsWith('f:')) return id; const v = RK_VERBS.map(rkVerbId).filter(v => id.startsWith('f:' + v + ':')).sort((a, b) => b.length - a.length)[0]; return v ? 'f:' + v : id; }
-function nnZaehlt(id) { return !id.endsWith(':' + NN_WHY.r1); }            // „1 стол → стол“ ist das Wort selbst
+// „1 стол → стол“ ist das Wort selbst; 11–14 hat dieselbe Antwort wie 5–0 und zählt nur bei 5 Wörtern (4.12.)
+function nnZaehlt(id) {
+  if (id.endsWith(':' + NN_WHY.r1)) return false;
+  return !id.endsWith(':' + NN_WHY.r11) || nnElfZaehlend().has(id.slice(0, -(NN_WHY.r11.length + 1)));
+}
+let nnElfCache = null;
+function nnElfZaehlend() {
+  if (nnElfCache) return nnElfCache;
+  const rang = musterRang(), r = w => rang.has(w) ? rang.get(w) : 9e9;
+  return (nnElfCache = new Set(numNounNouns().slice().sort((a, b) => r(a) - r(b) || a.localeCompare(b, 'ru')).slice(0, MUSTER_NEED)));
+}
 function caZaehlt(id) { return !/^a:[^:]+:masc:(Nom\.|Akk\.)$/.test(id); }   // Nom. m und Akk. m (Ding) sind die Grundform
 // Wortgruppen: eine Kategorie gilt erst nach 3 richtigen Antworten mit verschiedenen Wörtern als gelernt
 function wgZaehlt(id, e) { return !!e && (Array.isArray(e.w) ? e.w.length : (e.correct != null ? e.correct : e.c) || 0) >= 3; }
