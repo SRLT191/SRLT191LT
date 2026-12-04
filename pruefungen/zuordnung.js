@@ -21,7 +21,7 @@ const DATEN = ['vollstaendigkeit', 'transliteration', 'sperrliste', 'zahlen', 'v
 // Beim Anlegen eines neuen Teils oder einer neuen Prüfung hier eintragen, wenn der Name nicht schon passt.
 const BEREICHE = {
   'lernstand-speichern': ['speicher', 'sicherung', 'zuruecksetzen', 'lernstand', 'lernlogik', 'wiederholung'],
-  'startseite': ['startseite', 'heute', 'oft-falsch', 'fehlerzaehler'],
+  'startseite': ['startseite', 'heute', 'oft-falsch', 'fehlerzaehler', 'zaehlende-aufgaben', 'lernstand-zaehlung'],
   'github-auswahl': ['github', 'mehrfachauswahl'],
   'daten-beispielsaetze': ['saetze', 'redewendungen', 'beispielsatz'],
   'kategorien-bloecke': ['bloecke', 'kategorien', 'karte-seitenleiste', 'zusammengelegte'],

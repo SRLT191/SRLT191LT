@@ -647,6 +647,7 @@ function restartNumNoun() {
     '<span class="conj-dots cf-dots" id="numnoun-dots"></span>';
   document.getElementById('numnoun-pre').textContent = task.fall ? task.praep + ' ' + (task.n === 'оба' ? 'оба/обе' : task.n) + ' →' : task.n + (task.schreiben ? ' →' : '');
   nnDots(task);
+  gtZaehltMarke('overlay-numnoun', NUMNOUN_DRILL.srs(task), NUMNOUN_DRILL.id(task));
   document.getElementById('numnoun-result').textContent = '';
   document.getElementById('numnoun-score').textContent =
     st.done ? st.correct + ' von ' + st.done + ' richtig' : '';

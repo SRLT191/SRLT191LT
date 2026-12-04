@@ -478,15 +478,16 @@ function transformRoundPick(pool, now) {
   const t0 = now || Date.now();
   const gruppe = t => {
     const id = transformUnitId(t), k = transformSrsKey(t), e = (lifeAlle[k] || {})[id], s = (alle[k] || {})[id];
-    if (e && e.d && e.d < LIFE_RUNS_MAX && lifeNextDue(e) <= t0) return 0;
-    if (s && !srsDone(s)) return 1;
-    if (!s) return 2;
-    return 3;
+    const z = gtZaehlt(k, id);   // zählende Aufgaben zuerst (4.12.)
+    if (e && e.d && e.d < LIFE_RUNS_MAX && lifeNextDue(e) <= t0) return gtKlasse(0, z);
+    if (s && !srsDone(s)) return gtKlasse(1, z);
+    if (!s) return gtKlasse(2, z);
+    return 6;
   };
-  const g = [[], [], [], []];
+  const g = [[], [], [], [], [], [], []];
   shuffleInPlace(pool.slice()).forEach(t => g[gruppe(t)].push(t));
   const zuletzt = t => ((alle[transformSrsKey(t)] || {})[transformUnitId(t)] || {}).lastSeen || 0;
-  g[3].sort((a, b) => zuletzt(a) - zuletzt(b));
+  g[6].sort((a, b) => zuletzt(a) - zuletzt(b));
   // bei „Alle“ höchstens zwei Futur-Aufgaben je Runde (буду + Infinitiv ist immer gleich gebaut)
   const runde = []; let futur = 0;
   const [quelle, grenze] = gtRundeQuelle(g);
@@ -560,6 +561,7 @@ function renderTransform() {
   transformState.lastInput = '';
   const item = transformState.queue[transformState.index];
   const input = document.getElementById('transform-input');
+  if (item) gtZaehltMarke('overlay-transform', transformSrsKey(item), transformUnitId(item));
   transformState.answered = false;
   input.value = '';
   input.className = 'conj-input';

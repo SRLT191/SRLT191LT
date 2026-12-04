@@ -21,7 +21,7 @@ const { chromium } = require('playwright');
     const erw = items.filter(t => t.kind === 'past').length + items.filter(t => t.kind === 'imperative').length + items.filter(t => t.task === 'vollendet (Futur)').length + new Set(items.filter(t => t.task === 'vollendet (Vergangenheit)').map(t => t.inf)).size + new Set(items.filter(t => t.kind === 'konj').map(t => t.inf)).size + items.filter(t => ['gerund', 'part', 'passiv'].includes(t.kind)).length;
     out.total = [transformTotal(), erw, items.length, kinds];
     setAppView('grammar'); setTransformScope('all'); openTransform(); updateGrammarTileProgress();
-    out.hdr = document.getElementById('gtp-transform').textContent;
+    out.hdr = document.getElementById('gtp-transform').textContent; out.S = [grammarToolSources().transform[1], grammarToolSources().transform[5]];
     // Runde „Alle“: höchstens 2× Futur; je Verb höchstens eine Vergangenheitsaufgabe
     let maxFut = 0, doppelt = 0; for (let i = 0; i < 30; i++) { restartTransform(); const q = transformState.queue; maxFut = Math.max(maxFut, q.filter(t => t.kind === 'future').length); const u = q.map(transformUnitId); if (new Set(u).size !== u.length) doppelt++; }
     out.runde = [maxFut, doppelt];
@@ -58,7 +58,7 @@ const { chromium } = require('playwright');
     return out;
   });
   ok('alte Einträge übertragen: Vergangenheit je Verb (zusammengeführt), Futur unter eigenem Schlüssel', r.mig.past && r.mig.past.correct === 1 && r.mig.past.wrong === 1 && r.mig.alt.length === 0 && r.mig.fut.length === 1 && r.mig.imp && r.mig.life.includes('past:делать') && r.mig.lifeFut.length === 1, JSON.stringify(r.mig));
-  ok('Gesamtzahl: Vergangenheit je Form (12.11.) + Imperativ + vollendet (Futur je Person, Vergangenheit je Verb) + Konjunktiv je Verb + Adverbialpartizip, Partizip, Passiv, ohne Futur', r.total[0] === r.total[1] && r.hdr === '2 von ' + r.total[0] + ' gelernt', JSON.stringify(r.total) + ' ' + r.hdr);
+  ok('Gesamtzahl (seit 4.12. zählende + Übung): Vergangenheit je Form (12.11.) + Imperativ + vollendet (Futur je Person, Vergangenheit je Verb) + Konjunktiv je Verb + Adverbialpartizip, Partizip, Passiv, ohne Futur', r.total[0] === r.total[1] && r.S[0] + r.S[1] === r.total[0] && new RegExp('^\\d von ' + r.S[0] + ' gelernt · \\+' + r.S[1] + ' Übung$').test(r.hdr), JSON.stringify(r.total) + ' ' + r.hdr);
   ok('Runde „Alle“: höchstens 2 Futur-Aufgaben, keine Einheit doppelt; Vergangenheit je Verb eine Aufgabe je Runde', r.runde[0] <= 2 && r.runde[1] === 0 && r.pastPool[0] === r.pastPool[1], JSON.stringify([r.runde, r.pastPool]));
   ok('Ausgangsform mit Person („он …“)', r.from === r.tFrom && /^он /.test(r.from), JSON.stringify([r.from, r.tFrom]));
   ok('„он“ statt „он / она / оно“ in Lücke und Platzhalter', r.gap === 'он' && /für он$/.test(r.ph), JSON.stringify([r.gap, r.ph]));

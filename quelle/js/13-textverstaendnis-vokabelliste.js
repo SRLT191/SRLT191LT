@@ -793,6 +793,17 @@ const GTP_CHIP = {
   'gtp-caseadj': 'caseadj', 'gtp-adjform': 'adjform', 'gtp-pronoun': 'pronoun', 'gtp-pronform': 'pronform', 'gtp-ni': 'ni', 'gtp-datum': 'datum', 'gtp-case': 'casedrill',
   'gtp-wordgroup': 'wordgroup', 'gtp-sentencebuild': 'sentencebuild',
 };
+// Kopfzeile „X von Y gelernt · +Z Übung“ (4.12.): Erklärung im Tooltip
+const GT_UEBUNG_KOPF = { 'gtp-conj': 'conjugate', 'gtp-decl': 'decline', 'gtp-transform': 'transform', 'gtp-caseform': 'caseform', 'gtp-caseadj': 'caseadj', 'gtp-adjform': 'adjform', 'gtp-numnoun': 'numnoun' };
+function gtUebungTitel(src) {
+  Object.entries(GT_UEBUNG_KOPF).forEach(([gtp, t]) => {
+    const el = document.getElementById(gtp), s = src[t]; if (!el || !s) return;
+    el.title = (el.title ? el.title + '\n' : '') + 'Gezählt werden ' + s[1] + ' Aufgaben'
+      + (t === 'numnoun' ? ': je Wort 2–4 und 5–0; 11–14 hat dieselbe Antwort wie 5–0 und zählt nur bei ' + MUSTER_NEED + ' Wörtern.'
+        : ': je Muster ' + MUSTER_NEED + ' Wörter und alle Sonderfälle.')
+      + (s[5] ? ' Dazu ' + s[5] + ' Übungsaufgaben – sie zählen nicht und kommen erst dran, wenn die zählenden gelernt sind. Unter jeder Aufgabe steht „zählt“ oder „Übung“.' : '');
+  });
+}
 function updateGrammarTileProgress(store, sink) {
   const all = store || loadGrammarSrs();
   const learned = (toolKey, total) => {
@@ -851,8 +862,9 @@ function updateGrammarTileProgress(store, sink) {
     updateGrammarTileProgress(lifetimeAsSrs(), ever);
     Object.entries(ever).forEach(([id, t]) => {
       const el = document.getElementById(id);
-      if (el) el.title = 'Aktuell mindestens einmal richtig · Gesamtstand: ' + t.replace('gelernt', 'schon einmal gelernt');
+      if (el) el.title = 'Aktuell mindestens einmal richtig · Gesamtstand: ' + t.replace(' · +', ' (+').replace(/ Übung$/, ' Übung)').replace('gelernt', 'schon einmal gelernt');
     });
+    gtUebungTitel(src);
   }
 }
 

@@ -115,6 +115,7 @@ function renderDeclensionTable() {
   gtTableReset('#decl-grid');
   const adj = document.getElementById('decl-adj-select').value || Object.keys(declensionData)[0];
   refreshFormPicker('decl');
+  gtZaehltMarke('overlay-decline', declSrsKey(), adj);
   const data = declensionData[adj];
   document.getElementById('decl-de-hint').innerHTML = '<b lang="ru">' + adj + '</b> — ' + data.de + '<span class="conj-dots" id="decl-dots"></span>' + (declState.hintVisible ? ' &nbsp;<span style="opacity:0.7">(' + data.typeLabel + ')</span>' : '');
   setGtToggle(document.getElementById('decl-hint-toggle'), declState.hintVisible);

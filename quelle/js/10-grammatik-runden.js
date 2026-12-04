@@ -18,10 +18,11 @@ function gtRundeZiel(ids, key) {
   const srs = key ? (loadGrammarSrs()[key] || {}) : {};
   return ids.filter(id => !srsDone(srs[id])).length || ids.length;
 }
-// Gruppen [fällig, falsch, neu, älteste] → [Reihenfolge, Grenze]; bei „alle“ nur die offenen Gruppen (sind keine offen: alle)
+// Gruppen [fällig, falsch, neu, älteste] → [Reihenfolge, Grenze]; bei „alle“ nur die offenen Gruppen (sind keine offen: alle).
+// Seit 4.12. auch mit den sieben Klassen aus gtKlasse (zählend offen, Übung offen, gelernt): offen sind alle außer der letzten
 function gtRundeQuelle(g) {
   if (roundSize) return [[].concat(...g), roundSize];
-  const offen = g.slice(0, 3).reduce((a, x) => a.concat(x), []);
+  const offen = g.slice(0, -1).reduce((a, x) => a.concat(x), []);
   return [offen.length ? offen : [].concat(...g), Infinity];
 }
 // ── Runden für Eingabe-Werkzeuge (Gesamtprüfung 10.11.) ──
