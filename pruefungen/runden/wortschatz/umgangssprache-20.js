@@ -21,7 +21,7 @@ const NEU = [['ладно', 'okay|na gut', 'A1'], ['ага', 'ja (ugs.)|aha', 'A
         satz, satzLvl: satz ? sentenceLevel(satz.ru, [ru]) : null } : { ru, fehlt: true };
     }) };
   }, NEU);
-  ok('Umgangssprache hat 20 Wörter', r.anzahl === 20, r.anzahl);
+  ok('Umgangssprache hat mindestens 20 Wörter (4.12.: auf 30 erweitert)', r.anzahl >= 20, r.anzahl);
   ok('die 10 neuen stehen in der Kategorie', r.hinten.join(' ') === NEU.map(x => x[0]).join(' '), r.hinten);
   const falsch = r.worte.filter((w, i) => w.fehlt || w.de !== NEU[i][1] || w.tr !== w.regel || w.lvl !== NEU[i][2] || w.doppelt !== 1);
   ok('Übersetzung, Umschrift nach Regel, Stufe, nur einmal im Wortschatz', !falsch.length, falsch);
