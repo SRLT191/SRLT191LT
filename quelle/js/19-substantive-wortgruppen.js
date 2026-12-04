@@ -370,6 +370,7 @@ const wgState = {
   sbNumber: 'sg',        // Satzbau: Zahl bei Besitz/Verneinung – sg | pl | both (19.11.)
   sbAuswahl: false,      // Satzbau: mehrere Satzarten mit je eigenen Zeiten (19.11.)
   sbArtZeigen: true,     // Satzbau: Satzart über der Aufgabe gleich zeigen; aus = erst nach Prüfen/Lösung (3.12.)
+  sbUnterAus: '',        // Satzbau: ausgeschaltete Unterarten „dative.zustand,question.fest“ (4.12.)
   sbSel: '',             // „negation:past,future;possession:present,past,future“
   sbFocus: '',           // zuletzt angetippte Satzart der Auswahl (ihre Zeiten stehen in der Zeile „Zeit“)
   wgAuswahl: false,      // Wortgruppen: mehrere Arten mit je eigener Zahl (19.11.)
