@@ -515,7 +515,7 @@ function syncGtToggles() {
   const st = {
     'noun-hint-toggle': () => nounState.hintVisible, 'case-hint-toggle': () => caseState.hintVisible,
     'cf-hint-toggle': () => caseFormState.hintVisible, 'ca-hint-toggle': () => caseAdjState.hintVisible,
-    'pronform-hint-toggle': () => pronFormState.hintVisible, 'motion-hint-toggle': () => motionState.hintVisible, 'ni-hint-toggle': () => niState.hintVisible, 'sb-art-toggle': () => wgState.sbArtZeigen !== false, 'transform-hint-toggle': () => transformState.hintVisible,
+    'pronform-hint-toggle': () => pronFormState.hintVisible, 'motion-hint-toggle': () => motionState.hintVisible, 'ni-hint-toggle': () => niState.hintVisible, 'datum-hint-toggle': () => duState.hintVisible, 'sb-art-toggle': () => wgState.sbArtZeigen !== false, 'transform-hint-toggle': () => transformState.hintVisible,
     'wg-hint-toggle': () => wgState.hintVisible, 'adjform-hint-toggle': () => adjFormState.hintVisible, 'rektion-hint-toggle': () => rektionState.hintVisible,
     'rektion-anders-toggle': () => rektionState.nurAnders, 'rektion-pron-toggle': () => rektionState.pron,
   };
@@ -733,7 +733,7 @@ document.addEventListener('click', e => {
 // Werkzeuge des gewählten Bereichs (Zuordnung über data-cat an den Knöpfen)
 const GRAMMAR_CATS = {
   verb: ['conjugate', 'aspect', 'motion', 'transform', 'rektion'],
-  noun: ['noun', 'caseform', 'numnoun', 'gender'],
+  noun: ['noun', 'caseform', 'numnoun', 'gender', 'datum'],
   adj: ['decline', 'caseadj', 'adjform'],
   pron: ['pronoun', 'pronform', 'ni'],
   prep: ['casedrill'],
@@ -789,7 +789,7 @@ function openGrammarCategory(cat) {
 const GTP_CHIP = {
   'gtp-conj': 'conjugate', 'gtp-aspect-fwd': 'aspect', 'gtp-motion': 'motion', 'gtp-transform': 'transform', 'gtp-rektion': 'rektion',
   'gtp-noun': 'noun', 'gtp-caseform': 'caseform', 'gtp-numnoun': 'numnoun', 'gtp-gender': 'gender', 'gtp-decl': 'decline',
-  'gtp-caseadj': 'caseadj', 'gtp-adjform': 'adjform', 'gtp-pronoun': 'pronoun', 'gtp-pronform': 'pronform', 'gtp-ni': 'ni', 'gtp-case': 'casedrill',
+  'gtp-caseadj': 'caseadj', 'gtp-adjform': 'adjform', 'gtp-pronoun': 'pronoun', 'gtp-pronform': 'pronform', 'gtp-ni': 'ni', 'gtp-datum': 'datum', 'gtp-case': 'casedrill',
   'gtp-wordgroup': 'wordgroup', 'gtp-sentencebuild': 'sentencebuild',
 };
 function updateGrammarTileProgress(store, sink) {
@@ -825,6 +825,7 @@ function updateGrammarTileProgress(store, sink) {
   set('gtp-caseadj', srcGelernt(src.caseadj, all));
   set('gtp-pronform', learned('pronform', pronFormTotal()));
   set('gtp-ni', learned('ni', niTotal()));
+  set('gtp-datum', learned('datum', duTotal()));
   set('gtp-adjform', srcGelernt(src.adjform, all));
   if (!sink && !store) { musterSync(); gtMenueErgaenzen(); if (!document.querySelector('.gram-speak-toggle')) gtVorlesenErgaenzen(); }
   set('gtp-rektion', srcGelernt(src.rektion, all));

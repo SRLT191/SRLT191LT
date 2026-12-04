@@ -377,13 +377,13 @@ function readStoredPanel(key, legacyKey) {
   } catch (e) { return null; }
 }
 
-const GRAMMAR_PANELS = ['adjform', 'rektion', 'gender', 'conjugate', 'aspect', 'decline', 'noun', 'pronoun', 'wordgroup', 'sentencebuild', 'numnoun', 'caseform', 'caseadj', 'pronform', 'ni', 'casedrill', 'motion', 'transform'];
+const GRAMMAR_PANELS = ['adjform', 'rektion', 'gender', 'conjugate', 'aspect', 'decline', 'noun', 'pronoun', 'wordgroup', 'sentencebuild', 'numnoun', 'caseform', 'caseadj', 'pronform', 'ni', 'datum', 'casedrill', 'motion', 'transform'];
 const GRAMMAR_PANEL_OPENERS = {
   conjugate: () => openConjugate(), decline: () => openDecline(), noun: () => openNounDecline(),
   casedrill: () => openCaseDrill(), motion: () => openMotion(), transform: () => openTransform(), rektion: () => openRektion(), gender: () => openGender(),
   pronoun: () => openPronoun(), numnoun: () => openNumNoun(),
   wordgroup: () => openWordgroup(), sentencebuild: () => openSentenceBuild(), aspect: () => openAspect(),
-  caseform: () => openCaseForm('noun'), caseadj: () => openCaseAdj(), pronform: () => openPronForm(), ni: () => openNi(), adjform: () => openAdjForm(),
+  caseform: () => openCaseForm('noun'), caseadj: () => openCaseAdj(), pronform: () => openPronForm(), ni: () => openNi(), datum: () => openDatum(), adjform: () => openAdjForm(),
 };
 
 // PC (> 700 px): Bereiche und Werkzeuge der Grammatik stehen in der Seitenleiste,

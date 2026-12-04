@@ -41,7 +41,7 @@ const BEREICHE = {
   'daten-satzbau': ['satzbau'],
   'satzbau-kasus-geschlecht': ['satzbau', 'kasus', 'geschlecht'],
   'daten-rektion': ['rektion'],
-  'rektion-zahl-substantiv': ['rektion', 'zahl-substantiv'],
+  'rektion-zahl-substantiv': ['rektion', 'zahl-substantiv', 'datum-uhrzeit'],
   'daten-pronomen': ['pronomen', 'praepositionen', 'ni-woerter'],
   'pronomen-praepositionen': ['pronomen', 'praepositionen', 'ni-woerter'],
   'daten-bewegungsverben': ['bewegungsverben'],

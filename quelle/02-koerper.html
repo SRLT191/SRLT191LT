@@ -187,6 +187,7 @@
         <button class="grammar-chip" data-cat="noun" id="gchip-caseform" onclick="openCaseForm('noun')"><i class="ti ti-box"></i> Kasus bilden</button>
         <button class="grammar-chip" data-cat="noun" id="gchip-numnoun" onclick="openNumNoun()"><i class="ti ti-123"></i> Zahl + Substantiv</button>
         <button class="grammar-chip" data-cat="noun" id="gchip-gender" onclick="openGender()"><i class="ti ti-color-swatch"></i> Geschlecht</button>
+        <button class="grammar-chip" data-cat="noun" id="gchip-datum" onclick="openDatum()"><i class="ti ti-clock"></i> Datum und Uhrzeit</button>
         <button class="grammar-chip" data-cat="adj" id="gchip-decline" onclick="openDecline()"><i class="ti ti-grid-dots"></i> Deklination</button>
         <button class="grammar-chip" data-cat="adj" id="gchip-caseadj" onclick="openCaseAdj()"><i class="ti ti-grid-dots"></i> Kasus bilden</button>
 <button class="grammar-chip" data-cat="adj" id="gchip-adjform" onclick="openAdjForm()"><i class="ti ti-sort-ascending-2"></i> Kurzform &amp; Steigerung</button>
@@ -978,6 +979,39 @@
 </div>
 </div>
 
+<div class="grammar-panel" id="overlay-datum">
+<div class="grammar-panel-header">
+<span class="overlay-title-group">
+<span class="overlay-title"><i class="ti ti-clock"></i> Substantive · Datum und Uhrzeit</span>
+<button aria-label="Erklärung anzeigen" class="conj-info-btn" onclick="toggleDuInfo()" title="Wie sagt man Datum und Uhrzeit?"><i class="ti ti-info-circle"></i></button>
+</span>
+<span class="grammar-panel-progress" id="gtp-datum" title="Mindestens einmal richtig beantwortet"></span>
+</div>
+<div class="overlay-body">
+<div class="conj-info-panel" id="datum-info-panel" style="display:none"><button aria-label="Erklärung schließen" class="gt-info-close" onclick="gtCloseInfo(this)" title="Erklärung schließen" type="button"><i class="ti ti-x"></i></button>
+<p><strong>Worum es geht:</strong> Datum und Uhrzeit auf Russisch sagen – ohne Jahreszahlen. Das Datum steht in der Aufgabe als Zahl (5. Mai), die Uhrzeit als Uhr (5:30); du schreibst die Antwort in Worten.</p>
+<p><strong>Datum:</strong> Auf <em>Какое сегодня число?</em> steht die Ordnungszahl im Neutrum (wie число), der Monat im Genitiv: Сегодня <b>пятое мая</b>. Auf <em>Когда?</em> (am 5. Mai) steht beides im Genitiv, ohne Präposition: <b>пятого мая</b>.</p>
+<p><strong>Volle Stunden:</strong> 1 → <b>час</b>, 2–4 → <b>часа</b>, 5–12 → <b>часов</b>: три часа, пять часов. Auf <em>Во сколько?</em> (um … Uhr) mit в: в час, в три часа. Mit Minuten: два часа пять минут (одна минута, две минуты, пять минут).</p>
+<p><strong>Halb und Viertel:</strong> Gezählt wird die angefangene Stunde als Ordnungszahl im Genitiv – wie im Deutschen „halb sechs“: 5:30 → <b>половина шестого</b> (um: в половине шестого), 5:15 → <b>четверть шестого</b> (um: в четверть шестого). Viertel vor: 5:45 → <b>без четверти шесть</b>, auch auf Во сколько? ohne в.</p>
+<p><strong>Bedienung:</strong> <em>Hilfe</em> blendet die Regel ein. Mit <em>Сколько сейчас времени?</em> gilt auch „Сейчас …“; Satzzeichen und Großschreibung zählen nicht. <em>Anhören</em> liest vor dem Prüfen die Frage, danach die Lösung. Ein Klick auf einen Bereich wählt ihn dazu oder ab, <em>Alle</em> setzt zurück.</p>
+<p><strong>Runden:</strong> Eine Runde hat so viele Aufgaben, wie unter Einstellungen → Üben bei <em>Rundengröße</em> eingestellt ist (Standard 15). Bei „alle“ läuft sie, bis du sie im ⋯-Menü mit <em>Runde beenden</em> abschließt. Am Ende stehen deine Fehler mit Lösung; <em>Fehler wiederholen</em> übt genau diese noch einmal.</p>
+</div>
+<div class="gt-settings"><button aria-expanded="false" class="gt-settings-toggle" onclick="toggleGtSettings(this)" type="button"><i class="ti ti-adjustments-horizontal"></i><span class="gt-settings-label">Einstellungen</span><span class="gt-settings-sum"></span><i class="ti ti-chevron-down gt-chev"></i></button><div class="gt-settings-body"><div class="gt-settings-row"><button data-std="1" aria-pressed="true" class="tool-btn gt-toggle" id="datum-hint-toggle" onclick="toggleDuHint()" title="Regel ein-/ausblenden"><i class="ti ti-eye"></i> <span>Hilfe</span></button><span class="gt-field"><span class="gt-field-label">Art</span><div class="tense-switcher">
+<button data-std="1" class="mode-btn active" id="datum-scope-all" onclick="duScopeKlick('all')">Alle</button>
+<button class="mode-btn" id="datum-scope-datum" onclick="duScopeKlick('datum')">Datum</button>
+<button class="mode-btn" id="datum-scope-uhrzeit" onclick="duScopeKlick('uhrzeit')">Uhrzeit</button>
+</div></span></div></div></div>
+<div class="gt-task"><div class="case-question" id="datum-q"></div><div class="gt-task-tools"><button aria-label="Russisch anhören" class="tool-btn gt-icon-btn" onclick="speakDu()" title="Anhören"><i class="ti ti-volume"></i></button></div></div>
+<div class="conj-row" style="grid-template-columns: 1fr;">
+<input aria-label="Antwort" autocomplete="off" class="conj-input" id="datum-input" onkeydown="if(event.key==='Enter') checkDu()" placeholder="Antwort eingeben…" type="text"/>
+</div>
+<div class="conj-actions gt-actions">
+<button class="tool-btn gt-primary" onclick="checkDu()"><i class="ti ti-check"></i> Prüfen <kbd aria-hidden="true" class="gt-kbd">⏎</kbd></button><button class="tool-btn" onclick="revealDu()"><i class="ti ti-eye"></i> Lösung zeigen <kbd aria-hidden="true" class="gt-kbd">3</kbd></button>
+<button class="tool-btn" onclick="nextDu()">Weiter <i class="ti ti-arrow-right"></i><kbd aria-hidden="true" class="gt-kbd gt-kbd-next">⏎</kbd></button></div>
+<div aria-live="polite" class="conj-result" id="datum-result" role="status"></div>
+<div class="conj-result" id="datum-score"></div>
+</div>
+</div>
 <div class="grammar-panel" id="overlay-ni">
 <div class="grammar-panel-header">
 <span class="overlay-title-group">

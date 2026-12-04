@@ -35,7 +35,7 @@ const { chromium } = require('playwright');
     const g = loadLifetime().g, src = grammarToolSources();
     const erwartet = GRAMMAR_CATS.noun.map(t => homeToolAnteile(t, g, src, Date.now())).filter(Boolean);
     const mittel = erwartet.reduce((a, l) => a + l.reduce((x, y) => x + y, 0), 0) / erwartet.length;
-    out.anteil = [sub.anteil.reduce((a, b) => a + b, 0), mittel, (2 / src.gender[1])];
+    out.anteil = [sub.anteil.reduce((a, b) => a + b, 0), mittel, (2 / src.gender[1])]; out.nNoun = GRAMMAR_CATS.noun.length;
     out.pText = [...document.querySelectorAll('#home-gstufen .home-lvr')].find(x => x.querySelector('b').textContent === 'Substantive').querySelector('.home-p').textContent;
     // Oft falsch Grammatik
     const row = document.querySelector('#home-hard-g .home-hard-g-row');
@@ -50,7 +50,7 @@ const { chromium } = require('playwright');
   ok('Zahlen mit Tausenderpunkt (Wochensumme)', /^\d{1,3}(\.\d{3})+ Antworten/.test(r.zahl), r.zahl);
   ok('Stufenzeile der Fälligen mit Farbe und Zahl je Stufe', r.stufenZeile.length >= 1 && /^\d \d+$/.test(r.stufenZeile[0].replace(/\s+/g, ' ')), JSON.stringify(r.stufenZeile));
   ok('Knopf „Grammatik wiederholen“ bei fälligen Grammatikaufgaben', r.gramBtn);
-  ok('Stand Grammatik: Prozent = Durchschnitt der Werkzeuge', Math.abs(r.anteil[0] - r.anteil[1]) < 1e-9 && Math.abs(r.anteil[1] - r.anteil[2] / 4) < 1e-9 && /%$/.test(r.pText), JSON.stringify(r.anteil) + ' ' + r.pText);
+  ok('Stand Grammatik: Prozent = Durchschnitt der Werkzeuge', Math.abs(r.anteil[0] - r.anteil[1]) < 1e-9 && Math.abs(r.anteil[1] - r.anteil[2] / r.nNoun) < 1e-9 && /%$/.test(r.pText), JSON.stringify(r.anteil) + ' ' + r.pText);
   ok('„Oft falsch“ zeigt auch Grammatik (пользоваться, 3× falsch)', r.hard && r.hard[0] === 'пользоваться' && r.hard[1] === '3× falsch', JSON.stringify(r.hard));
   ok('Heute: Verteilung Wörter / Grammatikaufgaben', /5 Wörter · .*3 Grammatikaufgaben/.test(r.split || ''), r.split);
   const tool = await p.evaluate(() => { document.getElementById('home-gram-due').click(); return [appView, document.querySelector('.grammar-panel.open') && document.querySelector('.grammar-panel.open').id]; });

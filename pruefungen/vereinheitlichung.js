@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
   await p.goto('file://' + APP_PATH); await p.waitForTimeout(400);
   const r = await p.evaluate(() => {
     const out = {}; setAppView('grammar'); updateGrammarTileProgress(); updateGtSettingsSummary();
-    const RUNDE = ['aspect', 'motion', 'transform', 'rektion', 'caseform', 'numnoun', 'gender', 'caseadj', 'adjform', 'pronform', 'ni', 'casedrill', 'wordgroup', 'sentencebuild'];
+    const RUNDE = ['aspect', 'motion', 'transform', 'rektion', 'caseform', 'numnoun', 'gender', 'caseadj', 'adjform', 'pronform', 'ni', 'datum', 'casedrill', 'wordgroup', 'sentencebuild'];
     out.runden = []; out.menue = []; out.hilfe = []; out.label = []; out.sum = []; out.breit = [];
     GRAMMAR_PANELS.forEach(n => {
       GRAMMAR_PANEL_OPENERS[n](); const pn = document.getElementById('overlay-' + n);

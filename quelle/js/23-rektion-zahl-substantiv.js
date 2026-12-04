@@ -694,3 +694,123 @@ function nextNumNoun() { gtNext(NUMNOUN_DRILL); }
 
 function revealNumNoun() { gtReveal(NUMNOUN_DRILL); }
 
+
+// ── Substantive · Datum und Uhrzeit (3.12.2026, A2, Inhalt bestätigt) ─────────
+// Datum: Ordnungszahl im Neutrum + Monat im Genitiv (пятое мая), auf „Когда?“ beides im Genitiv (пятого мая);
+// jeder Tag 1–31 einmal je Frage, die Monate reihum; keine Jahreszahlen.
+// Uhrzeit: volle Stunden (три часа / в три часа), mit Minuten (два часа пять минут), halb (половина шестого /
+// в половине шестого), Viertel nach (четверть шестого / в четверть шестого), Viertel vor (без четверти шесть).
+const DU_TAGE = ['первое', 'второе', 'третье', 'четвёртое', 'пятое', 'шестое', 'седьмое', 'восьмое', 'девятое', 'десятое',
+  'одиннадцатое', 'двенадцатое', 'тринадцатое', 'четырнадцатое', 'пятнадцатое', 'шестнадцатое', 'семнадцатое', 'восемнадцатое', 'девятнадцатое', 'двадцатое'];
+const DU_MONATE = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+const DU_MONATE_NOM = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
+const DU_MONATE_DE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+const DU_STUNDEN = ['час', 'два', 'три', 'четыре', 'пять', 'шесть', 'семь', 'восемь', 'девять', 'десять', 'одиннадцать', 'двенадцать'];
+// Minuten je Stunde (1–12): Wortform und Endung минута / минуты / минут
+const DU_MINUTEN = [[5, 'пять'], [10, 'десять'], [20, 'двадцать'], [25, 'двадцать пять'], [1, 'одна'], [2, 'две'], [3, 'три'], [40, 'сорок'], [50, 'пятьдесят'], [21, 'двадцать одна'], [22, 'двадцать две'], [35, 'тридцать пять']];
+const duState = { scope: 'all', hintVisible: true, current: null, done: 0, correct: 0, answered: false, lastCorrect: false, lastInput: '' };
+const DU_SCOPES = ['datum', 'uhrzeit'];
+const DU_SCOPE_NAME = { datum: 'Datum', uhrzeit: 'Uhrzeit' };
+function duTag(d) { return d <= 20 ? DU_TAGE[d - 1] : d === 30 ? 'тридцатое' : (d < 30 ? 'двадцать ' : 'тридцать ') + DU_TAGE[d % 10 - 1]; }
+function duGen(ord) { return ord.replace(/ье$/, 'ьего').replace(/ое$/, 'ого'); }
+function duStunde(h) { return h === 1 ? 'час' : DU_STUNDEN[h - 1] + (h <= 4 ? ' часа' : ' часов'); }
+function duMinute(m, w) { const r = m % 10, z = m % 100; return w + (r === 1 && z !== 11 ? ' минута' : r >= 2 && r <= 4 && (z < 12 || z > 14) ? ' минуты' : ' минут'); }
+function duUhr(h, m) { return h + ':' + String(m).padStart(2, '0'); }
+function duTasks() {
+  const t = [], WIE = 'Сколько сейчас времени?', WANN = 'Во сколько?';
+  for (let d = 1; d <= 31; d++) {
+    const mo = (d - 1) % 12, de = d + '. ' + DU_MONATE_DE[mo], nom = duTag(d) + ' ' + DU_MONATE[mo];
+    t.push({ typ: 'datum', art: 'nom', id: 'datum:nom:' + d, from: de, frage: 'Какое сегодня число?', answer: nom, de: 'Heute ist der ' + de + '.', rule: 'Ordnungszahl im Neutrum (wie число) + Monat im Genitiv', mo });
+    t.push({ typ: 'datum', art: 'gen', id: 'datum:gen:' + d, from: de, frage: 'Когда?', answer: duGen(duTag(d)) + ' ' + DU_MONATE[mo], de: 'am ' + de, rule: 'Wann? – Ordnungszahl und Monat im Genitiv, ohne Präposition', mo });
+  }
+  for (let h = 1; h <= 12; h++) {
+    const n = h % 12 + 1, naechste = duGen(DU_TAGE[n - 1]), [m, mw] = DU_MINUTEN[h - 1];
+    const voll = { typ: 'uhrzeit', h, rule: '1 → час, 2–4 → часа, 5–12 → часов' };
+    t.push({ ...voll, art: 'voll', id: 'zeit:voll:' + h, from: duUhr(h, 0), frage: WIE, answer: duStunde(h), de: h + ' Uhr' });
+    t.push({ ...voll, art: 'voll-wann', id: 'zeit:voll-wann:' + h, from: duUhr(h, 0), frage: WANN, answer: 'в ' + duStunde(h), de: 'um ' + h + ' Uhr', rule: 'um … Uhr: в + Stunde (в час, в три часа, в пять часов)' });
+    t.push({ typ: 'uhrzeit', h, art: 'min', id: 'zeit:min:' + h, from: duUhr(h, m), frage: WIE, answer: duStunde(h) + ' ' + duMinute(m, mw), de: h + ' Uhr ' + m,
+      rule: 'Stunde + Minuten: 1/21 → одна минута, 2–4/22 → две минуты, sonst минут' });
+    const halb = { typ: 'uhrzeit', h, n, rule: 'halb: половина + die angefangene Stunde als Ordnungszahl im Genitiv (5:30 – die sechste Stunde läuft)' };
+    t.push({ ...halb, art: 'halb', id: 'zeit:halb:' + h, from: duUhr(h, 30), frage: WIE, answer: 'половина ' + naechste, alt: ['пол' + naechste], de: 'halb ' + n });
+    t.push({ ...halb, art: 'halb-wann', id: 'zeit:halb-wann:' + h, from: duUhr(h, 30), frage: WANN, answer: 'в половине ' + naechste, de: 'um halb ' + n, rule: 'um halb: в половине + Ordnungszahl im Genitiv' });
+    const viertel = { typ: 'uhrzeit', h, n, rule: 'Viertel nach: четверть + die angefangene Stunde als Ordnungszahl im Genitiv' };
+    t.push({ ...viertel, art: 'nach', id: 'zeit:nach:' + h, from: duUhr(h, 15), frage: WIE, answer: 'четверть ' + naechste, de: 'Viertel nach ' + h });
+    t.push({ ...viertel, art: 'nach-wann', id: 'zeit:nach-wann:' + h, from: duUhr(h, 15), frage: WANN, answer: 'в четверть ' + naechste, de: 'um Viertel nach ' + h, rule: 'um Viertel nach: в четверть + Ordnungszahl im Genitiv' });
+    t.push({ typ: 'uhrzeit', h, n, art: 'vor', id: 'zeit:vor:' + h, from: duUhr(h, 45), frage: WIE, answer: 'без четверти ' + (n === 1 ? 'час' : DU_STUNDEN[n - 1]), de: 'Viertel vor ' + n,
+      rule: 'Viertel vor: без четверти + die nächste volle Stunde als Grundzahl (auch auf Во сколько? ohne в)' });
+  }
+  t.forEach(x => { x.antworten = [x.answer, ...(x.alt || [])]; x.sejchas = x.frage === WIE; });
+  return t;
+}
+function duTotal() { return duTasks().length; }
+function duPool() { return duTasks().filter(t => duState.scope === 'all' || mfHat(duState.scope, t.typ)); }
+function buildDuTask() { const pool = duPool(); return pool[Math.floor(Math.random() * pool.length)]; }
+function duNorm(s) { return normalizeYo(String(s || '').toLowerCase()).replace(/[.,!?;:–—-]/g, ' ').replace(/\s+/g, ' ').trim(); }
+// Tipps bei typischen Fehlern: falscher Fall beim Datum, Monat im Nominativ, в vergessen, часа/часов, falsche Stunde bei halb/Viertel
+function duTipp(val, t) {
+  const v = duNorm(val); if (!v) return '';
+  const w = v.split(' ');
+  if (t.typ === 'datum') {
+    if (DU_MONATE_NOM.map(normalizeYo).some(m => w.includes(m))) return 'Der Monat steht im Genitiv: ' + DU_MONATE[t.mo] + '.';
+    if (t.art === 'gen' && /(ое|ье)$/.test(w[0])) return 'Auf „Когда?“ steht auch die Ordnungszahl im Genitiv: ' + t.answer + '.';
+    if (t.art === 'nom' && /(ого|его)$/.test(w[0])) return '„Какое число?“ – Ordnungszahl im Nominativ (Neutrum): ' + t.answer + '.';
+    return '';
+  }
+  if (t.frage === 'Во сколько?' && t.art !== 'vor' && w[0] !== 'в') return 'Auf „Во сколько?“ steht в: ' + t.answer + '.';
+  if (t.art === 'vor' && w[0] === 'в') return 'Bei без четверти steht kein в: ' + t.answer + '.';
+  const cw = w.find(x => /^час(а|ов)?$/.test(x));
+  if (/^(voll|min)/.test(t.art) && cw && cw !== duStunde(t.h).split(' ').pop()) return t.h === 1 ? 'Eine Stunde: einfach час.' : t.h <= 4 ? 'Nach 2, 3, 4 steht часа.' : 'Ab 5 steht часов.';
+  if (/halb|nach/.test(t.art) && t.h <= 11 && w.includes(normalizeYo(duGen(DU_TAGE[t.h - 1])))) return 'Gezählt wird die angefangene Stunde: ' + t.from + ' → ' + t.answer + '.';
+  return '';
+}
+function duExtra(t, ok) { const x = ok === false ? duTipp(document.getElementById('datum-input').value, t) : ''; return x ? '<span class="case-tipp">' + htmlEsc(x) + '</span>' : ''; }
+function toggleDuInfo() { const el = document.getElementById('datum-info-panel'); el.style.display = el.style.display === 'none' ? 'block' : 'none'; }
+function applyDuHint() {
+  setGtToggle(document.getElementById('datum-hint-toggle'), duState.hintVisible);
+  const el = document.getElementById('datum-hint'); if (el) el.style.visibility = duState.hintVisible ? '' : 'hidden';
+}
+function toggleDuHint() { duState.hintVisible = !duState.hintVisible; saveToolSettings(); applyDuHint(); }
+function duScopeKlick(v) { setDuScope(mfKlick(duState.scope, v, DU_SCOPES)); }
+function setDuScope(v) {
+  if (!v || (v !== 'all' && !mfListe(v).every(x => DU_SCOPES.includes(x)))) v = 'all';
+  duState.scope = v;
+  mfKnoepfe(Object.fromEntries(['all', ...DU_SCOPES].map(x => [x, 'datum-scope-' + x])), v);
+  saveToolSettings();
+  restartDu();
+}
+function openDatum() { duState.done = 0; duState.correct = 0; setDuScope(duState.scope); showGrammarPanel('datum'); }
+function restartDu() {
+  const st = duState;
+  st.current = gtRundeZwang('datum') || gtBesteAufgabe(buildDuTask, 'datum', x => x.id);
+  st.answered = false; st.lastCorrect = false; st.lastInput = '';
+  const t = st.current;
+  const input = document.getElementById('datum-input');
+  if (input) { input.value = ''; input.className = 'conj-input'; clearPartialFeedback(input); input.placeholder = t.typ === 'datum' ? 'Datum auf Russisch…' : 'Uhrzeit auf Russisch…'; }
+  const q = document.getElementById('datum-q');
+  if (q) q.innerHTML = '<span class="case-prep du-zeit">' + htmlEsc(t.from) + '</span>'
+    + '<span lang="ru">' + htmlEsc(t.frage) + '</span>'
+    + '<span class="cf-form-chip">' + htmlEsc(t.de) + '</span>'
+    + '<span class="case-hint" id="datum-hint">' + htmlEsc(t.rule) + '</span>';
+  applyDuHint();
+  document.getElementById('datum-result').textContent = '';
+  document.getElementById('datum-score').textContent = st.done ? st.correct + ' von ' + st.done + ' richtig' : '';
+  gtRundeAnzeige('datum');
+}
+const DU_DRILL = {
+  p: 'datum', st: duState, task: () => duState.current,
+  srs: () => 'datum', id: t => t.id, restart: () => restartDu(), zufall: true, extra: duExtra, answers: t => t.antworten || [t.answer],
+  runde: gtRundeRegistrieren('datum', { gruppe: x => DU_SCOPE_NAME[x.typ] || x.typ, restart: () => restartDu(), panel: 'overlay-datum', q: 'datum-q', score: 'datum-score',
+    zeile: t => gtRundeZeile(htmlEsc(t.from) + ' · <span lang="ru">' + htmlEsc(t.frage) + '</span>', t.answer) }) && 'datum',
+};
+// Eingabe, die sich nur in Satzzeichen oder Großschreibung unterscheidet, gilt als genau richtig;
+// auf „Сколько сейчас времени?“ auch mit vorangestelltem „Сейчас“
+function checkDu() {
+  const t = duState.current, input = document.getElementById('datum-input');
+  const v = input ? duNorm(input.value).replace(t && t.sejchas ? /^сейчас / : /^$/, '') : '';
+  const gleich = t && input && !duState.answered && v ? t.antworten.find(a => duNorm(a) === v) : null;
+  if (gleich) input.value = gleich;
+  gtCheck(DU_DRILL);
+}
+function revealDu() { gtReveal(DU_DRILL); }
+function nextDu() { gtNext(DU_DRILL); }
+function speakDu() { const t = duState.current; if (t) speak(duState.answered ? t.answer : t.frage); }
