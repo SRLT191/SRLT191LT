@@ -4067,7 +4067,17 @@ const vocab = {
         {ru:"сука", tr:"suka", de:["Schlampe (vulgär)"]},
         {ru:"придурок", tr:"pridurok", de:["Schwachkopf","Blödmann"]},
         {ru:"лох", tr:"loch", de:["Trottel","Loser (mild)"]},
-        {ru:"скотина", tr:"skotina", de:["Mistkerl (derb)"]}
+        {ru:"скотина", tr:"skotina", de:["Mistkerl (derb)"]},
+        {ru:"козёл", tr:"kosjol", de:["Arsch (vulgär)"]},
+        {ru:"сволочь", tr:"swolotsch'", de:["Dreckskerl (vulgär)"]},
+        {ru:"урод", tr:"urod", de:["Missgeburt (vulgär)"]},
+        {ru:"тварь", tr:"twar'", de:["Drecksau (vulgär)"]},
+        {ru:"дебил", tr:"debil", de:["Vollidiot (vulgär)"]},
+        {ru:"ублюдок", tr:"ubljudok", de:["Bastard (vulgär)"]},
+        {ru:"мразь", tr:"mras'", de:["Abschaum (vulgär)"]},
+        {ru:"говнюк", tr:"gownjuk", de:["Scheißkerl (vulgär)"]},
+        {ru:"засранец", tr:"sasranez", de:["Scheißer (vulgär)"]},
+        {ru:"долбоёб", tr:"dolbojob", de:["Volltrottel (sehr vulgär)"]}
       ]
     ],
     newBlock: [],
