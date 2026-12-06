@@ -44,9 +44,11 @@ const { chromium } = require('playwright');
     toggleSbAuswahl();
     return out;
   });
-  const soll = { 'negation.besitz': 24, 'negation.ne': 8, 'negation.net': 8, 'negation.ni': 8, 'dative.nravitsya': 4, 'dative.zustand': 9, 'dative.modal': 4, 'dative.nuzhen': 3,
-    'question.w': 13, 'question.fall': 3, 'question.janein': 2, 'question.fest': 2, 'modal.hotet': 6, 'modal.moch': 6, 'modal.umet': 2, 'modal.dolzhen': 6,
-    'imperative.bitte': 8, 'imperative.verbot': 8, 'imperative.davaj': 8, 'nebensatz.chtoby': 3, 'nebensatz.esli': 3, 'nebensatz.kogda': 2, 'nebensatz.hotya': 2, 'nebensatz.li': 2 };
+  // Stand 4.12. (zweite Runde: mehr Sätze, neue Unterarten потому что, который, Indirekte Rede)
+  const soll = { 'negation.besitz': 24, 'negation.ne': 8, 'negation.net': 8, 'negation.ni': 8, 'dative.nravitsya': 6, 'dative.zustand': 9, 'dative.modal': 6, 'dative.nuzhen': 5,
+    'question.w': 13, 'question.fall': 5, 'question.janein': 5, 'question.fest': 6, 'modal.hotet': 6, 'modal.moch': 6, 'modal.umet': 5, 'modal.dolzhen': 6,
+    'imperative.bitte': 8, 'imperative.verbot': 8, 'imperative.davaj': 8, 'nebensatz.chtoby': 5, 'nebensatz.esli': 5, 'nebensatz.kogda': 5, 'nebensatz.hotya': 5, 'nebensatz.li': 5,
+    'nebensatz.potomu': 5, 'nebensatz.kotory': 5, 'rede.chto': 4, 'rede.frage': 4, 'rede.li': 3, 'rede.chtoby': 3 };
   const abw = Object.entries(soll).filter(([k, n]) => r.c[k] !== n).map(([k, n]) => k + ': ' + r.c[k] + '≠' + n);
   ok('jeder Satz hat eine Unterart', !r.ohne.length, r.ohne);
   ok('Anzahlen je Unterart wie bestätigt', !abw.length && r.c['place.wo'] > 0 && r.c['place.wo'] === r.c['place.wohin'], abw);
