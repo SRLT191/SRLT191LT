@@ -2499,6 +2499,16 @@ const SENTENCE_OVERRIDES = {
   "говнюк": [ { ru: 'Мой сосед — ___.', de: 'Mein Nachbar ist ein ___.' } ],
   "засранец": [ { ru: 'Маленький ___!', de: 'Kleiner ___!' } ],
   "долбоёб": [ { ru: 'Какой же ты ___!', de: 'Was für ein ___ du bist!' } ],
+  "настройки": [ { ru: 'Открой ___.', de: 'Öffne die ___.' } ],
+  "сохранение": [ { ru: 'Где моё последнее ___?', de: 'Wo ist mein letzter ___?' } ],
+  "загрузка": [ { ru: '___ идёт очень долго.', de: 'Das ___ dauert sehr lange.' } ],
+  "управление": [ { ru: 'В этой игре трудное ___.', de: 'In diesem Spiel ist die ___ schwierig.' } ],
+  "сложность": [ { ru: 'Эта ___ слишком высокая.', de: 'Diese ___ ist zu hoch.' } ],
+  "режим": [ { ru: 'Это новый ___ игры.', de: 'Das ist ein neuer ___ des Spiels.' } ],
+  "подсказка": [ { ru: 'Мне нужна ___.', de: 'Ich brauche einen ___.' } ],
+  "достижение": [ { ru: 'Это моё первое ___.', de: 'Das ist meine erste ___.' } ],
+  "персонаж": [ { ru: 'Мой ___ очень сильный.', de: 'Meine ___ ist sehr stark.' } ],
+  "инвентарь": [ { ru: 'Мой ___ полный.', de: 'Mein ___ ist voll.' } ],
 };
 
 // ── Mehrwort-Sätze (SENTENCE_PAIRS) ────────────────────────────────

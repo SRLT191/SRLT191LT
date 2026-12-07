@@ -4791,6 +4791,24 @@ const vocab = {
       ]
     ],
     newBlock: [],
+  },
+  Gaming: {
+    blocks: [
+      // Hauptliste (wird zur Laufzeit in Blöcke geschnitten)
+      [
+        {ru:"настройки", tr:"nastrojki", de:["Einstellungen"]},
+        {ru:"сохранение", tr:"sochranenije", de:["Spielstand","Speichern"]},
+        {ru:"загрузка", tr:"sagruska", de:["Laden"]},
+        {ru:"управление", tr:"uprawlenije", de:["Steuerung","Verwaltung"]},
+        {ru:"сложность", tr:"sloschnost'", de:["Schwierigkeit"]},
+        {ru:"режим", tr:"reschim", de:["Modus"]},
+        {ru:"подсказка", tr:"podskaska", de:["Hinweis","Tipp"]},
+        {ru:"достижение", tr:"dostischenije", de:["Errungenschaft","Erfolg"]},
+        {ru:"персонаж", tr:"personasch", de:["Spielfigur","Figur"]},
+        {ru:"инвентарь", tr:"inwentar'", de:["Inventar"]}
+      ]
+    ],
+    newBlock: [],
   }
 
 };
