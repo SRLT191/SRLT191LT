@@ -4805,7 +4805,17 @@ const vocab = {
         {ru:"подсказка", tr:"podskaska", de:["Hinweis","Tipp"]},
         {ru:"достижение", tr:"dostischenije", de:["Errungenschaft","Erfolg"]},
         {ru:"персонаж", tr:"personasch", de:["Spielfigur","Figur"]},
-        {ru:"инвентарь", tr:"inwentar'", de:["Inventar"]}
+        {ru:"инвентарь", tr:"inwentar'", de:["Inventar"]},
+        {ru:"навык", tr:"nawyk", de:["Fertigkeit"]},
+        {ru:"урон", tr:"uron", de:["Schaden"]},
+        {ru:"броня", tr:"bronja", de:["Rüstung"]},
+        {ru:"выносливость", tr:"wynosliwost'", de:["Ausdauer"]},
+        {ru:"голод", tr:"golod", de:["Hunger"]},
+        {ru:"жажда", tr:"schaschda", de:["Durst"]},
+        {ru:"ловкость", tr:"lowkost'", de:["Geschicklichkeit"]},
+        {ru:"характеристика", tr:"charakteristika", de:["Attribut","Eigenschaft"]},
+        {ru:"способность", tr:"spossobnost'", de:["Fähigkeit"]},
+        {ru:"удар", tr:"udar", de:["Schlag","Treffer"]}
       ]
     ],
     newBlock: [],
