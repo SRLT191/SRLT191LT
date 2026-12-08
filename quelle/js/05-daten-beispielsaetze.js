@@ -2519,6 +2519,16 @@ const SENTENCE_OVERRIDES = {
   "характеристика": [ { ru: 'Это важная ___.', de: 'Das ist ein wichtiges ___.' } ],
   "способность": [ { ru: 'Это моя новая ___.', de: 'Das ist meine neue ___.' } ],
   "удар": [ { ru: 'Это был сильный ___.', de: 'Das war ein starker ___.' } ],
+  "мана": [ { ru: 'Где моя ___?', de: 'Wo ist mein ___?' } ],
+  "уклонение": [ { ru: '___ — это хорошая защита.', de: '___ ist ein guter Schutz.' } ],
+  "сопротивление": [ { ru: 'Моё ___ огню очень высокое.', de: 'Mein ___ gegen Feuer ist sehr hoch.' } ],
+  "умение": [ { ru: 'Это моё новое ___.', de: 'Das ist meine neue ___.' } ],
+  "кровотечение": [ { ru: 'У него сильное ___.', de: 'Er hat eine starke ___.' } ],
+  "отравление": [ { ru: 'Это ___ очень опасное.', de: 'Diese ___ ist sehr gefährlich.' } ],
+  "поджог": [ { ru: 'Это был ___.', de: 'Das war ___.' } ],
+  "оглушение": [ { ru: 'Это сильное ___.', de: 'Das ist eine starke ___.' } ],
+  "заморозка": [ { ru: 'Это сильная ___.', de: 'Das ist ein starkes ___.' } ],
+  "эффект": [ { ru: 'Это хороший ___.', de: 'Das ist ein guter ___.' } ],
 };
 
 // ── Mehrwort-Sätze (SENTENCE_PAIRS) ────────────────────────────────
