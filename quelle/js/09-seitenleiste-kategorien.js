@@ -73,6 +73,7 @@ const CAT_ICONS = {
   Geographie:  'ti-world',
   Landwirtschaft: 'ti-plant-2',
   Geologie:    'ti-mountain',
+  Gaming:      'ti-player-play',   // 7.12.: kein Gamepad-Symbol in der eingebetteten Schrift
   Umgangssprache: 'ti-flame',
   Lagerlogistik: 'ti-building-warehouse',
   Büro: 'ti-briefcase',
@@ -97,14 +98,14 @@ const CAT_ICONS = {
 // ── Kategorie-Struktur für die Sidebar-Navigation ──
 // "Substantive" fasst alle nomen-basierten Themenkategorien als zweite Stufe zusammen
 // (Zahlen bleibt bewusst außen vor, da es keine reine Wortart-/Substantiv-Gruppe ist).
-const SUBSTANTIVE_THEMEN = ['Familie','Alltagsobjekte','Essen','Berufe','Politik','Ökonomie','Kommunismus','Krieg','Zeit','Tiere','Körperteile','Kleidung','Wohnen','Natur','Pflanzen','Geschichte','Religion','Geographie','Landwirtschaft','Geologie','Lagerlogistik','Büro','Medizin','Bildung','Wetter','Allgemeine Begriffe','Reisen','Maßeinheiten','Sport','Freizeit & Kultur','Soziales & Beziehungen','Länder','Wissenschaft & Forschung','Verkehr','Menschen','Technik','Handwerk & Werkzeug','Weltraum & Astronomie'];
+const SUBSTANTIVE_THEMEN = ['Familie','Alltagsobjekte','Essen','Berufe','Politik','Ökonomie','Kommunismus','Krieg','Zeit','Tiere','Körperteile','Kleidung','Wohnen','Natur','Pflanzen','Geschichte','Religion','Geographie','Landwirtschaft','Geologie','Lagerlogistik','Büro','Medizin','Bildung','Wetter','Allgemeine Begriffe','Reisen','Maßeinheiten','Sport','Freizeit & Kultur','Soziales & Beziehungen','Länder','Wissenschaft & Forschung','Verkehr','Menschen','Technik','Handwerk & Werkzeug','Weltraum & Astronomie','Gaming'];
 // Gruppiert die 32 Substantiv-Themen in 5 Oberkategorien für eine übersichtlichere
 // zweistufige Navigation innerhalb von "Substantive" (Sidebar + Kategorien-Picker).
 const SUBSTANTIVE_GROUPS = {
   // 16.11.: 8 Gruppen vom Alltäglichen zum Speziellen, innerhalb einer Gruppe die leichtesten
   // Kategorien zuerst (Anteil A1/A2-Wörter)
   'Grundbegriffe': ['Allgemeine Begriffe','Zeit','Maßeinheiten'],
-  'Alltag': ['Essen','Wohnen','Freizeit & Kultur','Sport','Kleidung','Alltagsobjekte'],
+  'Alltag': ['Essen','Wohnen','Freizeit & Kultur','Sport','Kleidung','Alltagsobjekte','Gaming'],
   'Mensch': ['Soziales & Beziehungen','Menschen','Familie','Medizin','Körperteile'],
   'Arbeit & Bildung': ['Bildung','Berufe','Büro','Lagerlogistik','Handwerk & Werkzeug'],
   'Reisen & Welt': ['Verkehr','Reisen','Geographie','Länder'],
