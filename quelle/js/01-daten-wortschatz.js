@@ -4815,7 +4815,17 @@ const vocab = {
         {ru:"ловкость", tr:"lowkost'", de:["Geschicklichkeit"]},
         {ru:"характеристика", tr:"charakteristika", de:["Attribut","Eigenschaft"]},
         {ru:"способность", tr:"spossobnost'", de:["Fähigkeit"]},
-        {ru:"удар", tr:"udar", de:["Schlag","Treffer"]}
+        {ru:"удар", tr:"udar", de:["Schlag","Treffer"]},
+        {ru:"мана", tr:"mana", de:["Mana"]},
+        {ru:"уклонение", tr:"uklonenije", de:["Ausweichen"]},
+        {ru:"сопротивление", tr:"soprotiwlenije", de:["Widerstand"]},
+        {ru:"умение", tr:"umenije", de:["Fähigkeit","Können"]},
+        {ru:"кровотечение", tr:"krowotetschenije", de:["Blutung"]},
+        {ru:"отравление", tr:"otrawlenije", de:["Vergiftung"]},
+        {ru:"поджог", tr:"podschog", de:["Brandstiftung","Entzündung"]},
+        {ru:"оглушение", tr:"ogluschenije", de:["Betäubung"]},
+        {ru:"заморозка", tr:"samoroska", de:["Einfrieren"]},
+        {ru:"эффект", tr:"effekt", de:["Effekt","Wirkung"]}
       ]
     ],
     newBlock: [],
