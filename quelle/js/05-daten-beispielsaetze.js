@@ -2509,6 +2509,16 @@ const SENTENCE_OVERRIDES = {
   "достижение": [ { ru: 'Это моё первое ___.', de: 'Das ist meine erste ___.' } ],
   "персонаж": [ { ru: 'Мой ___ очень сильный.', de: 'Meine ___ ist sehr stark.' } ],
   "инвентарь": [ { ru: 'Мой ___ полный.', de: 'Mein ___ ist voll.' } ],
+  "навык": [ { ru: 'У моего персонажа новый ___.', de: 'Meine Spielfigur hat eine neue ___.' } ],
+  "урон": [ { ru: '___ очень большой.', de: 'Der ___ ist sehr groß.' } ],
+  "броня": [ { ru: 'Моя ___ очень тяжёлая.', de: 'Meine ___ ist sehr schwer.' } ],
+  "выносливость": [ { ru: 'Твоя ___ очень низкая.', de: 'Deine ___ ist sehr niedrig.' } ],
+  "голод": [ { ru: 'Мой ___ растёт.', de: 'Mein ___ wächst.' } ],
+  "жажда": [ { ru: 'У меня сильная ___.', de: 'Ich habe starken ___.' } ],
+  "ловкость": [ { ru: 'Его ___ очень высокая.', de: 'Seine ___ ist sehr hoch.' } ],
+  "характеристика": [ { ru: 'Это важная ___.', de: 'Das ist ein wichtiges ___.' } ],
+  "способность": [ { ru: 'Это моя новая ___.', de: 'Das ist meine neue ___.' } ],
+  "удар": [ { ru: 'Это был сильный ___.', de: 'Das war ein starker ___.' } ],
 };
 
 // ── Mehrwort-Sätze (SENTENCE_PAIRS) ────────────────────────────────

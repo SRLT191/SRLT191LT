@@ -27,8 +27,8 @@ const NEU = [["Allgemeine Begriffe", "интерес", "Interesse", "A2"], ["All
     return { woerter, groessen, g };
   }, NEU);
   r.woerter.forEach(([ru, f]) => ok(ru + ': Karte, Stufe, eigener Satz', !f.length, f.join('; ')));
-  const SOLL = { 'Menschen': 69, 'Familie': 69, 'Büro': 68, 'Gaming': 10 }; // 30.11.: люди, дети, шеф, контракт auf Paar-Karten zusammengelegt; 7.12.: neue Kategorie Gaming
-  ok('jede Substantivkategorie hat 70 Wörter (außer Menschen 69, Familie 69, Büro 68, Gaming 10 – neu seit 7.12.)', r.groessen.every(([c, n]) => n === (SOLL[c] || 70)), r.groessen.filter(([c, n]) => n !== (SOLL[c] || 70)).map(x => x.join(' ')).join(', '));
+  const SOLL = { 'Menschen': 69, 'Familie': 69, 'Büro': 68, 'Gaming': 20 }; // 30.11.: люди, дети, шеф, контракт auf Paar-Karten zusammengelegt; 7.12.: neue Kategorie Gaming
+  ok('jede Substantivkategorie hat 70 Wörter (außer Menschen 69, Familie 69, Büro 68, Gaming 20 – neu seit 7.12.)', r.groessen.every(([c, n]) => n === (SOLL[c] || 70)), r.groessen.filter(([c, n]) => n !== (SOLL[c] || 70)).map(x => x.join(' ')).join(', '));
   ok('Geschlecht der -ь-Wörter, nur-Plural-Wörter und кенгуру; валенки/усы bleiben draußen', r.g);
   ok('keine Fehler', !errs.length, errs.join(' | '));
   R.forEach(x => console.log(x.join(' '))); await b.close();

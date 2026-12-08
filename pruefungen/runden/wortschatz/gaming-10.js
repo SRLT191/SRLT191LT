@@ -22,7 +22,7 @@ const NEU = [
           satz: !!(s && e(s.ru).includes(e(ru)) && e(s.de).includes(e(w.de[0])) && L.indexOf(sentenceLevel(s.ru, [ru])) <= L.indexOf(wordLevel(w))) }; }) };
   }, NEU);
   const R = []; const ok = (n, c, d) => R.push([c ? 'OK ' : 'XX ', n, c ? '' : String(d)]);
-  ok('Gaming hat 10 Wörter in bestätigter Reihenfolge', r.anzahl === 10 && JSON.stringify(r.reihe) === JSON.stringify(NEU.map(x => x[0])), r.reihe.join(', '));
+  ok('Gaming beginnt mit den 10 Wörtern in bestätigter Reihenfolge (8.12.: auf 20 erweitert)', r.anzahl >= 10 && JSON.stringify(r.reihe.slice(0, 10)) === JSON.stringify(NEU.map(x => x[0])), r.reihe.join(', '));
   ok('Gaming ist Substantivkategorie in der Gruppe Alltag, Symbol ti-player-play', r.angemeldet, '');
   r.einzeln.forEach((x, i) => ok(x.ru + ': ' + NEU[i][1] + ' · ' + NEU[i][2] + ' · Satz mit Wort und Übersetzung, nicht schwerer',
     x.de === NEU[i][1] && x.stufe === NEU[i][2] && x.satz, JSON.stringify(x)));
