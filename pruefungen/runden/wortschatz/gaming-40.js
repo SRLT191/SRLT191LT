@@ -21,7 +21,7 @@ const NEU = [
           satz: !!(s && e(s.ru).includes(e(ru)) && e(s.de).includes(e(w.de[0])) && L.indexOf(sentenceLevel(s.ru, [ru])) <= L.indexOf(wordLevel(w))) }; }) };
   }, NEU);
   const R = []; const ok = (n, c, d) => R.push([c ? 'OK ' : 'XX ', n, c ? '' : String(d)]);
-  ok('Gaming hat 40 Wörter, die 10 neuen hinten in bestätigter Reihenfolge', r.anzahl === 40 && JSON.stringify(r.reihe.slice(-10)) === JSON.stringify(NEU.map(x => x[0])), r.reihe.join(', '));
+  ok('Gaming: die 10 Wörter der Runde stehen auf Platz 31–40 in bestätigter Reihenfolge (8.12.: auf 50 erweitert)', r.anzahl >= 40 && JSON.stringify(r.reihe.slice(30, 40)) === JSON.stringify(NEU.map(x => x[0])), r.reihe.join(', '));
   r.einzeln.forEach((x, i) => ok(x.ru + ': ' + NEU[i][1] + ' · ' + NEU[i][2] + ' · Satz mit Wort und Übersetzung, nicht schwerer',
     x.de === NEU[i][1] && x.stufe === NEU[i][2] && x.satz, JSON.stringify(x)));
   ok('keine Seitenfehler', errs.length === 0, errs.join(' | '));
