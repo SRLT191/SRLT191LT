@@ -4825,7 +4825,17 @@ const vocab = {
         {ru:"поджог", tr:"podschog", de:["Brandstiftung","Entzündung"]},
         {ru:"оглушение", tr:"ogluschenije", de:["Betäubung"]},
         {ru:"заморозка", tr:"samoroska", de:["Einfrieren"]},
-        {ru:"эффект", tr:"effekt", de:["Effekt","Wirkung"]}
+        {ru:"эффект", tr:"effekt", de:["Effekt","Wirkung"]},
+        {ru:"шанс", tr:"schans", de:["Chance"]},
+        {ru:"регенерация", tr:"regenerazija", de:["Regeneration"]},
+        {ru:"щит", tr:"schtschit", de:["Schild"]},
+        {ru:"ярость", tr:"jarost'", de:["Wut"]},
+        {ru:"стихия", tr:"stichija", de:["Element","Naturgewalt"]},
+        {ru:"хаос", tr:"chaos", de:["Chaos"]},
+        {ru:"аура", tr:"aura", de:["Aura"]},
+        {ru:"длительность", tr:"dlitel'nost'", de:["Dauer"]},
+        {ru:"приспешник", tr:"prispeschnik", de:["Handlanger","Minion"]},
+        {ru:"заклинание", tr:"saklinanije", de:["Zauber","Zauberspruch"]}
       ]
     ],
     newBlock: [],

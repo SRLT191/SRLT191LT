@@ -2529,6 +2529,16 @@ const SENTENCE_OVERRIDES = {
   "оглушение": [ { ru: 'Это сильное ___.', de: 'Das ist eine starke ___.' } ],
   "заморозка": [ { ru: 'Это сильная ___.', de: 'Das ist ein starkes ___.' } ],
   "эффект": [ { ru: 'Это хороший ___.', de: 'Das ist ein guter ___.' } ],
+  "шанс": [ { ru: 'У меня есть ___.', de: 'Ich habe eine ___.' } ],
+  "регенерация": [ { ru: '___ здоровья очень медленная.', de: 'Die ___ der Gesundheit ist sehr langsam.' } ],
+  "щит": [ { ru: 'У меня новый ___.', de: 'Ich habe einen neuen ___.' } ],
+  "ярость": [ { ru: 'Его ___ растёт.', de: 'Seine ___ wächst.' } ],
+  "стихия": [ { ru: 'Огонь — это ___.', de: 'Feuer ist ein ___.' } ],
+  "хаос": [ { ru: 'В моей комнате ___.', de: 'In meinem Zimmer ist ___.' } ],
+  "аура": [ { ru: 'У него сильная ___.', de: 'Er hat eine starke ___.' } ],
+  "длительность": [ { ru: '___ эффекта — две секунды.', de: 'Die ___ des Effekts beträgt zwei Sekunden.' } ],
+  "приспешник": [ { ru: 'Это мой ___.', de: 'Das ist mein ___.' } ],
+  "заклинание": [ { ru: 'Это сильное ___.', de: 'Das ist ein starker ___.' } ],
 };
 
 // ── Mehrwort-Sätze (SENTENCE_PAIRS) ────────────────────────────────
