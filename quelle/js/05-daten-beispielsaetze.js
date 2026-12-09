@@ -2549,6 +2549,16 @@ const SENTENCE_OVERRIDES = {
   "сфера": [ { ru: 'У меня есть новая ___.', de: 'Ich habe eine neue ___.' } ],
   "босс": [ { ru: 'Этот ___ очень сильный.', de: 'Dieser ___ ist sehr stark.' } ],
   "зелье": [ { ru: 'Пей это ___.', de: 'Trink diesen ___.' } ],
+  "монстр": [ { ru: 'Это очень большой ___.', de: 'Das ist ein sehr großes ___.' } ],
+  "портал": [ { ru: 'Где ___?', de: 'Wo ist das ___?' } ],
+  "добыча": [ { ru: 'Это хорошая ___.', de: 'Das ist eine gute ___.' } ],
+  "руна": [ { ru: 'На камне ___.', de: 'Auf dem Stein ist eine ___.' } ],
+  "самоцвет": [ { ru: 'Это красивый ___.', de: 'Das ist ein schöner ___.' } ],
+  "тайник": [ { ru: 'Я нашёл ___.', de: 'Ich habe ein ___ gefunden.' } ],
+  "убежище": [ { ru: 'Это моё ___.', de: 'Das ist meine ___.' } ],
+  "нежить": [ { ru: 'Здесь живёт ___.', de: 'Hier leben ___.' } ],
+  "призыв": [ { ru: 'Это важный ___.', de: 'Das ist ein wichtiger ___.' } ],
+  "ловушка": [ { ru: 'Это ___!', de: 'Das ist eine ___!' } ],
 };
 
 // ── Mehrwort-Sätze (SENTENCE_PAIRS) ────────────────────────────────
