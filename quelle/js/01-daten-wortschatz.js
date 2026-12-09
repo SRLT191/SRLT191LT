@@ -4835,7 +4835,17 @@ const vocab = {
         {ru:"аура", tr:"aura", de:["Aura"]},
         {ru:"длительность", tr:"dlitel'nost'", de:["Dauer"]},
         {ru:"приспешник", tr:"prispeschnik", de:["Handlanger","Minion"]},
-        {ru:"заклинание", tr:"saklinanije", de:["Zauber","Zauberspruch"]}
+        {ru:"заклинание", tr:"saklinanije", de:["Zauber","Zauberspruch"]},
+        {ru:"уязвимость", tr:"ujaswimost'", de:["Verwundbarkeit"]},
+        {ru:"усиление", tr:"ussilenije", de:["Verstärkung"]},
+        {ru:"ослабление", tr:"oslablenije", de:["Schwächung"]},
+        {ru:"талант", tr:"talant", de:["Talent"]},
+        {ru:"похищение", tr:"pochischtschenije", de:["Entführung","Absaugen"]},
+        {ru:"восстановление", tr:"wosstanowlenije", de:["Wiederherstellung"]},
+        {ru:"флакон", tr:"flakon", de:["Fläschchen"]},
+        {ru:"сфера", tr:"sfera", de:["Sphäre","Orb"]},
+        {ru:"босс", tr:"boss", de:["Boss"]},
+        {ru:"зелье", tr:"sel'je", de:["Trank"]}
       ]
     ],
     newBlock: [],
