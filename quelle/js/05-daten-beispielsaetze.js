@@ -2559,6 +2559,16 @@ const SENTENCE_OVERRIDES = {
   "нежить": [ { ru: 'Здесь живёт ___.', de: 'Hier leben ___.' } ],
   "призыв": [ { ru: 'Это важный ___.', de: 'Das ist ein wichtiger ___.' } ],
   "ловушка": [ { ru: 'Это ___!', de: 'Das ist eine ___!' } ],
+  "сундук": [ { ru: 'Открой этот ___.', de: 'Öffne diese ___.' } ],
+  "скелет": [ { ru: 'Там стоит ___.', de: 'Dort steht ein ___.' } ],
+  "дракон": [ { ru: 'Это очень большой ___.', de: 'Das ist ein sehr großer ___.' } ],
+  "подземелье": [ { ru: 'Это старое ___.', de: 'Das ist ein altes ___.' } ],
+  "ресурс": [ { ru: 'Вода — это важный ___.', de: 'Wasser ist eine wichtige ___.' } ],
+  "прочность": [ { ru: 'Его ___ очень низкая.', de: 'Seine ___ ist sehr niedrig.' } ],
+  "чертёж": [ { ru: 'Это новый ___.', de: 'Das ist ein neuer ___.' } ],
+  "факел": [ { ru: 'Мне нужен ___.', de: 'Ich brauche eine ___.' } ],
+  "меч": [ { ru: 'Это мой старый ___.', de: 'Das ist mein altes ___.' } ],
+  "стрела": [ { ru: 'Это последняя ___.', de: 'Das ist der letzte ___.' } ],
 };
 
 // ── Mehrwort-Sätze (SENTENCE_PAIRS) ────────────────────────────────

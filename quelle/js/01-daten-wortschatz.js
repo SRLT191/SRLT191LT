@@ -4855,7 +4855,17 @@ const vocab = {
         {ru:"убежище", tr:"ubeschischtsche", de:["Zuflucht","Unterschlupf"]},
         {ru:"нежить", tr:"neschit'", de:["Untote"]},
         {ru:"призыв", tr:"prisyw", de:["Aufruf","Beschwörung"]},
-        {ru:"ловушка", tr:"lowuschka", de:["Falle"]}
+        {ru:"ловушка", tr:"lowuschka", de:["Falle"]},
+        {ru:"сундук", tr:"sunduk", de:["Truhe"]},
+        {ru:"скелет", tr:"skelet", de:["Skelett"]},
+        {ru:"дракон", tr:"drakon", de:["Drache"]},
+        {ru:"подземелье", tr:"podsemel'je", de:["Verlies","Dungeon"]},
+        {ru:"ресурс", tr:"ressurs", de:["Ressource"]},
+        {ru:"прочность", tr:"protschnost'", de:["Haltbarkeit"]},
+        {ru:"чертёж", tr:"tschertjosch", de:["Bauplan"]},
+        {ru:"факел", tr:"fakel", de:["Fackel"]},
+        {ru:"меч", tr:"metsch", de:["Schwert"]},
+        {ru:"стрела", tr:"strela", de:["Pfeil"]}
       ]
     ],
     newBlock: [],
