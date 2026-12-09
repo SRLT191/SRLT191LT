@@ -4845,7 +4845,17 @@ const vocab = {
         {ru:"флакон", tr:"flakon", de:["Fläschchen"]},
         {ru:"сфера", tr:"sfera", de:["Sphäre","Orb"]},
         {ru:"босс", tr:"boss", de:["Boss"]},
-        {ru:"зелье", tr:"sel'je", de:["Trank"]}
+        {ru:"зелье", tr:"sel'je", de:["Trank"]},
+        {ru:"монстр", tr:"monstr", de:["Monster"]},
+        {ru:"портал", tr:"portal", de:["Portal"]},
+        {ru:"добыча", tr:"dobytscha", de:["Beute"]},
+        {ru:"руна", tr:"runa", de:["Rune"]},
+        {ru:"самоцвет", tr:"samozwet", de:["Edelstein","Juwel"]},
+        {ru:"тайник", tr:"tajnik", de:["Versteck"]},
+        {ru:"убежище", tr:"ubeschischtsche", de:["Zuflucht","Unterschlupf"]},
+        {ru:"нежить", tr:"neschit'", de:["Untote"]},
+        {ru:"призыв", tr:"prisyw", de:["Aufruf","Beschwörung"]},
+        {ru:"ловушка", tr:"lowuschka", de:["Falle"]}
       ]
     ],
     newBlock: [],
