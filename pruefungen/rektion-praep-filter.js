@@ -1,6 +1,6 @@
 const APP_PATH = require('path').resolve(__dirname, '..', 'index.html');
 // Rektion (28.11.): „mit Präposition“ klappt die einzelnen Präpositionen auf, Doppelklick wählt alle an/ab;
-// Filter wirkt auf die Runde, wird gespeichert, altes „praep“ gilt als alle Präpositionen
+// Filter wirkt auf die Runde (Auswahl = Pool, Runde nur daraus; 14.12. #298), wird gespeichert, altes „praep“ gilt als alle Präpositionen
 const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(); const R = []; const errs = [];
@@ -8,7 +8,10 @@ const { chromium } = require('playwright');
   const p = await b.newPage({ viewport: { width: 1300, height: 900 } }); p.on('pageerror', e => errs.push(e.message));
   await p.goto('file://' + APP_PATH); await p.waitForTimeout(400);
   const zustand = () => p.evaluate(() => ({ kasus: rektionState.kasus, offen: !document.getElementById('rektion-praep-feld').hidden,
-    faelle: [...new Set(rektionState.queue.map(t => t.verb.r))].sort().join(','), knopf: document.querySelector('#rektion-kasus-switcher [data-v="praep"]').textContent.trim(),
+    // Fälle der Auswahl (Pool), nicht der Runde: eine Runde hat 15 von z. B. 72 Aufgaben, seltene Fälle (kDat: 6) fehlen darin
+    // je nach Startwert (Issue #298, Startwert 214952); die Runde muss nur ganz aus der Auswahl stammen
+    faelle: [...new Set(rektionPool(rektionState.mode).map(t => t.verb.r))].sort().join(','),
+    rundeInAuswahl: rektionState.kasus === 'all' || rektionState.queue.every(t => rektionState.kasus.split(',').includes(t.verb.r)), knopf: document.querySelector('#rektion-kasus-switcher [data-v="praep"]').textContent.trim(),
     aktiv: document.querySelector('#rektion-kasus-switcher [data-v="praep"]').classList.contains('active'), chips: document.querySelectorAll('#rektion-praep-switcher [data-v]').length }));
   await p.evaluate(() => { setAppView('grammar'); openRektion(); setRektionMode('form'); setRektionKasus('all'); });
   const a = await zustand();
@@ -16,9 +19,9 @@ const { chromium } = require('playwright');
   await p.click('#rektion-kasus-switcher [data-v="praep"]'); const k1 = await zustand();
   ok('Klick auf „mit Präposition“ klappt alle 13 Präpositionen auf, Filter bleibt', k1.offen && k1.chips === 13 && k1.kasus === 'all', JSON.stringify(k1));
   await p.click('#rektion-praep-switcher [data-v="kDat"]'); await p.click('#rektion-praep-switcher [data-v="naAkk"]'); const k2 = await zustand();
-  ok('Einzelne Präpositionen wählen: Runde nur damit, Knopf zeigt 2/13', k2.kasus === 'kDat,naAkk' && k2.faelle === 'kDat,naAkk' && /2\/13/.test(k2.knopf) && k2.aktiv, JSON.stringify(k2));
+  ok('Einzelne Präpositionen wählen: Runde nur damit, Knopf zeigt 2/13', k2.kasus === 'kDat,naAkk' && k2.faelle === 'kDat,naAkk' && k2.rundeInAuswahl && /2\/13/.test(k2.knopf) && k2.aktiv, JSON.stringify(k2));
   await p.click('#rektion-kasus-switcher [data-v="Dat"]'); const k3 = await zustand();
-  ok('Mit reinem Fall kombinierbar', k3.kasus === 'Dat,kDat,naAkk' && k3.faelle === 'Dat,kDat,naAkk', JSON.stringify(k3));
+  ok('Mit reinem Fall kombinierbar', k3.kasus === 'Dat,kDat,naAkk' && k3.faelle === 'Dat,kDat,naAkk' && k3.rundeInAuswahl, JSON.stringify(k3));
   await p.dblclick('#rektion-kasus-switcher [data-v="praep"]'); const k4 = await zustand();
   ok('Doppelklick: alle Präpositionen an (Dativ bleibt), Zeile offen', k4.kasus.split(',').length === 14 && k4.kasus.startsWith('Dat,') && k4.offen && !/\d+\/13/.test(k4.knopf), JSON.stringify(k4));
   await p.dblclick('#rektion-kasus-switcher [data-v="praep"]'); const k5 = await zustand();
