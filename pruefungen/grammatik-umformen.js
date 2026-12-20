@@ -73,7 +73,7 @@ const { chromium } = require('playwright');
     return { li, n: transformState.fehler.length, richtig: transformState.correct, btn: (document.getElementById('transform-repeat-btn') || {}).textContent,
       eingabe: getComputedStyle(document.querySelector('#overlay-transform .conj-row')).display };
   });
-  ok('6 Rundenende: Fehlerliste mit Lösung (falsch, aufgedeckt, übersprungen)', ende.n === 3 && ende.li.length === 3 && ende.li[0].endsWith(' ' + t0.answer) && ende.li[0].includes(' → ') && ende.richtig === 12 && /Fehler wiederholen \(3\)/.test(ende.btn) && ende.eingabe === 'none', JSON.stringify(ende));
+  ok('6 Rundenende: Fehlerliste mit Lösung (falsch, aufgedeckt, übersprungen)', ende.n === 3 && ende.li.length === 3 && ende.li[0].includes(' ' + t0.answer)   /* Imperativ steht als „(ты) плачь!“ */ && ende.li[0].includes(' → ') && ende.richtig === 12 && /Fehler wiederholen \(3\)/.test(ende.btn) && ende.eingabe === 'none', JSON.stringify(ende));
   const wdh = await p.evaluate(() => { document.getElementById('transform-repeat-btn').click(); return { n: transformState.queue.length, idx: transformState.index, gap: !!document.querySelector('#transform-q .tf-gap'), fehler: transformState.fehler.length }; });
   ok('6 „Fehler wiederholen“ startet eine Runde nur mit den Fehlern', wdh.n === 3 && wdh.idx === 0 && wdh.gap && wdh.fehler === 0, JSON.stringify(wdh));
 

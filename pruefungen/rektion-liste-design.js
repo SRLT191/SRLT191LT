@@ -39,7 +39,7 @@ const { chromium } = require('playwright');
     return out;
   });
   ok('Liste: Genitiv · Dativ · Akkusativ · Instrumental, dann Präpositionen; Antworttasten unverändert', r.reihe === 'Gen,Dat,Akk,Instr,oPraep' && r.optionen === 'Akk,Gen,Dat,Instr', r.reihe + ' / ' + r.optionen);
-  ok('Sprungleiste: gleiche Reihenfolge, mit Anzahl, bricht um', /^Gen\. \d+\|Dat\. \d+\|Akk\. \d+$/.test(r.sprung) && r.sprungN === 76 && r.sprungStil === 'wrap', r.sprung + ' ' + r.sprungN + ' ' + r.sprungStil);
+  ok('Sprungleiste: gleiche Reihenfolge, mit Anzahl, bricht um', /^Gen\. \d+\|Dat\. \d+\|Akk\. \d+$/.test(r.sprung) && r.sprungN === 82 && r.sprungStil === 'wrap', r.sprung + ' ' + r.sprungN + ' ' + r.sprungStil);
   ok('Abschnittskopf mit Fragewörtern, Titel unverändert', r.frage.join('|') === 'кому? чему?|кем? чем?|кого? что?|к кому? к чему?|в кого? во что?' && r.titel === 'Dativ', r.frage.join('|') + ' ' + r.titel);
   ok('Zeile: zwei Spalten (links Verb + Übersetzung, rechts Beispiel + Vergleich) und Punkt', /^rkl-links,rkl-rechts,rkl-st/.test(r.zwei) && r.rechts === 'ja' && r.spalten && r.hoehe <= 62, JSON.stringify([r.zwei, r.links, r.hoehe, r.spalten]));
   ok('Vergleich nur als deutsche Wendung', r.vgl.join('|') === 'dt. warten auf + Akk.|dt. jemandem danken (Dat.)|dt. denken an + Akk.' && r.kurz === 0, r.vgl.join('|') + ' ' + r.kurz);

@@ -197,7 +197,7 @@ const TOOL_SETTINGS = [
   ['rkMode', ...tsProp(() => rektionState, 'mode'), tsOneOf('choose', 'form', 'satz', 'list')],
   ['rkHintVisible', ...tsProp(() => rektionState, 'hintVisible'), TS_BOOL],
   ['rkNurAnders', ...tsProp(() => rektionState, 'nurAnders'), TS_BOOL],
-  ['rkKasus', ...tsProp(() => rektionState, 'kasus'), tsMulti('Dat', 'Gen', 'Instr', 'Akk', 'praep', 'oPraep', 'naAkk', 'naPraep', 'vAkk', 'nadInstr', 'otGen', 'kDat', 'vPraep', 'zaAkk', 'izGen', 'sInstr', 'poDat', 'peredInstr')],
+  ['rkKasus', ...tsProp(() => rektionState, 'kasus'), tsMulti('Dat', 'Gen', 'Instr', 'Akk', 'praep', 'oPraep', 'naAkk', 'naPraep', 'vAkk', 'nadInstr', 'otGen', 'kDat', 'vPraep', 'zaAkk', 'izGen', 'sInstr', 'poDat', 'peredInstr', 'zaInstr')],
   ['rkPron', ...tsProp(() => rektionState, 'pron'), TS_BOOL],
   ['gdScope', ...tsProp(() => genderState, 'scope'), tsMulti('easy', 'soft', 'exc', 'pl')],
   ['transformHintVisible', ...tsProp(() => transformState, 'hintVisible'), TS_BOOL],
@@ -735,6 +735,8 @@ const ASPECT_PARTNER_ERGAENZT = {
   'теплеть': 'потеплеть', 'холодать': 'похолодать', 'сверкать': 'сверкнуть', 'созревать': 'созреть', 'мокнуть': 'промокнуть', 'зеленеть': 'позеленеть',
   'желтеть': 'пожелтеть', 'сохнуть': 'высохнуть', 'смеркаться': 'смеркнуться', 'оттаивать': 'оттаять', 'отказываться': 'отказаться', 'готовиться': 'подготовиться',
   'голосовать': 'проголосовать', 'сердиться': 'рассердиться',
+  // Abgleich mit dem Wortschatz (20.12.): Verben ohne Partner im Werkzeug
+  'учить': 'выучить', 'считать': 'посчитать', 'хранить': 'сохранить', 'делить': 'разделить', 'резать': 'разрезать', 'стирать': 'постирать', 'ругать': 'отругать', 'кипеть': 'вскипеть', 'цвести': 'расцвести', 'мёрзнуть': 'замёрзнуть', 'вязать': 'связать', 'тренировать': 'натренировать', 'дуть': 'подуть',
 };
 function aspectFormation(i, pf) {
   if (ASPECT_FORMATION_MANUELL[i]) return ASPECT_FORMATION_MANUELL[i];
