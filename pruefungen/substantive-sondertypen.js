@@ -29,7 +29,7 @@ const NEU = ['человек', 'ребёнок', 'друг', 'сын', 'мужч
     document.querySelectorAll('#noun-grid input').forEach(i => i.value = i.dataset.answer); checkNounTable();
     out.gespeichert = !!(loadGrammarSrs()['noun:pl'] || {})['деньги'];
     document.getElementById('noun-select').value = 'любовь'; setNounNumber('pl'); out.wechsel = document.getElementById('noun-select').value !== 'любовь';
-    const n = Object.keys(nounDeclensionData); out.total = nounTotal(); out.erwartet = n.length * 2 - 2;
+    const n = Object.keys(nounDeclensionData); out.total = nounTotal(); out.erwartet = n.filter(x => nounHas(x, 'sg')).length + n.filter(x => nounHas(x, 'pl')).length;   // seit 20.12. auch кофе/метро ohne Plural
     updateGrammarTileProgress(); out.hdr = document.getElementById('gtp-noun').textContent;
     // Zahl + Substantiv: ohne любовь/деньги, „пять человек“
     out.nn = numNounNouns(); out.nnOhne = !out.nn.includes('деньги') && !out.nn.includes('любовь') && out.nn.includes('человек');

@@ -488,9 +488,12 @@ const WG_DE_NOUNS = {
   'мужчина':['m','Männer'], 'здание':['n','Gebäude'], 'станция':['f','Stationen'], 'улица':['f','Straßen'],
   'яблоко':['m','Äpfel'], 'платье':['n','Kleider'], 'глаз':['n','Augen'], 'гражданин':['m','Bürger'],
   'сосед':['m','Nachbarn'], 'ухо':['n','Ohren'], 'церковь':['f','Kirchen'],
+  // Sonderfälle vom 20.12. (кофе und метро haben keinen Plural und kommen in den Wortgruppen nicht vor)
+  'небо':['m','Himmel'], 'чудо':['n','Wunder'], 'господин':['m','Herren'], 'хозяин':['m','Gastgeber'],
+  'колено':['n','Knie'], 'плечо':['f','Schultern'], 'пролетарий':['m','Proletarier'],
 };
 // schwache Maskulina: Akkusativ/Dativ Singular auf -(e)n (den Studenten, dem Nachbarn)
-const WG_DE_SCHWACH = { 'студент':'Studenten', 'человек':'Menschen', 'сосед':'Nachbarn' };
+const WG_DE_SCHWACH = { 'студент':'Studenten', 'человек':'Menschen', 'сосед':'Nachbarn', 'господин':'Herrn' };
 // Attributive Stämme, die von der Wörterbuchform abweichen
 const WG_DE_ADJ_STEM = { 'hoch':'hoh', 'teuer':'teur', 'dunkel':'dunkl', 'böse':'bös', 'leise':'leis', 'müde':'müd', 'weise':'weis', 'fit':'munter' };
 // Für einzelne Substantive passt ein anderes deutsches Adjektiv (ein Rock ist „eng“, nicht „schmal“)
@@ -693,6 +696,9 @@ const WG_NOUN_CLASS = {};
 'жизнь слово любовь вопрос ответ урок язык концерт'.split(' ').forEach(n => { WG_NOUN_CLASS[n] = 'A'; });
 'нога рука голова глаз ухо'.split(' ').forEach(n => { WG_NOUN_CLASS[n] = 'K'; });
 'погода'.split(' ').forEach(n => { WG_NOUN_CLASS[n] = 'W'; });
+'господин хозяин пролетарий'.split(' ').forEach(n => { WG_NOUN_CLASS[n] = 'P'; });   // 20.12.
+'колено плечо'.split(' ').forEach(n => { WG_NOUN_CLASS[n] = 'K'; });
+WG_NOUN_CLASS['небо'] = 'W'; WG_NOUN_CLASS['чудо'] = 'A';
 WG_NOUN_CLASS['семья'] = 'F';   // Familie: nicht jedes Personen-Adjektiv passt (keine „толстая семья“)
 // je Adjektiv: [passende Klassen, zusätzlich passende einzelne Substantive]
 const WG_ADJ_FIT = {

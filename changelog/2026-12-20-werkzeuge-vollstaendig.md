@@ -9,5 +9,6 @@ Abgleich aller Grammatikwerkzeuge mit dem Wortschatz; ergänzt wurde alles, wof�
 - **Rektion:** восхищаться, являться (+ Instr.), наблюдать (за + Instr., neue Auswahl), шутить (над + Instr.), соглашаться (с + Instr.), учить (чему – Dat.); ohne Sätze für „Im Satz“.
 - **Kurzform & Steigerung:** 16 A1-Adjektive (странен, известен, страшен, прекрасен, долог, тих, огромен, прям, равен, цел, близок, далёк, счастлив, глуп, спокоен, добр), mit Komparativ, wo gebräuchlich.
 - Offen: хотеться (unpersönlich, passt nicht in die Personentabelle), die 6 Rektionsverben ohne Karte im Wortschatz (зависеть, отказываться, готовиться, голосовать, состоять, сердиться) und тридцатый – dafür wären neue Wörter nötig.
-- Prüfung: `werkzeuge-wortschatz` (neu).
+- Wortgruppen: deutsches Genus, Plural und Bedeutungsklasse für die neuen Substantive (господин schwach: dem Herrn).
+- Prüfung: `werkzeuge-wortschatz` (neu); Anzahlen angepasst in `rektion-liste`, `rektion-praep-filter`, `rektion-verbesserungen`, `substantive-sondertypen`.
 - PR: #301
