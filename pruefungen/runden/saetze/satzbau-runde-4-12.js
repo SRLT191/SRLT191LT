@@ -63,7 +63,7 @@ const NEU = [
   ok('Baukasten liefert den Satz als Lösung', !r.loesung.length, r.loesung);
   ok('Dativ-Sätze mit Vergangenheit und Zukunft', !r.zeiten.length, r.zeiten);
   ok('Pluralform „в больших городах“', r.plural);
-  ok('289 Sätze; Rede 14, Nebensatz 35, Frage 29, Dativ 26, Modal 23', r.anzahl === 289 && r.typen === '14,35,29,26,23', [r.anzahl, r.typen]);
+  ok('mindestens 289 Sätze (später kommen weitere dazu); Rede 14, Nebensatz 35, Frage 29, Dativ 26, Modal 23', r.anzahl >= 289 && r.typen === '14,35,29,26,23', [r.anzahl, r.typen]);
   ok('keine JS-Fehler', !fehlerJs.length, fehlerJs);
   console.log(n - fehler + ' von ' + n + ' bestanden');
   await browser.close();
