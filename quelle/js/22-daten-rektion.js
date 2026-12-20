@@ -108,7 +108,7 @@ const RK_VERBS = [
   { v: 'прощаться',     de: 'sich verabschieden (von)',    r: 'sInstr', dt: 'sich verabschieden von (von + Dat.) – Russisch с + Instr.', n: ['друг', 'мама', 'город'] },
   { v: 'скучать',       de: 'vermissen',                   r: 'poDat',  dt: 'jemanden vermissen (Akk.) – Russisch по + Dat.', n: ['мама', 'дом', 'семья', 'друг'] },
   { v: 'извиняться',    de: 'sich entschuldigen (bei)',    r: 'peredInstr', dt: 'sich entschuldigen bei (bei + Dat.) – Russisch перед + Instr.', n: ['мама', 'друг', 'сосед'] },
-  // Abgleich mit dem Wortschatz (20.12.): Verben mit fester Rektion, die schon im Wortschatz stehen (ohne Satz „Im Satz“)
+  // Abgleich mit dem Wortschatz (20.12.): Verben mit fester Rektion, die schon im Wortschatz stehen
   { v: 'восхищаться',   de: 'bewundern',                   r: 'Instr',    dt: 'jemanden bewundern (Akk.) – Russisch + Instr.', n: ['брат', 'город', 'страна'] },
   { v: 'являться',      de: 'sein, darstellen',            r: 'Instr',    dt: 'etwas sein (Nom.) – sachlich-amtlich: являться + Instr.', n: ['студент', 'врач'] },
   { v: 'наблюдать',     de: 'beobachten',                  r: 'zaInstr',  dt: 'beobachten (Akk.) – Russisch за + Instr.', n: ['сосед', 'погода', 'ребёнок'] },
@@ -196,4 +196,11 @@ const RK_SAETZE = [
   { v: 'прощаться', ru: 'Мы прощаемся ___.', n: 'город', a: 'с городом', de: 'Wir verabschieden uns von der Stadt.' },
   { v: 'скучать', ru: 'Я скучаю ___.', n: 'дом', a: 'по дому', de: 'Ich vermisse mein Zuhause.' },
   { v: 'извиняться', ru: 'Он извиняется ___.', n: 'сосед', a: 'перед соседом', de: 'Er entschuldigt sich beim Nachbarn.' },
+  // 20.12. (bestätigt)
+  { v: 'восхищаться', ru: 'Я восхищаюсь ___.', n: 'брат', a: 'братом', de: 'Ich bewundere den Bruder.' },
+  { v: 'являться', ru: 'Он является ___.', n: 'студент', a: 'студентом', de: 'Er ist Student.' },
+  { v: 'наблюдать', ru: 'Мы наблюдаем ___.', n: 'погода', a: 'за погодой', de: 'Wir beobachten das Wetter.' },
+  { v: 'шутить', ru: 'Друзья шутят ___.', n: 'брат', a: 'над братом', de: 'Die Freunde machen Witze über den Bruder.' },
+  { v: 'соглашаться', ru: 'Я соглашаюсь ___.', n: 'мама', a: 'с мамой', de: 'Ich stimme Mama zu.' },
+  { v: 'учить:чему', ru: 'Учитель учит детей ___.', n: 'язык', a: 'языку', de: 'Der Lehrer bringt den Kindern die Sprache bei.' },
 ];
