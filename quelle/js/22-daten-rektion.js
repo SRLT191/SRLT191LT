@@ -22,6 +22,7 @@ const RK_OPTIONS = [
   { k: 'sInstr',     label: 'с + Instr.',     prep: 'с',     kasus: 'Instr.' },   // 14.11.
   { k: 'poDat',      label: 'по + Dat.',      prep: 'по',    kasus: 'Dat.' },
   { k: 'peredInstr', label: 'перед + Instr.', prep: 'перед', kasus: 'Instr.' },
+  { k: 'zaInstr',    label: 'за + Instr.',    prep: 'за',    kasus: 'Instr.' },   // 20.12. (наблюдать за)
 ];
 const RK_VERBS = [
   // Dativ
@@ -107,6 +108,13 @@ const RK_VERBS = [
   { v: 'прощаться',     de: 'sich verabschieden (von)',    r: 'sInstr', dt: 'sich verabschieden von (von + Dat.) – Russisch с + Instr.', n: ['друг', 'мама', 'город'] },
   { v: 'скучать',       de: 'vermissen',                   r: 'poDat',  dt: 'jemanden vermissen (Akk.) – Russisch по + Dat.', n: ['мама', 'дом', 'семья', 'друг'] },
   { v: 'извиняться',    de: 'sich entschuldigen (bei)',    r: 'peredInstr', dt: 'sich entschuldigen bei (bei + Dat.) – Russisch перед + Instr.', n: ['мама', 'друг', 'сосед'] },
+  // Abgleich mit dem Wortschatz (20.12.): Verben mit fester Rektion, die schon im Wortschatz stehen (ohne Satz „Im Satz“)
+  { v: 'восхищаться',   de: 'bewundern',                   r: 'Instr',    dt: 'jemanden bewundern (Akk.) – Russisch + Instr.', n: ['брат', 'город', 'страна'] },
+  { v: 'являться',      de: 'sein, darstellen',            r: 'Instr',    dt: 'etwas sein (Nom.) – sachlich-amtlich: являться + Instr.', n: ['студент', 'врач'] },
+  { v: 'наблюдать',     de: 'beobachten',                  r: 'zaInstr',  dt: 'beobachten (Akk.) – Russisch за + Instr.', n: ['сосед', 'погода', 'ребёнок'] },
+  { v: 'шутить',        de: 'scherzen (über)',             r: 'nadInstr', dt: 'Witze machen über (über + Akk.) – Russisch над + Instr.', n: ['брат', 'друг'] },
+  { v: 'соглашаться',   de: 'zustimmen',                   r: 'sInstr',   dt: 'jemandem zustimmen (Dat.) – Russisch с + Instr.', n: ['брат', 'мама', 'друг'] },
+  { v: 'учить',         de: 'lehren (ein Fach)',           r: 'Dat',      dt: 'jemandem etwas beibringen: кого (Akk.) + чему (Dat.) – das Fach steht im Dativ', n: ['язык'], id: 'учить:чему' },
 ];
 // „Im Satz“ (14.11.): ein Satz mit Lücke je Verb; getippt wird die Ergänzung (mit Präposition, wo das Verb eine verlangt).
 // v = Kennung des Verbs, n = Grundform in Klammern, a = Lösung. Nur bestätigte Sätze.

@@ -1806,7 +1806,8 @@ function buildPronFormTask() {
 const PF_EXTRA_DE = { 'кто': { Dat: 'wem', Akk: 'wen', Präp: 'über wen' }, 'что': { Akk: 'was', Präp: 'worüber' }, 'себя': { Dat: 'sich', Akk: 'sich', Präp: 'über sich' } };
 function pfExtraTasks() {
   const out = [];
-  Object.keys(pronounExtraData).forEach(pr => {
+  // nur Pronomen mit deutscher Hilfe (кто, что, себя); друг друга (20.12.) übt das Werkzeug Pronomen, die Präposition steht dort in der Mitte
+  Object.keys(pronounExtraData).filter(pr => PF_EXTRA_DE[pr]).forEach(pr => {
     const d = pronounExtraData[pr];
     PF_CASES.forEach(k => {
       const answer = d.forms[k];
@@ -2081,6 +2082,23 @@ const ADJ_FORMS = {
   'занятый':    { s: ['занят', 'занята', 'занято', 'заняты'], c: null, de: 'beschäftigt' },
   'знакомый':   { s: ['знаком', 'знакома', 'знакомо', 'знакомы'], c: null, de: 'bekannt' },
   'живой':      { s: ['жив', 'жива', 'живо', 'живы'], c: null, de: 'lebendig' },
+  // Abgleich mit dem Wortschatz (20.12.): A1-Adjektive mit gebräuchlicher Kurzform
+  'странный': { s: ['странен', 'странна', 'странно', 'странны'], c: ['страннее'], de: 'seltsam' },
+  'известный': { s: ['известен', 'известна', 'известно', 'известны'], c: ['известнее'] },
+  'страшный': { s: ['страшен', 'страшна', 'страшно', 'страшны'], c: ['страшнее'] },
+  'прекрасный': { s: ['прекрасен', 'прекрасна', 'прекрасно', 'прекрасны'], c: null, de: 'wunderbar' },
+  'долгий': { s: ['долог', 'долга', 'долго', 'долги'], c: ['дольше'], de: 'lang (zeitlich)' },
+  'тихий': { s: ['тих', 'тиха', 'тихо', 'тихи'], c: ['тише'], de: 'leise' },
+  'огромный': { s: ['огромен', 'огромна', 'огромно', 'огромны'], c: null, de: 'riesig' },
+  'прямой': { s: ['прям', 'пряма', 'прямо', 'прямы'], c: ['прямее'], de: 'gerade' },
+  'равный': { s: ['равен', 'равна', 'равно', 'равны'], c: null, de: 'gleich' },
+  'целый': { s: ['цел', 'цела', 'цело', 'целы'], c: null, de: 'ganz' },
+  'близкий': { s: ['близок', 'близка', 'близко', 'близки'], c: ['ближе'], de: 'nah' },
+  'далёкий': { s: ['далёк', 'далека', 'далеко', 'далеки'], c: ['дальше'], de: 'weit entfernt' },
+  'счастливый': { s: ['счастлив', 'счастлива', 'счастливо', 'счастливы'], c: ['счастливее'], de: 'glücklich' },
+  'глупый': { s: ['глуп', 'глупа', 'глупо', 'глупы'], c: ['глупее'], de: 'dumm' },
+  'спокойный': { s: ['спокоен', 'спокойна', 'спокойно', 'спокойны'], c: ['спокойнее'], de: 'ruhig' },
+  'добрый': { s: ['добр', 'добра', 'добро', 'добры'], c: ['добрее'] },
 };
 // Komparative, die nicht der Regel „Stamm + -ее“ oder „Konsonantenwechsel + -е“ folgen
 const ADJ_COMP_IRREG = ['лучше', 'хуже', 'больше', 'меньше', 'старше', 'моложе', 'младше', 'дешевле', 'тоньше', 'глубже', 'шире', 'уже', 'выше', 'ниже', 'короче', 'слаще'];

@@ -75,7 +75,7 @@ const RKL_ORDER = ['Gen', 'Dat', 'Akk', 'Instr'];   // nur die Liste: Akkusativ 
 const rkListOptionen = () => RKL_ORDER.map(rkOpt).concat(RK_OPTIONS.filter(o => !RKL_ORDER.includes(o.k)));
 const RKL_FRAGE = { Akk: 'кого? что?', Gen: 'кого? чего?', Dat: 'кому? чему?', Instr: 'кем? чем?', oPraep: 'о ком? о чём?', naAkk: 'на кого? на что?',
   naPraep: 'на ком? на чём?', vAkk: 'в кого? во что?', nadInstr: 'над кем? над чем?', otGen: 'от кого? от чего?', kDat: 'к кому? к чему?', vPraep: 'в ком? в чём?',
-  zaAkk: 'за кого? за что?', izGen: 'из кого? из чего?', sInstr: 'с кем? с чем?', poDat: 'по кому? по чему?', peredInstr: 'перед кем? перед чем?' };
+  zaAkk: 'за кого? за что?', izGen: 'из кого? из чего?', sInstr: 'с кем? с чем?', poDat: 'по кому? по чему?', peredInstr: 'перед кем? перед чем?', zaInstr: 'за кем? за чем?' };
 // Übersetzung vor der Antwort (14.11.): die Klammer verrät oft die Rektion („lachen (über)“, „glauben (jemandem)“).
 // Sie fällt weg bzw. wird neutral („Person“); was zur Unterscheidung nötig ist (Spiel/Instrument), bleibt.
 const RK_FRAGE = { 'верить:в': 'glauben (an etwas)', 'отвечать:на': 'antworten (Frage, Brief)', 'работать:кем': 'arbeiten (Beruf)', 'бороться за': 'kämpfen (Ziel)' };

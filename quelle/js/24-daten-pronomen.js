@@ -62,6 +62,9 @@ const pronounExtraData = {
     note: "Akkusativ = Nominativ (Что ты видишь?). Präpositiv nur mit Präposition: о чём?" },
   "себя": { de: "sich (selbst)", forms: { "Nom.":"—", "Gen.":"себя", "Dat.":"себе", "Akk.":"себя", "Instr.":"собой", "Präp.":"себе" },
     note: "себя hat keinen Nominativ und gilt für alle Personen: я купил себе, ты купил себе, они купили себе." },
+  // 20.12. (Abgleich mit dem Wortschatz): nur das zweite Wort wird gebeugt, eine Präposition steht dazwischen
+  "друг друга": { de: "einander", forms: { "Nom.":"—", "Gen.":"друг друга", "Dat.":"друг другу", "Akk.":"друг друга", "Instr.":"друг другом", "Präp.":"друг о друге" },
+    note: "Kein Nominativ; nur das zweite друг wird gebeugt, eine Präposition steht zwischen den Wörtern: друг о друге, друг с другом." },
 };
 // весь, этот, тот: nach Geschlecht und Zahl wie die Possessivpronomen
 const demonstrativeData = {
@@ -97,7 +100,7 @@ const relativeData = {
 const PRONOUN_GROUPS = [
   ['Personalpronomen', () => Object.keys(pronounDeclensionData)],
   ['Possessivpronomen', () => Object.keys(possessiveData)],
-  ['Fragewörter · себя', () => Object.keys(pronounExtraData)],
+  ['Fragewörter · себя · друг друга', () => Object.keys(pronounExtraData)],
   ['весь · этот · тот', () => Object.keys(demonstrativeData)],
   ['который (B1)', () => Object.keys(relativeData)],
 ];
