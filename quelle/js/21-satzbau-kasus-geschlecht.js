@@ -52,6 +52,12 @@ function sbPick(type) {
   // ausgeschaltete Unterarten weglassen (4.12.); bliebe nichts übrig, gilt die Auswahl ohne diesen Filter
   const unter = pool.filter(i => sbUnterAn(type, i));
   if (unter.length) pool = unter;
+  // jede eingeschaltete Unterart ungefähr gleich oft (21.12.): erst die bisher seltenste Unterart dieser Runde, dann darin
+  // nach Lernstand – sonst kommen nur die Unterarten mit vielen oder ungesehenen Sätzen (z. B. nur у … нет)
+  if (SB_UNTERARTEN[type]) {
+    const arten = [...new Set(pool.map(i => sbUnterart(type, i)).filter(Boolean))];
+    if (arten.length > 1) { const u = auswahlSeltenste(auswahlZaehler('sb'), 'u:' + type, arten); pool = pool.filter(i => sbUnterart(type, i) === u); }
+  }
   const ids = pool.map(sbItemId);
   const nextId = progressNext(sbSrsKey(), ids, sbState.currentId);
   sbState.currentId = nextId;
