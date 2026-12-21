@@ -271,7 +271,34 @@ const SB_ITEMS = [
   { type:"imperative", parts:"ты: давай + готовить / приготовить + ужин", ru:"Давай приготовим ужин", de:"Lass uns das Abendessen kochen!", hint:"давай(те) + мы-Form des vollendeten Verbs" },
   { type:"imperative", parts:"вы: давайте + звонить / позвонить + папа", ru:"Давайте позвоним папе", de:"Lasst uns Papa anrufen!", hint:"давай(те) + мы-Form des vollendeten Verbs" },
   { type:"imperative", parts:"ты: давай + открывать / открыть + окно", ru:"Давай откроем окно", de:"Lass uns das Fenster aufmachen!", hint:"давай(те) + мы-Form des vollendeten Verbs", ruPl:"Давай откроем окна", dePl:"Lass uns die Fenster aufmachen!" },
-  { type:"imperative", parts:"ты: давай + говорить + по-русски", ru:"Давай говорить по-русски", de:"Lass uns Russisch sprechen!", hint:"давай(те) + Infinitiv des unvollendeten Verbs (andauernde Tätigkeit)" }
+  { type:"imperative", parts:"ты: давай + говорить + по-русски", ru:"Давай говорить по-русски", de:"Lass uns Russisch sprechen!", hint:"давай(те) + Infinitiv des unvollendeten Verbs (andauernde Tätigkeit)" },
+  // Gesprächssätze (20.12., bestätigt): Standardsätze für fast jedes Gespräch, vollständige Sätze mit Verb;
+  // nie wortgleich mit einer Wortschatzkarte (Redewendungen wie спасибо, как дела bleiben Karten). u = Unterart, offen für schwerere Sätze
+  { type:"gespraech", fest:true, u:"verst", parts:"я + не понимать", ru:"Я не понимаю", de:"Ich verstehe nicht.", hint:"Verneinung: не direkt vor dem Verb" },
+  { type:"gespraech", fest:true, u:"verst", parts:"повторить, + пожалуйста", ru:"Повторите, пожалуйста", de:"Wiederholen Sie bitte.", hint:"Imperativ in der вы-Form (höflich): повторите" },
+  { type:"gespraech", fest:true, u:"verst", parts:"говорить + медленнее, + пожалуйста", ru:"Говорите медленнее, пожалуйста", de:"Sprechen Sie bitte langsamer.", hint:"Imperativ вы-Form; медленнее – Komparativ von медленно" },
+  { type:"gespraech", fest:true, u:"verst", parts:"что + это + значить", ru:"Что это значит", de:"Was bedeutet das?", hint:"значить – bedeuten; это bleibt unverändert" },
+  { type:"gespraech", fest:true, u:"verst", parts:"как + это + сказать + по-русски", ru:"Как это сказать по-русски", de:"Wie sagt man das auf Russisch?", hint:"как + Infinitiv: wie sagt man …" },
+  { type:"gespraech", fest:true, u:"bitte", parts:"можно + задать + вопрос", ru:"Можно задать вопрос", de:"Darf ich eine Frage stellen?", hint:"можно + Infinitiv; задать вопрос – eine Frage stellen" },
+  { type:"gespraech", fest:true, u:"bitte", parts:"помочь + я, + пожалуйста", ru:"Помогите мне, пожалуйста", de:"Helfen Sie mir bitte.", hint:"помогать/помочь + Dativ (мне)" },
+  { type:"gespraech", fest:true, u:"bitte", parts:"подождать + минута", ru:"Подождите минуту", de:"Warten Sie eine Minute.", hint:"Zeitdauer im Akkusativ: минуту" },
+  { type:"gespraech", fest:true, u:"bitte", parts:"вы + не мочь бы + я + помочь", ru:"Вы не могли бы мне помочь", de:"Könnten Sie mir helfen?", hint:"Höfliche Bitte: не + Vergangenheit + бы (не могли бы)" },
+  { type:"gespraech", fest:true, u:"bitte", parts:"извините, + я + опоздать", ru:"Извините, я опоздал", de:"Entschuldigung, ich habe mich verspätet.", alt:["Извините, я опоздала"], hint:"Vergangenheit: опоздал (Mann) / опоздала (Frau)" },
+  { type:"gespraech", fest:true, u:"meinung", parts:"я + согласен", ru:"Я согласен", de:"Ich bin einverstanden.", alt:["Я согласна"], hint:"Kurzform: согласен (Mann) / согласна (Frau), ohne „sein“" },
+  { type:"gespraech", fest:true, u:"meinung", parts:"я + так + не + думать", ru:"Я так не думаю", de:"Das glaube ich nicht.", hint:"так steht vor не + Verb" },
+  { type:"gespraech", fest:true, u:"meinung", parts:"я + казаться, + это + правильно", ru:"Мне кажется, это правильно", de:"Mir scheint, das ist richtig.", hint:"мне кажется – Dativ der Person, Komma vor dem Rest" },
+  { type:"gespraech", fest:true, u:"meinung", parts:"я + не + уверен", ru:"Я не уверен", de:"Ich bin nicht sicher.", alt:["Я не уверена"], hint:"Kurzform: уверен (Mann) / уверена (Frau)" },
+  { type:"gespraech", fest:true, u:"meinung", parts:"это + не + важно", ru:"Это не важно", de:"Das ist nicht wichtig.", hint:"Zustandswort auf -о: важно; „ist“ fällt weg" },
+  { type:"gespraech", fest:true, u:"gespraech", parts:"что + ты + думать", ru:"Что ты думаешь", de:"Was denkst du?", hint:"ты-Form: думаешь" },
+  { type:"gespraech", fest:true, u:"gespraech", parts:"я + ты + позвонить", ru:"Я тебе позвоню", de:"Ich rufe dich an.", hint:"звонить/позвонить + Dativ (тебе); vollendet = Zukunft" },
+  { type:"gespraech", fest:true, u:"gespraech", parts:"давай + встретиться + завтра", ru:"Давай встретимся завтра", de:"Lass uns uns morgen treffen.", hint:"давай + мы-Form im Futur (встретимся)" },
+  { type:"gespraech", fest:true, u:"gespraech", parts:"я + пора + идти", ru:"Мне пора идти", de:"Ich muss gehen.", hint:"пора + Infinitiv, die Person im Dativ (мне)" },
+  { type:"gespraech", fest:true, u:"gespraech", parts:"рассказать + о + себя", ru:"Расскажи о себе", de:"Erzähl von dir.", hint:"о + Präpositiv: о себе" },
+  { type:"gespraech", fest:true, u:"unterwegs", parts:"где + здесь + туалет", ru:"Где здесь туалет", de:"Wo ist hier die Toilette?", hint:"„ist“ fällt im Präsens weg" },
+  { type:"gespraech", fest:true, u:"unterwegs", parts:"я + искать + вокзал", ru:"Я ищу вокзал", de:"Ich suche den Bahnhof.", hint:"искать: Stammwechsel ск → щ (ищу); Akkusativ" },
+  { type:"gespraech", fest:true, u:"unterwegs", parts:"я + хотеть + пить", ru:"Я хочу пить", de:"Ich habe Durst.", hint:"хотеть + Infinitiv: хочу пить – ich habe Durst" },
+  { type:"gespraech", fest:true, u:"unterwegs", parts:"я + плохо + себя + чувствовать", ru:"Я плохо себя чувствую", de:"Ich fühle mich nicht gut.", hint:"чувствовать себя – sich fühlen (Akk. себя)" },
+  { type:"gespraech", fest:true, u:"unterwegs", parts:"я + не + знать, + где + это", ru:"Я не знаю, где это", de:"Ich weiß nicht, wo das ist.", hint:"Nebensatz mit где, Komma davor" },
 ];
 // Satzart „Ort / Richtung“ (12.11.): wo? → в/на + Präpositiv (ohne Verb), wohin? → идти + в/на + Akkusativ
 const SB_ORTE = {
@@ -302,6 +329,7 @@ const SB_HINTS = {
   modal:        () => 'Modalausdruck + Infinitiv',
   nebensatz:    () => 'Haupt- und Nebensatz mit Komma',
   rede:         () => 'Indirekte Rede: Zeit wie in der direkten Rede',
+  gespraech:    () => 'Gesprächssatz: feste Wortstellung',
   imperative:   () => 'Imperativ: ты-Form, bei вы mit -те',
   place:        c => c.wohin ? c.prep + ' + Akkusativ (wohin?)' : c.prep + ' + Präpositiv (wo?)',
 };

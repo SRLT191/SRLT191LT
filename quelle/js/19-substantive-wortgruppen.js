@@ -855,7 +855,7 @@ function setWgNumber(num) {
 // und „Satzbau" (ganze Sätze). Beide teilen sich den Generator, haben aber
 // eigene Panels. wgState.tool entscheidet, auf welche Elemente geschrieben wird.
 const WG_PHRASE_TYPES = ['adjnoun','detnoun','numadjnoun','prepphrase'];
-const WG_SENTENCE_TYPES = ['sentence','prepsentence','possession','negation','dative','question','modal','imperative','place','nebensatz','rede'];
+const WG_SENTENCE_TYPES = ['sentence','prepsentence','possession','negation','dative','question','modal','imperative','place','nebensatz','rede','gespraech'];
 function wgId(suffix) { return (wgState.tool === 'sentence' ? 'sb-' : 'wg-') + suffix; }
 function wgEl(suffix) { return document.getElementById(wgId(suffix)); }
 // Markierung setzen, falls das Bedienelement in diesem Panel existiert

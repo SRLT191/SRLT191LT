@@ -70,6 +70,8 @@ const SB_UNTERARTEN = {
   place: [['wo', 'wo?', 'в/на + Präpositiv'], ['wohin', 'wohin?', 'в/на + Akkusativ']],
   nebensatz: [['chtoby', 'чтобы', 'чтобы'], ['esli', 'если', 'если / если бы'], ['kogda', 'когда', 'когда'], ['hotya', 'хотя', 'хотя'], ['li', 'ли', 'ли (ob)'],
     ['potomu', 'потому что', 'потому что – weil'], ['kotory', 'который', 'который – Relativsatz']],
+  gespraech: [['verst', 'Verständigung', 'Ich verstehe nicht, wiederholen Sie …'], ['bitte', 'Bitten', 'Höfliche Bitten und Entschuldigungen'], ['meinung', 'Meinung', 'Zustimmen, widersprechen, einschätzen'],
+    ['gespraech', 'Gespräch führen', 'Nachfragen, verabreden, verabschieden'], ['unterwegs', 'Unterwegs', 'Orientierung und Befinden']],
   rede: [['chto', 'что', 'Aussage: сказал, что …'], ['frage', 'Fragewort', 'спросил, где / когда / почему …'], ['li', 'ли', 'Ja-Nein-Frage: спросил, … ли …'], ['chtoby', 'чтобы', 'Aufforderung, Bitte: сказал / попросил, чтобы …']],
 };
 const SB_FRAGEWOERTER = new Set(['где', 'что', 'кто', 'когда', 'почему', 'куда', 'откуда', 'сколько', 'как', 'чей', 'какой', 'о чём', 'с кем']);
@@ -104,6 +106,7 @@ function sbUnterart(type, i) {
       return /чтобы/.test(ru) ? 'chtoby' : /потому что/.test(ru) ? 'potomu' : /котор/.test(ru) ? 'kotory' : bw('если') ? 'esli'
         : bw('когда') ? 'kogda' : bw('хотя') ? 'hotya' : / ли /.test(ru) ? 'li' : null;
     }
+    case 'gespraech': return i.u || null;
     case 'rede': return / ли /.test(ru) ? 'li' : /чтобы/.test(ru) ? 'chtoby' : /, что /.test(ru) ? 'chto' : 'frage';
     default: return null;
   }
@@ -237,7 +240,7 @@ const SB_ZEIT_TYPEN = ['sentence', 'prepsentence', 'possession', 'negation', 'da
 const SB_ZEIT_FEST = ['dative', 'question', 'modal'];
 const SB_ZEITEN = ['present', 'past', 'future'];
 const SB_TYP_NAME = { sentence: 'Ganzer Satz', prepsentence: 'Satz + Präposition', possession: 'Besitz', negation: 'Verneinung',
-  dative: 'Dativ-Satz', question: 'Frage', modal: 'Modalsatz', imperative: 'Aufforderung', place: 'Ort / Richtung', nebensatz: 'Nebensatz', rede: 'Indirekte Rede' };
+  dative: 'Dativ-Satz', question: 'Frage', modal: 'Modalsatz', imperative: 'Aufforderung', place: 'Ort / Richtung', nebensatz: 'Nebensatz', rede: 'Indirekte Rede', gespraech: 'Gesprächssätze' };
 const SB_ZEIT_NAME = { present: 'Präsens', past: 'Vergangenheit', future: 'Zukunft' };
 const SB_ZEIT_KURZ = { present: 'Präs.', past: 'Verg.', future: 'Zuk.' };
 function sbSelLesen() {
