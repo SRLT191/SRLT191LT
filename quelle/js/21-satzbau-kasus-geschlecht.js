@@ -1126,6 +1126,23 @@ function sbVerbKasus(lemma) {
 }
 const SB_KASUS_DE = { 'Nom.': 'Nominativ', 'Gen.': 'Genitiv', 'Dat.': 'Dativ', 'Akk.': 'Akkusativ', 'Instr.': 'Instrumental', 'Präp.': 'Präpositiv' };
 const SB_PERSON_DE = { 'я': 'ich-Form', 'ты': 'du-Form', 'он / она / оно': 'er/sie-Form', 'мы': 'wir-Form', 'вы': 'ihr/Sie-Form', 'они': 'sie-Form (Plural)', 'он': 'männlich', 'она': 'weiblich', 'оно': 'sächlich' };
+// ни-Wörter (21.12.): Form → mögliche Fälle; der Fall ergibt sich aus dem Verb des Satzes (steht meist erst danach)
+const SB_NI_FORMEN = { 'никто': [['никто', 'Nom.']], 'никого': [['никто', 'Gen.'], ['никто', 'Akk.']], 'никому': [['никто', 'Dat.']], 'никем': [['никто', 'Instr.']],
+  'ничто': [['ничто', 'Nom.']], 'ничего': [['ничто', 'Gen.']], 'ничему': [['ничто', 'Dat.']], 'ничем': [['ничто', 'Instr.']] };
+function sbNiAufloesen(out, verb) {
+  const vk = verb ? sbVerbKasus(verb) : null;
+  out.filter(e => e.art === 'ni').forEach(e => {
+    const opts = e.opts, hat = k => opts.find(o => o[1] === k);
+    let o = null, grund = '';
+    if (vk && hat(vk)) { o = hat(vk); grund = verb + ' verlangt den ' + SB_KASUS_DE[vk]; }
+    else if (hat('Nom.')) { o = hat('Nom.'); grund = 'Subjekt'; }
+    else if (opts[0][0] === 'ничто' && hat('Gen.')) { o = hat('Gen.'); grund = 'Objekt im verneinten Satz: ничего statt ничто'; }
+    else if (hat('Akk.') && (!vk || vk === 'Akk.')) { o = hat('Akk.'); grund = verb ? verb + ' verlangt den Akkusativ' : 'Objekt'; }
+    else o = opts[0];
+    e.x = { art: 'ni', lemma: o[0], kasus: o[1] }; e.grund = grund;
+  });
+  return out;
+}
 // Analyse eines Satzes: je Wort die gewählte Form mit Grund (Kontext: Präposition, нет, у, Verb-Rektion, folgendes Substantiv)
 function sbAnalyse(tokens) {
   const F = sbFormen(), toks = tokens.map(t => normalizeToken(t)), out = [];
@@ -1138,6 +1155,7 @@ function sbAnalyse(tokens) {
       grund = 'nach ' + t; out.push({ i, art: 'prep', prep: basis, form: t, ps }); continue;
     }
     if (t === 'нет' || (t === 'было' && toks[i - 1] === 'не') || (t === 'будет' && toks[i - 1] === 'не')) { erwartet = ['Gen.']; grund = 'nach ' + (t === 'нет' ? 'нет' : 'не ' + t); out.push({ i, art: 'neg' }); continue; }
+    if (SB_NI_FORMEN[t] && toks[i - 1] !== 'ни') { out.push({ i, art: 'ni', form: tokens[i], opts: SB_NI_FORMEN[t] }); continue; }
     const c = F.get(t) || [];
     // nur ein gebeugtes Verb je Satz – sonst würde z. B. мою (meine) als „ich wasche“ gelesen
     const v = !verb && c.find(x => x.art === 'v');
@@ -1174,7 +1192,7 @@ function sbAnalyse(tokens) {
       erwartet = null; grund = '';
     }
   }
-  return out;
+  return sbNiAufloesen(out, verb);
 }
 // Zeilen der Erklärung: nur Wörter, deren Form sich gegenüber der Grundform ändert
 function sbErklaerung(tokens) {
@@ -1191,6 +1209,11 @@ function sbErklaerung(tokens) {
       const belebt = fs && e.x.kasus === 'Akk.' && fs['Akk.'] === fs['Gen.'] && fs['Akk.'] !== fs['Nom.'];
       zeilen.push('<b lang="ru">' + htmlEsc(e.form) + '</b>' + (gleich ? '' : ' ← ' + htmlEsc(e.x.lemma)) + ': ' + SB_KASUS_DE[e.x.kasus] + (e.x.num === 'pl' ? ' Plural' : '')
         + (e.x.lok ? ' (Ortsform auf -у)' : belebt ? ' (belebt: wie der Genitiv)' : gleich ? ' (gleich dem Nominativ)' : '') + (e.grund ? ' – ' + htmlEsc(e.grund) : ''));
+    } else if (e.art === 'ni') {
+      // никому ← никто: Dativ – помогать verlangt den Dativ
+      if (e.x.kasus === 'Nom.') return;
+      zeilen.push('<b lang="ru">' + htmlEsc(e.form) + '</b> ← ' + htmlEsc(e.x.lemma) + ': ' + SB_KASUS_DE[e.x.kasus]
+        + (e.x.kasus === 'Akk.' && e.x.lemma === 'никто' ? ' (belebt: wie der Genitiv)' : '') + (e.grund ? ' – ' + htmlEsc(e.grund) : ''));
     } else if (e.art === 'a') {
       const gl = normalizeToken(e.form) === normalizeToken(e.x.lemma);
       if (gl && e.x.kasus === 'Nom.') return;
