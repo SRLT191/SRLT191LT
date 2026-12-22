@@ -1046,6 +1046,7 @@ function renderConjugationTable() {
   const note = conjState.tense === 'nonpast' ? data.nonPastNote
     : conjState.tense === 'imperative' ? data.imperativeNote
     : conjState.tense === 'future' ? data.futureNote   // мочь: Zukunft nur vollendet (22.12.)
+    : conjState.tense === 'past' ? data.pastNote         // Vergangenheit unregelmäßig (шёл, нёс), 22.12.
     : null;
   if (note) {
     noteEl.textContent = note;
