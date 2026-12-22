@@ -36,6 +36,7 @@ function setSbNumber(n) {
   wgState.sbNumber = n;
   saveToolSettings();
   ['sg', 'pl', 'both'].forEach(x => wgToggle('num-' + x, x === n));
+  sbUnterSync();
   restartWordgroup();
 }
 function sbSrsKey() { return 'sb:' + wgState.type; }
@@ -136,6 +137,10 @@ function sbUnterKlick(type, u) {
   saveToolSettings(); sbUnterSync(); restartWordgroup();
 }
 // Zeile „Unterarten“ für die gewählte(n) Satzart(en) aufbauen; Kurzfassung „ohne …“
+function sbUnterKeinPlural(t, u) {
+  if (!sbZahlAktiv(t) || wgState.sbNumber !== 'pl') return false;
+  return !SB_ITEMS.some(i => i.type === t && sbUnterart(t, i) === u && sbPluralOk(i));
+}
 function sbUnterSync() {
   const row = document.getElementById('sb-unter-row'), sw = document.getElementById('sb-unter-switcher');
   if (!row || !sw) return;
@@ -145,8 +150,11 @@ function sbUnterSync() {
   sw.innerHTML = typen.map(t => (typen.length > 1 ? '<span class="sb-unter-typ">' + htmlEsc(SB_TYP_NAME[t]) + '</span>' : '')
     + SB_UNTERARTEN[t].map(([u, name, title]) => {
       const an = !aus.includes(t + '.' + u); if (!an) ohne.push(name);
-      return '<button type="button" class="mode-btn' + (an ? ' active' : '') + '" id="sb-unter-' + t + '-' + u + '" aria-pressed="' + an + '" title="' + htmlEsc(title)
-        + '" onclick="sbUnterKlick(\'' + t + '\', \'' + u + '\')">' + htmlEsc(name) + '</button>';
+      // Zahl „Plural“ (22.12.): Unterarten ohne Pluralsätze ausgegraut mit Hinweis – sie kommen dann nicht dran
+      const keinPl = sbUnterKeinPlural(t, u);
+      return '<button type="button" class="mode-btn' + (an ? ' active' : '') + (keinPl ? ' sb-unter-keinpl' : '') + '" id="sb-unter-' + t + '-' + u + '" aria-pressed="' + an
+        + '" title="' + htmlEsc(title + (keinPl ? ' – keine Sätze im Plural' : '')) + '"' + (keinPl ? ' style="opacity:.45"' : '')
+        + ' onclick="sbUnterKlick(\'' + t + '\', \'' + u + '\')">' + htmlEsc(name) + (keinPl ? ' <small>· kein Plural</small>' : '') + '</button>';
     }).join('')).join('');
   sw.dataset.sumtext = ohne.length ? 'ohne ' + ohne.join(', ') : '';
   if (typeof updateGtSettingsSummary === 'function') updateGtSettingsSummary();
@@ -1135,12 +1143,20 @@ const SB_PERSON_DE = { 'я': 'ich-Form', 'ты': 'du-Form', 'он / она / о�
 // ни-Wörter (21.12.): Form → mögliche Fälle; der Fall ergibt sich aus dem Verb des Satzes (steht meist erst danach)
 const SB_NI_FORMEN = { 'никто': [['никто', 'Nom.']], 'никого': [['никто', 'Gen.'], ['никто', 'Akk.']], 'никому': [['никто', 'Dat.']], 'никем': [['никто', 'Instr.']],
   'ничто': [['ничто', 'Nom.']], 'ничего': [['ничто', 'Gen.']], 'ничему': [['ничто', 'Dat.']], 'ничем': [['ничто', 'Instr.']] };
+// Fragewörter in gebeugter Form (22.12.): о чём ← что: Präpositiv – nach о; кому ← кто: Dativ – звонить verlangt den Dativ
+const SB_FRAGE_FORMEN = { 'кого': [['кто', 'Gen.'], ['кто', 'Akk.']], 'кому': [['кто', 'Dat.']], 'кем': [['кто', 'Instr.']], 'ком': [['кто', 'Präp.']],
+  'чего': [['что', 'Gen.']], 'чему': [['что', 'Dat.']], 'чем': [['что', 'Instr.'], ['что', 'Präp.']] };
 function sbNiAufloesen(out, verb) {
   const vk = verb ? sbVerbKasus(verb) : null;
   out.filter(e => e.art === 'ni').forEach(e => {
     const opts = e.opts, hat = k => opts.find(o => o[1] === k);
     let o = null, grund = '';
-    if (vk && hat(vk)) { o = hat(vk); grund = verb + ' verlangt den ' + SB_KASUS_DE[vk]; }
+    const ek = e.erw && e.erw.find(k => hat(k));
+    if (ek) { o = hat(ek); grund = e.pgrund; }
+    // ohne Präposition gibt es keinen Präpositiv; mitten im Satz ohne passende Rektion (лучше, чем …) keine Erklärung
+    else if (e.frage && !(vk && hat(vk)) && (e.i > 0 || opts.filter(o => o[1] !== 'Präp.').length !== 1)) { e.x = null; return; }
+    else if (e.frage && !(vk && hat(vk))) { o = opts.find(o => o[1] !== 'Präp.'); }
+    else if (vk && hat(vk)) { o = hat(vk); grund = verb + ' verlangt den ' + SB_KASUS_DE[vk]; }
     else if (hat('Nom.')) { o = hat('Nom.'); grund = 'Subjekt'; }
     else if (opts[0][0] === 'ничто' && hat('Gen.')) { o = hat('Gen.'); grund = 'Objekt im verneinten Satz: ничего statt ничто'; }
     else if (hat('Akk.') && (!vk || vk === 'Akk.')) { o = hat('Akk.'); grund = verb ? verb + ' verlangt den Akkusativ' : 'Objekt'; }
@@ -1162,6 +1178,8 @@ function sbAnalyse(tokens) {
     }
     if (t === 'нет' || (t === 'было' && toks[i - 1] === 'не') || (t === 'будет' && toks[i - 1] === 'не')) { erwartet = ['Gen.']; grund = 'nach ' + (t === 'нет' ? 'нет' : 'не ' + t); out.push({ i, art: 'neg' }); continue; }
     if (SB_NI_FORMEN[t] && toks[i - 1] !== 'ни') { out.push({ i, art: 'ni', form: tokens[i], opts: SB_NI_FORMEN[t] }); continue; }
+    // gebeugtes Fragewort; чем ohne Präposition nur am Satzanfang oder nach Verb mit Instrumental (sonst „als“: лучше, чем …)
+    if (SB_FRAGE_FORMEN[t]) { out.push({ i, art: 'ni', frage: true, form: tokens[i], opts: SB_FRAGE_FORMEN[t], erw: erwartet, pgrund: grund }); erwartet = null; grund = ''; continue; }
     const c = F.get(t) || [];
     // nur ein gebeugtes Verb je Satz – sonst würde z. B. мою (meine) als „ich wasche“ gelesen
     const v = !verb && c.find(x => x.art === 'v');
@@ -1217,9 +1235,9 @@ function sbErklaerung(tokens) {
         + (e.x.lok ? ' (Ortsform auf -у)' : belebt ? ' (belebt: wie der Genitiv)' : gleich ? ' (gleich dem Nominativ)' : '') + (e.grund ? ' – ' + htmlEsc(e.grund) : ''));
     } else if (e.art === 'ni') {
       // никому ← никто: Dativ – помогать verlangt den Dativ
-      if (e.x.kasus === 'Nom.') return;
+      if (!e.x || e.x.kasus === 'Nom.') return;
       zeilen.push('<b lang="ru">' + htmlEsc(e.form) + '</b> ← ' + htmlEsc(e.x.lemma) + ': ' + SB_KASUS_DE[e.x.kasus]
-        + (e.x.kasus === 'Akk.' && e.x.lemma === 'никто' ? ' (belebt: wie der Genitiv)' : '') + (e.grund ? ' – ' + htmlEsc(e.grund) : ''));
+        + (e.x.kasus === 'Akk.' && (e.x.lemma === 'никто' || e.x.lemma === 'кто') ? ' (belebt: wie der Genitiv)' : '') + (e.grund ? ' – ' + htmlEsc(e.grund) : ''));
     } else if (e.art === 'a') {
       const gl = normalizeToken(e.form) === normalizeToken(e.x.lemma);
       if (gl && e.x.kasus === 'Nom.') return;
