@@ -1135,6 +1135,38 @@ function checkWordgroup() {
 // ── Satzbau/Wortgruppen: Erklärung Wort für Wort und Tipps bei falschen Formen (12.11.) ──
 // Formverzeichnis: Form → [{ art: n|a|p|v, lemma, kasus, num, gen, person, zeit }] aus den Tabellen des Tools
 let sbFormIndex = null;
+// vollendete Verben der Satzbau-Sätze, die in aspectData/conjugationData fehlen (22.12.): Infinitiv → [unvollendeter Partner, Futur ich…sie, Vergangenheit m/f/n/pl, Imperativ du/Sie]
+const SB_PF_ERG = {
+  'смочь': ['мочь', 'смогу сможешь сможет сможем сможете смогут', 'смог смогла смогло смогли', ''],
+  'прийти': ['приходить', 'приду придёшь придёт придём придёте придут', 'пришёл пришла пришло пришли', 'приди придите'],
+  'поехать': ['ехать', 'поеду поедешь поедет поедем поедете поедут', 'поехал поехала поехало поехали', 'поезжай поезжайте'],
+  'устать': ['уставать', 'устану устанешь устанет устанем устанете устанут', 'устал устала устало устали', ''],
+  'отдохнуть': ['отдыхать', 'отдохну отдохнёшь отдохнёт отдохнём отдохнёте отдохнут', 'отдохнул отдохнула отдохнуло отдохнули', 'отдохни отдохните'],
+  'лечь': ['ложиться', 'лягу ляжешь ляжет ляжем ляжете лягут', 'лёг легла легло легли', 'ляг лягте'],
+  'опоздать': ['опаздывать', 'опоздаю опоздаешь опоздает опоздаем опоздаете опоздают', 'опоздал опоздала опоздало опоздали', ''],
+  'вернуться': ['возвращаться', 'вернусь вернёшься вернётся вернёмся вернётесь вернутся', 'вернулся вернулась вернулось вернулись', 'вернись вернитесь'],
+  'попросить': ['просить', 'попрошу попросишь попросит попросим попросите попросят', 'попросил попросила попросило попросили', 'попроси попросите'],
+  'повторить': ['повторять', 'повторю повторишь повторит повторим повторите повторят', 'повторил повторила повторило повторили', 'повтори повторите'],
+  'подождать': ['ждать', 'подожду подождёшь подождёт подождём подождёте подождут', 'подождал подождала подождало подождали', 'подожди подождите'],
+  'задать': ['задавать', 'задам задашь задаст зададим зададите зададут', 'задал задала задало задали', 'задай задайте'],
+  'встретиться': ['встречаться', 'встречусь встретишься встретится встретимся встретитесь встретятся', 'встретился встретилась встретилось встретились', 'встреться встретьтесь'],
+  'рассказать': ['рассказывать', 'расскажу расскажешь расскажет расскажем расскажете расскажут', 'рассказал рассказала рассказало рассказали', 'расскажи расскажите'],
+  'спросить': ['спрашивать', 'спрошу спросишь спросит спросим спросите спросят', 'спросил спросила спросило спросили', 'спроси спросите'],
+  'случиться': ['случаться', '- - случится - - случатся', 'случился случилась случилось случились', ''],
+  'пройти': ['проходить', 'пройду пройдёшь пройдёт пройдём пройдёте пройдут', 'прошёл прошла прошло прошли', 'пройди пройдите']
+};
+const SB_PERS6 = ['я', 'ты', 'он / она / оно', 'мы', 'вы', 'они'], SB_PERS_VG = ['он', 'она', 'оно', 'они'];
+// alle vollendeten Infinitive mit ihrem unvollendeten Partner (für „купить (vollendet, zu покупать)“)
+let sbPfIndex = null;
+function sbPfPartner() {
+  if (sbPfIndex) return sbPfIndex;
+  const M = {};
+  Object.entries(aspectData).forEach(([impf, d]) => { if (d.pf) M[d.pf] = impf; });
+  Object.entries(SB_PF_ERG).forEach(([pf, d]) => { M[pf] = d[0]; });
+  M['пойти'] = M['пойти'] || 'идти';
+  Object.entries(conjugationData).forEach(([v, d]) => { if (/vollendet/.test(d.nonPastLabel || '') && !/unvollendet/.test(d.nonPastLabel || '') && !M[v]) M[v] = ''; });
+  return (sbPfIndex = M);
+}
 function sbFormen() {
   if (sbFormIndex) return sbFormIndex;
   const M = new Map(), add = (f, x) => { if (!f || f === '—') return; f.split(/\s*[()]\s*|\s*,\s*/).filter(Boolean).forEach(g => { const k = normalizeToken(g); if (!M.has(k)) M.set(k, []); M.get(k).push(x); }); };
@@ -1142,9 +1174,22 @@ function sbFormen() {
   Object.entries(declensionData).forEach(([a, d]) => ['masc', 'fem', 'neut', 'plural'].forEach(g => Object.entries(d[g] || {}).forEach(([k, f]) => add(f, { art: 'a', lemma: a, kasus: k, num: g === 'plural' ? 'pl' : 'sg', gen: g }))));
   Object.entries(pronounDeclensionData).forEach(([pr, d]) => Object.entries(d.forms || {}).forEach(([k, f]) => add(f, { art: 'p', lemma: pr, kasus: k })));
   Object.entries(conjugationData).forEach(([v, d]) => {
-    Object.entries(d.nonPast || {}).forEach(([pe, f]) => add(f, { art: 'v', lemma: v, person: pe, zeit: d.nonPastLabel || 'Präsens' }));
-    Object.entries(d.past || {}).forEach(([pe, f]) => add(f, { art: 'v', lemma: v, person: pe, zeit: 'Vergangenheit' }));
-    Object.entries(d.imperative || {}).forEach(([pe, f]) => add(f, { art: 'v', lemma: v, person: pe, zeit: 'Imperativ' }));
+    const pf = /vollendet/.test(d.nonPastLabel || '') && !/unvollendet/.test(d.nonPastLabel || '');
+    Object.entries(d.nonPast || {}).forEach(([pe, f]) => add(f, { art: 'v', lemma: v, person: pe, zeit: pf ? 'Futur' : d.nonPastLabel || 'Präsens', pf }));
+    Object.entries(d.past || {}).forEach(([pe, f]) => add(f, { art: 'v', lemma: v, person: pe, zeit: 'Vergangenheit', pf }));
+    Object.entries(d.imperative || {}).forEach(([pe, f]) => add(f, { art: 'v', lemma: v, person: pe, zeit: 'Imperativ', pf: /vollendet/.test(d.nonPastLabel || '') && !/unvollendet/.test(d.nonPastLabel || '') }));
+  });
+  // vollendete Partner (22.12.): Formen aus aspectData, damit сможет, приду, открой … erkannt und als vollendet erklärt werden
+  Object.entries(aspectData).forEach(([impf, d]) => {
+    if (!d.pf || conjugationData[d.pf]) return;
+    Object.entries(d.nonPast || {}).forEach(([pe, f]) => add(f, { art: 'v', lemma: d.pf, impf, person: pe, zeit: 'Futur', pf: true }));
+    Object.entries(d.past || {}).forEach(([pe, f]) => add(f, { art: 'v', lemma: d.pf, impf, person: pe, zeit: 'Vergangenheit', pf: true }));
+    Object.entries(d.imperative || {}).forEach(([pe, f]) => add(f, { art: 'v', lemma: d.pf, impf, person: pe, zeit: 'Imperativ', pf: true }));
+  });
+  Object.entries(SB_PF_ERG).forEach(([pf, [impf, fut, verg, imp]]) => {
+    fut.split(' ').forEach((f, k) => { if (f !== '-') add(f, { art: 'v', lemma: pf, impf, person: SB_PERS6[k], zeit: 'Futur', pf: true }); });
+    verg.split(' ').forEach((f, k) => add(f, { art: 'v', lemma: pf, impf, person: SB_PERS_VG[k], zeit: 'Vergangenheit', pf: true }));
+    imp.split(' ').filter(Boolean).forEach((f, k) => add(f, { art: 'v', lemma: pf, impf, person: k ? 'вы' : 'ты', zeit: 'Imperativ', pf: true }));
   });
   return (sbFormIndex = M);
 }
@@ -1192,13 +1237,14 @@ function sbAnalyse(tokens) {
   const F = sbFormen(), toks = tokens.map(t => normalizeToken(t)), roh = tokens.map(t => t.replace(/[,.!?;:]+$/, '')), out = [];
   let erwartet = null, grund = '', verb = null, halten = false;
   // je Teilsatz (bis zum Komma): Beginn in out, Verb des Teilsatzes (auch Infinitiv) – für Objekt und Rektion (22.12.)
-  let klausel = 0, kVerb = null, kUnbekannt = false, kVergUnb = false, rekInf = null;
+  let klausel = 0, kVerb = null, kUnbekannt = false, kVergUnb = false, rekInf = null, kAnf = toks[0];
+  const PF = sbPfPartner();
   const praep = p => PREP_CASES.filter(x => x.prep === p);
   const istInf = x => /(ть|ти|чь|ться|тись)$/.test(x || '');
   const imperSatz = typeof wgState !== 'undefined' && wgState.tool === 'sentence' && wgState.type === 'imperative';
   for (let i = 0; i < toks.length; i++) {
     const t = toks[i], basis = SB_PREP_FORM[t] || t;
-    if (i > 0 && /,$/.test(tokens[i - 1]) && t !== 'пожалуйста' && toks[i - 1] !== 'пожалуйста') { erwartet = null; grund = ''; halten = false; klausel = out.length; kVerb = null; kUnbekannt = false; kVergUnb = false; }
+    if (i > 0 && /,$/.test(tokens[i - 1]) && t !== 'пожалуйста' && toks[i - 1] !== 'пожалуйста') { erwartet = null; grund = ''; halten = false; klausel = out.length; kVerb = null; kUnbekannt = false; kVergUnb = false; kAnf = t; }
     // Mengenwörter + Genitiv (сколько времени, мало времени); gilt bis zum passenden Wort (Сколько тебе лет)
     if (SB_MENGE.has(t)) { erwartet = ['Gen.']; grund = 'nach ' + t; halten = true; continue; }
     // дома = zu Hause (Adverb), außer nach Adjektiv/это (новые дома, Чьи это дома)
@@ -1224,6 +1270,8 @@ function sbAnalyse(tokens) {
     if (!c.length && c0.length) continue;
     // Infinitiv (купить, помочь): seine Rektion gilt für die folgenden Wörter (Я хочу купить книгу – купить verlangt den Akkusativ)
     if (istInf(t) && !SB_KLEINWORT.has(t) && !c.some(x => x.art === 'n' || x.art === 'p' || x.art === 'a')) {
+      // vollendeter Infinitiv (купить, помочь, пройти): erklären, warum vollendet (22.12.)
+      if (t in PF) out.push({ i, art: 'inf', form: roh[i], lemma: t, impf: PF[t], vor: toks[i - 1], kAnf });
       kVerb = t; const k = sbVerbKasus(t);
       if (k) { erwartet = [k]; grund = t + ' verlangt den ' + SB_KASUS_DE[k]; halten = false; if (!rekInf) rekInf = t; }
       continue;
@@ -1233,10 +1281,22 @@ function sbAnalyse(tokens) {
     if (vAlle.length && !c.some(x => x.art === 'n' && x.kasus === 'Nom.' && x.lemma === t)) kVerb = kVerb || vAlle[0].lemma;
     // nur ein gebeugtes Verb je Satz – sonst würde z. B. мою (meine) als „ich wasche“ gelesen
     // стоит/стоят bei сколько: стоить (kosten), nicht стоять; am Satzanfang lieber die Befehlsform (Говорите медленнее)
+    // weiteres gebeugtes Verb, wenn vollendet (Я хочу, чтобы ты пришёл): nur zur Erklärung des Aspekts
+    const vPf = verb && !c.some(x => x.art === 'n' && x.kasus === 'Nom.' && x.lemma === t) && vAlle.find(x => x.pf);
+    if (vPf) {
+      out.push({ i, art: 'v', zweit: true, form: roh[i], x: vPf, vor: toks[i - 1], kAnf, chtoby: toks.slice(0, i).includes('чтобы') });
+      kVerb = vPf.lemma; if (vPf.zeit === 'Vergangenheit') kVergUnb = true; continue;
+    }
+    // weiteres unvollendetes Verb (Он спросил, знаю ли я его брата): seine Rektion gilt im Teilsatz
+    if (verb && vAlle.length && !c.some(x => ['n', 'p', 'a'].includes(x.art))) {
+      kVerb = vAlle[0].lemma; const k = sbVerbKasus(kVerb);
+      if (k) { erwartet = [k]; grund = kVerb + ' verlangt den ' + SB_KASUS_DE[k]; halten = false; }
+      continue;
+    }
     const v = !verb && ((toks.includes('сколько') && vAlle.find(x => x.lemma === 'стоить')) || (i === 0 && vAlle.find(x => x.zeit === 'Imperativ')) || vAlle[0]);
     if (v && !c.some(x => x.art === 'n' && x.kasus === 'Nom.' && x.lemma === t)) {
       kVerb = v.lemma;
-      verb = v.lemma; out.push({ i, art: 'v', form: roh[i], x: v });
+      verb = v.lemma; out.push({ i, art: 'v', form: roh[i], x: v, vor: toks[i - 1], kAnf, chtoby: toks.slice(0, i).includes('чтобы') });
       // давай/давайте + мы-Form: Hilfswort, keine Rektion von давать
       const k = ['давай', 'давайте'].includes(t) ? null : sbVerbKasus(v.lemma); if (k && !erwartet) { erwartet = [k]; grund = v.lemma + ' verlangt den ' + SB_KASUS_DE[k]; }
       continue;
@@ -1267,7 +1327,7 @@ function sbAnalyse(tokens) {
       if (lok) n = { art: 'n', lemma: n.lemma, kasus: 'Präp.', num: 'sg', lok: true };
       const pe = ps && ps.find(x => x.kasus === n.kasus);
       // Subjekt nach dem Verb (Знаешь ли ты ответы): der vom Verb verlangte Fall gilt für das nächste Wort (22.12.)
-      const subjNachVerb = n.art === 'p' && n.kasus === 'Nom.' && erwartet && !erwartet.includes('Nom.') && verb && grund.startsWith(verb + ' verlangt');
+      const subjNachVerb = n.art === 'p' && n.kasus === 'Nom.' && erwartet && !erwartet.includes('Nom.') && / verlangt den /.test(grund);
       if (subjNachVerb) { out.push({ i, art: n.art, form: roh[i], x: n, grund: 'Subjekt', erwartet: null }); continue; }
       // der Grund gilt nur, wenn der Fall passt (Если бы я знал, я бы сказал тебе: тебе ist nicht „знать verlangt den Akkusativ“)
       const passt = !erwartet || erwartet.includes(n.kasus);
@@ -1315,10 +1375,35 @@ function sbAnalyse(tokens) {
   // Rektion für ни-Wörter: im Futur (не будут ждать) zählt der Infinitiv, nicht быть
   return sbNiAufloesen(out, (verb === 'быть' || (verb && !sbVerbKasus(verb))) && rekInf ? rekInf : verb);
 }
+// vollendete Verben (22.12.): warum hier vollendet – сможет ← смочь (vollendet, zu мочь): Futur, er/sie-Form – …
+function sbPfZeile(e) {
+  const lemma = e.art === 'inf' ? e.lemma : e.x.lemma, impf = e.art === 'inf' ? e.impf : (e.x.impf || sbPfPartner()[lemma] || '');
+  const kopf = '<b lang="ru">' + htmlEsc(e.form) + '</b>' + (normalizeToken(e.form) === lemma ? ': ' : ' ← ' + htmlEsc(lemma) + ': ')
+    + 'vollendet' + (impf ? ' (unvollendet: ' + htmlEsc(impf) + ')' : '');
+  if (e.art === 'inf') {
+    const grund = e.vor === 'как' ? 'как + vollendeter Infinitiv: Frage nach dem Weg, einmalig ans Ziel'
+      : 'einmalige Handlung mit Ergebnis (nicht wiederholt oder andauernd)';
+    return kopf + ' – ' + grund;
+  }
+  const z = e.x.zeit, form = z === 'Vergangenheit' ? 'Vergangenheit, ' + (e.x.person === 'они' ? 'Plural' : SB_PERSON_DE[e.x.person] || e.x.person)
+    : z + ', ' + (SB_PERSON_DE[e.x.person] || e.x.person);
+  let grund;
+  if (z === 'Futur') {
+    if (lemma === 'смочь') grund = 'мочь hat keine eigene Zukunft: „können“ in der Zukunft heißt смогу, сможешь, сможет …';
+    else if (['давай', 'давайте'].includes(e.vor)) grund = 'давай + мы-Form des vollendeten Verbs: Vorschlag für eine einmalige Handlung';
+    else if (['когда', 'если'].includes(e.kAnf)) grund = e.kAnf + ' + vollendetes Futur: die Handlung ist dann abgeschlossen';
+    else grund = 'vollendete Verben haben keine Gegenwart – die Präsens-Endungen bedeuten Zukunft (einmalig, mit Ergebnis)';
+  } else if (z === 'Vergangenheit') {
+    grund = e.chtoby ? 'чтобы + Vergangenheit: das gewünschte Ergebnis' : 'abgeschlossene, einmalige Handlung mit Ergebnis';
+  } else grund = 'Bitte um eine einmalige Handlung (ein Verbot steht dagegen mit unvollendetem Verb)';
+  return kopf + ', ' + form + ' – ' + grund;
+}
 // Zeilen der Erklärung: nur Wörter, deren Form sich gegenüber der Grundform ändert
 function sbErklaerung(tokens) {
   const zeilen = [];
   sbAnalyse(tokens).forEach(e => {
+    if (e.art === 'v' && e.x.pf) { zeilen.push(sbPfZeile(e)); return; }
+    if (e.art === 'inf') { zeilen.push(sbPfZeile(e)); return; }
     if (e.art === 'v') {
       if (normalizeToken(e.form) === e.x.lemma) return;
       zeilen.push('<b lang="ru">' + htmlEsc(e.form) + '</b> ← ' + htmlEsc(e.x.lemma) + ': ' + (e.x.zeit === 'Vergangenheit' ? 'Vergangenheit, ' + (e.x.person === 'они' ? 'Plural' : SB_PERSON_DE[e.x.person] || e.x.person) : e.x.zeit + ', ' + (SB_PERSON_DE[e.x.person] || e.x.person))

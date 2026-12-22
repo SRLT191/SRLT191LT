@@ -1,0 +1,42 @@
+const APP_PATH = require('path').resolve(__dirname, '..', 'index.html');
+// Satzbau (22.12.): vollendete Verben in der Erklärung mit Partner und Grund (сможет, приду, откроем, купить …);
+// bestätigte Daten: Hinweise zu хотим есть / хочу спать, „Du musst dich ausruhen“, „Treffen wir uns morgen!“
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch(); const R = []; const errs = [];
+  const ok = (n, c, i) => R.push([c ? 'OK ' : 'XX ', n, i === undefined ? '' : typeof i === 'string' ? i : JSON.stringify(i)]);
+  const p = await b.newPage(); p.on('pageerror', e => errs.push(e.message));
+  await p.goto('file://' + APP_PATH); await p.waitForTimeout(400);
+  const e = await p.evaluate(() => {
+    const o = {}; wgState.tool = 'sentence';
+    const erk = (s, typ) => { wgState.type = typ; return String(sbErklaerung(s.split(' '))).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '); };
+    o.a = erk('Она сможет прийти вечером', 'modal');
+    o.b = erk('Когда я приду домой, я позвоню тебе', 'nebensatz');
+    o.c = erk('Давай откроем окно', 'imperative');
+    o.d = erk('Учитель сказал, чтобы мы открыли книги', 'rede');
+    o.e = erk('Открой окно', 'imperative');
+    o.f = erk('Не открывай окно', 'imperative');
+    o.g = erk('Как пройти к вокзалу', 'question');
+    o.h = erk('Мы пойдём в парк', 'sentence');
+    const it = ru => SB_ITEMS.find(i => (typeof i.ru === 'object' ? i.ru.present : i.ru) === ru);
+    o.hunger = it('Мы хотим есть').hint; o.spat = it('Я хочу спать').hint;
+    o.nado = it('Тебе надо отдыхать').de; o.treff = it('Давай встретимся завтра').de;
+    return o;
+  });
+  ok('сможет: vollendet zu мочь, keine eigene Zukunft', /сможет ← смочь: vollendet \(unvollendet: мочь\), Futur, er\/sie-Form – мочь hat keine eigene Zukunft/.test(e.a), e.a);
+  ok('прийти (Infinitiv): vollendet, einmalig', /прийти ?: vollendet \(unvollendet: приходить\) – einmalige Handlung/.test(e.a), e.a);
+  ok('когда я приду: когда + vollendetes Futur', /приду ← прийти: vollendet .* – когда \+ vollendetes Futur/.test(e.b), e.b);
+  ok('позвоню: vollendetes Futur', /позвоню ← позвонить: vollendet \(unvollendet: звонить\), Futur, ich-Form – vollendete Verben haben keine Gegenwart/.test(e.b), e.b);
+  ok('Давай откроем: давай + мы-Form', /откроем ← открыть: vollendet .* – давай \+ мы-Form/.test(e.c), e.c);
+  ok('чтобы мы открыли: gewünschtes Ergebnis', /открыли ← открыть: vollendet .* – чтобы \+ Vergangenheit/.test(e.d), e.d);
+  ok('Открой: Bitte, einmalig', /Открой ← открыть: vollendet \(unvollendet: открывать\), Imperativ, du-Form – Bitte um eine einmalige Handlung/.test(e.e), e.e);
+  ok('Не открывай: kein „vollendet“', !/vollendet \(/.test(e.f), e.f);
+  ok('Как пройти: Frage nach dem Weg', /пройти ?: vollendet .* – как \+ vollendeter Infinitiv/.test(e.g), e.g);
+  ok('пойдём: vollendet zu идти', /пойдём ← пойти: vollendet \(unvollendet: идти\)/.test(e.h), e.h);
+  ok('Hinweise хотим есть / хочу спать', /wörtlich: wir wollen essen/.test(e.hunger) && /wörtlich: ich will schlafen/.test(e.spat), [e.hunger, e.spat]);
+  ok('Тебе надо отдыхать: musst/musstest', e.nado.present === 'Du musst dich ausruhen.' && e.nado.past === 'Du musstest dich ausruhen.', e.nado);
+  ok('Давай встретимся завтра: Treffen wir uns morgen!', e.treff === 'Treffen wir uns morgen!', e.treff);
+  ok('keine JS-Fehler', !errs.length, errs);
+  R.forEach(x => console.log(x.join(' '))); const f = R.filter(x => x[0] === 'XX ').length;
+  console.log(`\n${R.length - f}/${R.length} bestanden`); await b.close(); process.exit(f ? 1 : 0);
+})();
