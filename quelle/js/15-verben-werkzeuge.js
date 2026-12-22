@@ -1036,6 +1036,7 @@ function renderConjugationTable() {
   document.getElementById('conj-tense-btn-nonpast').textContent = data.nonPastLabel;
   const note = conjState.tense === 'nonpast' ? data.nonPastNote
     : conjState.tense === 'imperative' ? data.imperativeNote
+    : conjState.tense === 'future' ? data.futureNote   // мочь: Zukunft nur vollendet (22.12.)
     : null;
   if (note) {
     noteEl.textContent = note;

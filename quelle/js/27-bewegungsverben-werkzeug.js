@@ -370,7 +370,8 @@ function buildTransformItems() {
       if (d.past[key]) items.push({ kind: 'konj', from: inf, inf, pkey: key, prompt: pron + ' + ' + inf, task: 'Konjunktiv (бы)', answer: d.past[key] + ' бы', de: d.de });
     });
     // Präsens → Futur (unvollendet, буду-Form)
-    if (d.future && d.future['я']) {
+    // (nur echtes буду-Futur – мочь hat dort die vollendeten смочь-Formen, 22.12.)
+    if (d.future && d.future['я'] && /^буду /.test(d.future['я'])) {
       items.push({ kind: 'future', from: d.nonPast['я'], fromPron: 'я', inf, pkey: 'я', prompt: 'я + ' + inf, task: 'Futur (unvollendet)', answer: d.future['я'], de: d.de });
     }
     // Präsens → Imperativ
