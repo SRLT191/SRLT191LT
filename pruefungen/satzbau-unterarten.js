@@ -46,7 +46,7 @@ const { chromium } = require('playwright');
   });
   // Stand 4.12. (zweite Runde: mehr Sätze, neue Unterarten потому что, который, Indirekte Rede)
   const soll = { 'negation.besitz': 24, 'negation.ne': 8, 'negation.net': 8, 'negation.ni': 8, 'dative.nravitsya': 6, 'dative.zustand': 9, 'dative.modal': 6, 'dative.nuzhen': 5,
-    'question.w': 13, 'question.fall': 5, 'question.janein': 5, 'question.fest': 6, 'modal.hotet': 6, 'modal.moch': 6, 'modal.umet': 5, 'modal.dolzhen': 6,
+    'question.w': 13, 'question.fall': 5, 'question.janein': 7, 'question.fest': 6, 'modal.hotet': 6, 'modal.moch': 6, 'modal.umet': 5, 'modal.dolzhen': 6,
     'imperative.bitte': 8, 'imperative.verbot': 8, 'imperative.davaj': 8, 'nebensatz.chtoby': 5, 'nebensatz.esli': 5, 'nebensatz.kogda': 5, 'nebensatz.hotya': 5, 'nebensatz.li': 5,
     'nebensatz.potomu': 5, 'nebensatz.kotory': 5, 'rede.chto': 4, 'rede.frage': 4, 'rede.li': 3, 'rede.chtoby': 3,
     'gespraech.verst': 5, 'gespraech.bitte': 5, 'gespraech.meinung': 5, 'gespraech.gespraech': 5, 'gespraech.unterwegs': 5 };   // 20.12.

@@ -640,6 +640,7 @@ function setWgTense(t) {
   wgToggle('tense-present', t === 'present');
   wgToggle('tense-past', t === 'past');
   wgToggle('tense-future', t === 'future');
+  if (typeof sbUnterSync === 'function') sbUnterSync();   // Hinweis „nur Präsens“ an den Unterarten (22.12.)
   restartWordgroup();
 }
 

@@ -23,7 +23,7 @@ const NEU = [
   ['nebensatz', 'potomu', 'Он опоздал, потому что автобус не пришёл', 'Er kam zu spät, weil der Bus nicht kam.'], ['nebensatz', 'kotory', 'Это мой друг, который живёт в Москве', 'Das ist mein Freund, der in Moskau wohnt.'],
   ['nebensatz', 'kotory', 'Я читаю книгу, которую ты мне дал', 'Ich lese das Buch, das du mir gegeben hast.'], ['nebensatz', 'kotory', 'Я знаю девушку, которая работает здесь', 'Ich kenne die junge Frau, die hier arbeitet.'],
   ['nebensatz', 'kotory', 'Это дом, в котором я жил', 'Das ist das Haus, in dem ich gewohnt habe.'], ['nebensatz', 'kotory', 'Люди, которые живут здесь, очень добрые', 'Die Leute, die hier wohnen, sind sehr nett.'],
-  ['question', 'janein', 'Вы говорите по-русски', 'Sprechen Sie Russisch?'], ['question', 'janein', 'У тебя есть время', 'Hast du Zeit?'], ['question', 'janein', 'Ты был в Москве', 'Warst du schon in Moskau?'],
+  ['question', 'janein', 'Вы говорите по-русски', 'Sprechen Sie Russisch?'], ['question', 'janein', 'У тебя есть время', 'Hast du Zeit?'], ['question', 'janein', 'Ты в Москве', 'Bist du in Moskau?'],
   ['question', 'fall', 'Кого ты ждёшь', 'Auf wen wartest du?'], ['question', 'fall', 'Чем ты занимаешься', 'Was machst du so?'], ['question', 'fest', 'Как дела', 'Wie geht\'s?'],
   ['question', 'fest', 'Что случилось', 'Was ist passiert?'], ['question', 'fest', 'Сколько тебе лет', 'Wie alt bist du?'], ['question', 'fest', 'Как пройти к вокзалу', 'Wie komme ich zum Bahnhof?'],
   ['dative', 'nuzhen', 'Мне нужны деньги', 'Ich brauche Geld.'], ['dative', 'nuzhen', 'Нам нужен билет', 'Wir brauchen eine Fahrkarte.'], ['dative', 'nravitsya', 'Тебе нравится эта песня', 'Dir gefällt dieses Lied.'],
@@ -63,7 +63,8 @@ const NEU = [
   ok('Baukasten liefert den Satz als Lösung', !r.loesung.length, r.loesung);
   ok('Dativ-Sätze mit Vergangenheit und Zukunft', !r.zeiten.length, r.zeiten);
   ok('Pluralform „в больших городах“', r.plural);
-  ok('mindestens 289 Sätze (später kommen weitere dazu); Rede 14, Nebensatz 35, Frage 29, Dativ 26, Modal 23', r.anzahl >= 289 && r.typen === '14,35,29,26,23', [r.anzahl, r.typen]);
+  // 22.12.: „Ты был в Москве“ ist jetzt die Vergangenheit von „Ты в Москве“; Frage +2 Ja/Nein-Sätze
+  ok('mindestens 289 Sätze (später kommen weitere dazu); Rede 14, Nebensatz 35, Frage 31, Dativ 26, Modal 23', r.anzahl >= 289 && r.typen === '14,35,31,26,23', [r.anzahl, r.typen]);
   ok('keine JS-Fehler', !fehlerJs.length, fehlerJs);
   console.log(n - fehler + ' von ' + n + ' bestanden');
   await browser.close();

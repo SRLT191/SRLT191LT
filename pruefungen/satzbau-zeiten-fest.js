@@ -12,10 +12,12 @@ const { chromium } = require('playwright');
     const out = {};
     const mitZeit = SB_ITEMS.filter(i => SB_ZEIT_FEST.includes(i.type) && typeof i.ru === 'object');
     out.anzahl = SB_ZEIT_FEST.map(t => mitZeit.filter(i => i.type === t).length).join();
-    out.vollst = mitZeit.filter(i => !['present', 'past', 'future'].every(z => i.ru[z] && i.de[z]) || (i.ruPl && !['present', 'past', 'future'].every(z => i.ruPl[z] && i.dePl[z]))).map(i => i.ru.present);
+    // 22.12.: Ja/Nein-Fragen ohne Zukunft (Знаешь ли ты ответ, Ты любишь …) – jede vorhandene Zeit vollständig, Präsens und Vergangenheit immer
+    const zeiten = i => ['present', 'past', 'future'].filter(z => i.ru[z]);
+    out.vollst = mitZeit.filter(i => !i.ru.present || !i.ru.past || !zeiten(i).every(z => i.de[z]) || (i.ruPl && !zeiten(i).every(z => i.ruPl[z] && i.dePl[z]))).map(i => i.ru.present);
     const bau = (i, zeit, num) => { wgState.type = i.type; wgState.tense = zeit; wgState.sbNumber = num; return WG_BUILDERS.fixed(i); };
     out.falsch = [];
-    mitZeit.forEach(i => ['present', 'past', 'future'].forEach(z => {
+    mitZeit.forEach(i => zeiten(i).forEach(z => {
       const t = bau(i, z, 'sg'); if (t.answer !== i.ru[z] || t.promptDe !== i.de[z]) out.falsch.push(z + ': ' + t.answer);
       if (i.ruPl) { const tp = bau(i, z, 'pl'); if (tp.answer !== i.ruPl[z] || tp.promptDe !== i.dePl[z]) out.falsch.push(z + ' Pl: ' + tp.answer); }
     }));
@@ -49,7 +51,7 @@ const { chromium } = require('playwright');
     wgState.tense = 'present';
     return out;
   });
-  ok('Zeiten: Dativ 26, Frage 10, Modal 11 (4.12.: +6 Dativ)', r.anzahl === '26,10,11', r.anzahl);
+  ok('Zeiten: Dativ 26, Frage 17, Modal 11 (4.12.: +6 Dativ; 22.12.: +7 Ja/Nein-Fragen)', r.anzahl === '26,17,11', r.anzahl);
   ok('alle Zeiten (und Plural je Zeit) vollständig', !r.vollst.length, r.vollst);
   ok('Antwort und deutscher Satz je Zeit/Zahl wie bestätigt', !r.falsch.length, r.falsch.slice(0, 5));
   ok('weibliche Formen und был нужен gelten', r.varianten.every(Boolean), r.varianten);
