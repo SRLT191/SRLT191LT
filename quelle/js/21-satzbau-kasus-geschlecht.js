@@ -1184,23 +1184,37 @@ function sbNiAufloesen(out, verb) {
 }
 // Analyse eines Satzes: je Wort die gewählte Form mit Grund (Kontext: Präposition, нет, у, Verb-Rektion, folgendes Substantiv)
 const SB_NUZHEN = { 'нужен': 'männlich', 'нужна': 'weiblich', 'нужно': 'sächlich', 'нужны': 'Plural' };
+const SB_MENGE = new Set(['сколько', 'много', 'мало', 'несколько']);
+const SB_ZEIT_INSTR = new Set(['утром', 'днем', 'вечером', 'ночью', 'летом', 'зимой', 'весной', 'осенью']);
+const SB_KLEINWORT = new Set(['и', 'или', 'ли', 'бы', 'не', 'ни', 'уже', 'еще', 'тоже', 'очень', 'здесь', 'там', 'где', 'когда', 'почему', 'хотя', 'если', 'чтобы', 'что', 'кто', 'как', 'так', 'все', 'эти', 'мои', 'твои', 'чьи', 'свои', 'наши', 'ваши', 'мой', 'твой', 'свой', 'чей', 'этот', 'тот', 'пожалуйста', 'давай', 'давайте', 'сегодня', 'завтра', 'вчера', 'громче', 'медленнее', 'по-русски', 'домой', 'поздно', 'рано', 'много', 'мало']);
 const SB_KOPULA = new Set(['быть', 'стать', 'являться', 'становиться', 'называться']);
 function sbAnalyse(tokens) {
-  const F = sbFormen(), toks = tokens.map(t => normalizeToken(t)), out = [];
-  let erwartet = null, grund = '', verb = null;
+  const F = sbFormen(), toks = tokens.map(t => normalizeToken(t)), roh = tokens.map(t => t.replace(/[,.!?;:]+$/, '')), out = [];
+  let erwartet = null, grund = '', verb = null, halten = false;
+  // je Teilsatz (bis zum Komma): Beginn in out, Verb des Teilsatzes (auch Infinitiv) – für Objekt und Rektion (22.12.)
+  let klausel = 0, kVerb = null, kUnbekannt = false, kVergUnb = false, rekInf = null;
   const praep = p => PREP_CASES.filter(x => x.prep === p);
+  const istInf = x => /(ть|ти|чь|ться|тись)$/.test(x || '');
+  const imperSatz = typeof wgState !== 'undefined' && wgState.tool === 'sentence' && wgState.type === 'imperative';
   for (let i = 0; i < toks.length; i++) {
     const t = toks[i], basis = SB_PREP_FORM[t] || t;
+    if (i > 0 && /,$/.test(tokens[i - 1]) && t !== 'пожалуйста' && toks[i - 1] !== 'пожалуйста') { erwartet = null; grund = ''; halten = false; klausel = out.length; kVerb = null; kUnbekannt = false; kVergUnb = false; }
+    // Mengenwörter + Genitiv (сколько времени, мало времени); gilt bis zum passenden Wort (Сколько тебе лет)
+    if (SB_MENGE.has(t)) { erwartet = ['Gen.']; grund = 'nach ' + t; halten = true; continue; }
+    // дома = zu Hause (Adverb), außer nach Adjektiv/это (новые дома, Чьи это дома)
+    if (t === 'дома' && !(out.length && out[out.length - 1].art === 'a') && !['это', 'эти', 'мои', 'чьи', 'наши', 'все', 'нужны'].includes(toks[i - 1])) continue;
+    // его/её/их vor einem Substantiv: besitzanzeigend (sein/ihr), unveränderlich
+    if (['его', 'ее', 'их'].includes(t) && (F.get(toks[i + 1]) || []).some(x => x.art === 'n')) continue;
     if (praep(basis).length) {
       const ps = praep(basis); erwartet = ps.map(x => x.kasus);
       grund = 'nach ' + t; out.push({ i, art: 'prep', prep: basis, form: t, ps }); continue;
     }
-    if (t === 'нет' || (t === 'было' && toks[i - 1] === 'не') || (t === 'будет' && toks[i - 1] === 'не')) { erwartet = ['Gen.']; grund = 'nach ' + (t === 'нет' ? 'нет' : 'не ' + t); out.push({ i, art: 'neg' }); continue; }
-    if (SB_NI_FORMEN[t] && toks[i - 1] !== 'ни') { out.push({ i, art: 'ni', form: tokens[i], opts: SB_NI_FORMEN[t] }); continue; }
+    if (t === 'нет' || (t === 'было' && toks[i - 1] === 'не' && !istInf(toks[i + 1])) || (t === 'будет' && toks[i - 1] === 'не' && !istInf(toks[i + 1]))) { erwartet = ['Gen.']; grund = 'nach ' + (t === 'нет' ? 'нет' : 'не ' + t); out.push({ i, art: 'neg' }); continue; }
+    if (SB_NI_FORMEN[t] && toks[i - 1] !== 'ни') { out.push({ i, art: 'ni', form: roh[i], opts: SB_NI_FORMEN[t] }); continue; }
     // gebeugtes Fragewort; чем ohne Präposition nur am Satzanfang oder nach Verb mit Instrumental (sonst „als“: лучше, чем …)
-    if (SB_FRAGE_FORMEN[t]) { out.push({ i, art: 'ni', frage: true, form: tokens[i], opts: SB_FRAGE_FORMEN[t], erw: erwartet, pgrund: grund }); erwartet = null; grund = ''; continue; }
+    if (SB_FRAGE_FORMEN[t]) { out.push({ i, art: 'ni', frage: true, form: roh[i], opts: SB_FRAGE_FORMEN[t], erw: erwartet, pgrund: grund }); erwartet = null; grund = ''; continue; }
     // нужен/нужна/нужно/нужны (22.12.): Kurzform von нужный, richtet sich nach der Sache im Nominativ (aufgelöst unten)
-    if (SB_NUZHEN[t]) { out.push({ i, art: 'kurz', form: tokens[i], gen: SB_NUZHEN[t] }); continue; }
+    if (SB_NUZHEN[t]) { out.push({ i, art: 'kurz', form: roh[i], gen: SB_NUZHEN[t] }); continue; }
     const c0 = F.get(t) || [];
     // мой vor Substantiv/Adjektiv ist „mein“, nicht die Befehlsform von мыть (22.12.)
     // (nur vor männlichem Singular im Nominativ/Akkusativ – „Мой руки!“ bleibt die Befehlsform)
@@ -1208,11 +1222,23 @@ function sbAnalyse(tokens) {
       && (x.art === 'a' || nounHas(x.lemma, 'sg') && (!nounDeclensionData[x.lemma] || nounGender(x.lemma, nounDeclensionData[x.lemma]) === 'm')));
     const c = (t === 'мой' && folgtNomen) ? c0.filter(x => x.art !== 'v') : c0;
     if (!c.length && c0.length) continue;
+    // Infinitiv (купить, помочь): seine Rektion gilt für die folgenden Wörter (Я хочу купить книгу – купить verlangt den Akkusativ)
+    if (istInf(t) && !SB_KLEINWORT.has(t) && !c.some(x => x.art === 'n' || x.art === 'p' || x.art === 'a')) {
+      kVerb = t; const k = sbVerbKasus(t);
+      if (k) { erwartet = [k]; grund = t + ' verlangt den ' + SB_KASUS_DE[k]; halten = false; if (!rekInf) rekInf = t; }
+      continue;
+    }
+    if (!c.length) { if (/(л|ла|ло|ли|й|йте|и|ите)$/.test(t) && !SB_KLEINWORT.has(t)) { kUnbekannt = true; if (/(л|ла|ло|ли)$/.test(t)) kVergUnb = true; } continue; }
+    const vAlle = c.filter(x => x.art === 'v');
+    if (vAlle.length && !c.some(x => x.art === 'n' && x.kasus === 'Nom.' && x.lemma === t)) kVerb = kVerb || vAlle[0].lemma;
     // nur ein gebeugtes Verb je Satz – sonst würde z. B. мою (meine) als „ich wasche“ gelesen
-    const v = !verb && c.find(x => x.art === 'v');
+    // стоит/стоят bei сколько: стоить (kosten), nicht стоять; am Satzanfang lieber die Befehlsform (Говорите медленнее)
+    const v = !verb && ((toks.includes('сколько') && vAlle.find(x => x.lemma === 'стоить')) || (i === 0 && vAlle.find(x => x.zeit === 'Imperativ')) || vAlle[0]);
     if (v && !c.some(x => x.art === 'n' && x.kasus === 'Nom.' && x.lemma === t)) {
-      verb = v.lemma; out.push({ i, art: 'v', form: tokens[i], x: v });
-      const k = sbVerbKasus(v.lemma); if (k && !erwartet) { erwartet = [k]; grund = v.lemma + ' verlangt den ' + SB_KASUS_DE[k]; }
+      kVerb = v.lemma;
+      verb = v.lemma; out.push({ i, art: 'v', form: roh[i], x: v });
+      // давай/давайте + мы-Form: Hilfswort, keine Rektion von давать
+      const k = ['давай', 'давайте'].includes(t) ? null : sbVerbKasus(v.lemma); if (k && !erwartet) { erwartet = [k]; grund = v.lemma + ' verlangt den ' + SB_KASUS_DE[k]; }
       continue;
     }
     // Substantiv/Pronomen/Adjektiv: erwarteten Fall bevorzugen
@@ -1225,30 +1251,50 @@ function sbAnalyse(tokens) {
       let ax = a, nn = (erwartet && folg.find(x => erwartet.includes(x.kasus) && x.kasus === a.kasus)) || folg.find(x => x.kasus === a.kasus) || null;
       // belebter Akkusativ: Adjektiv in Genitiv-Form, das Substantiv steht im Akkusativ (умного студента)
       if (erwartet && erwartet.includes('Akk.') && a.kasus === 'Gen.' && folg.some(x => x.kasus === 'Akk.')) { ax = Object.assign({}, a, { kasus: 'Akk.', belebt: true }); nn = folg.find(x => x.kasus === 'Akk.'); }
-      out.push({ i, art: 'a', form: tokens[i], x: ax, nach: nn && nn.lemma, grund, erwartet });
+      out.push({ i, art: 'a', form: roh[i], x: ax, nach: nn && nn.lemma, grund: erwartet && !erwartet.includes(ax.kasus) ? '' : grund, erwartet });
       continue;
     }
     if (n) {
       const vorher = out.length ? out[out.length - 1] : null;
+      // nach einem Adjektiv: Fall und Zahl wie das Adjektiv (на пустые площади – Akkusativ Plural, nicht Präpositiv Singular)
+      if (vorher && vorher.art === 'a') {
+        const wie = c.find(x => x.art === 'n' && x.kasus === vorher.x.kasus && (vorher.x.num === 'pl') === (x.num === 'pl'));
+        if (wie) n = wie;
+      }
       const ps = vorher && (vorher.art === 'prep' ? vorher.ps : vorher.art === 'a' && out[out.length - 2] && out[out.length - 2].art === 'prep' ? out[out.length - 2].ps : null);
       // Ortsform auf -у nach в/на (в лесу, на мосту) – gleich lautend mit dem Dativ
       const lok = ps && typeof NOUN_LOCATIVE !== 'undefined' && NOUN_LOCATIVE[n.lemma] && Object.values(NOUN_LOCATIVE[n.lemma]).includes(t);
       if (lok) n = { art: 'n', lemma: n.lemma, kasus: 'Präp.', num: 'sg', lok: true };
       const pe = ps && ps.find(x => x.kasus === n.kasus);
-      let g = grund;
+      // Subjekt nach dem Verb (Знаешь ли ты ответы): der vom Verb verlangte Fall gilt für das nächste Wort (22.12.)
+      const subjNachVerb = n.art === 'p' && n.kasus === 'Nom.' && erwartet && !erwartet.includes('Nom.') && verb && grund.startsWith(verb + ' verlangt');
+      if (subjNachVerb) { out.push({ i, art: n.art, form: roh[i], x: n, grund: 'Subjekt', erwartet: null }); continue; }
+      // der Grund gilt nur, wenn der Fall passt (Если бы я знал, я бы сказал тебе: тебе ist nicht „знать verlangt den Akkusativ“)
+      const passt = !erwartet || erwartet.includes(n.kasus);
+      let g = passt ? grund : '';
       if (pe) g = 'nach ' + pe.prep + (pe.dual ? ' (' + (pe.hint || pe.de) + ')' : '');
       if (!g && i === 0 && n.kasus === 'Dat.') g = 'Person im Dativ';
-      // zweites Nominativ-Wort nach einem Verb mit Subjekt: Objekt im Akkusativ (Знаешь ли ты ответы – ответы: Akkusativ, 22.12.)
-      if (!g && n.kasus === 'Nom.' && verb && !SB_KOPULA.has(verb) && out.some(e => e.grund === 'Subjekt' || (e.art === 'v' && e.x.zeit === 'Imperativ'))) {
+      if (!g && n.kasus === 'Instr.' && SB_ZEIT_INSTR.has(t)) g = 'Zeitangabe (wann?)';
+      // Objekt im Akkusativ statt „Nominativ – Subjekt“ (22.12.): im Teilsatz gibt es schon ein Subjekt oder eine Befehlsform,
+      // und ein Verb (bekannt oder unbekannt, z. B. сделал, открыли); nicht bei быть/это
+      const kOut = out.slice(klausel), kopula = (kVerb && SB_KOPULA.has(kVerb)) || toks.slice(0, i).includes('это');
+      const hatSubj = kOut.some(e => e.grund === 'Subjekt' || (e.art === 'v' && e.x.zeit === 'Imperativ')) || (imperSatz && klausel === 0) || kVergUnb;
+      if (!g && n.kasus === 'Nom.' && !kopula && hatSubj && (kVerb || kUnbekannt)) {
         const akk = c.find(x => ['n', 'p'].includes(x.art) && x.kasus === 'Akk.' && x.lemma === n.lemma && x.num === n.num);
-        if (akk) { n = akk; g = verb + ': Objekt im Akkusativ'; }
+        if (akk) {
+          n = akk; g = (kVerb ? kVerb + ': ' : '') + 'Objekt im Akkusativ';
+          const adj = out[out.length - 1];
+          if (adj && adj.art === 'a' && adj.x.kasus === 'Nom.' && adj.nach === n.lemma) { adj.x = Object.assign({}, adj.x, { kasus: 'Akk.' }); adj.grund = ''; }
+        }
+      }
+      // Pronomen in Genitiv-/Akkusativform ohne Präposition oder нет: Objekt im Akkusativ (Не забывай меня, Как тебя зовут)
+      if (!g && n.art === 'p' && n.kasus === 'Gen.') {
+        const akk = c.find(x => x.art === 'p' && x.kasus === 'Akk.' && x.lemma === n.lemma);
+        if (akk) { n = akk; g = (kVerb && !SB_KOPULA.has(kVerb) ? kVerb + ': ' : '') + 'Objekt im Akkusativ'; }
       }
       if (!g && n.kasus === 'Nom.') g = 'Subjekt';
-      // Subjekt nach dem Verb (Знаешь ли ты ответы): der vom Verb verlangte Fall gilt für das nächste Wort (22.12.)
-      const subjNachVerb = n.kasus === 'Nom.' && erwartet && !erwartet.includes('Nom.') && verb && grund.startsWith(verb + ' verlangt');
-      if (subjNachVerb) { out.push({ i, art: n.art, form: tokens[i], x: n, grund: 'Subjekt', erwartet: null }); continue; }
-      out.push({ i, art: n.art, form: tokens[i], x: n, grund: g, erwartet });
-      erwartet = null; grund = '';
+      out.push({ i, art: n.art, form: roh[i], x: n, grund: g, erwartet });
+      if (passt || !halten) { erwartet = null; grund = ''; halten = false; }
     }
   }
   // Kurzform нужен …: nächstes Substantiv im Nominativ; был/была/было/были im selben Satz richtet sich ebenso danach
@@ -1258,9 +1304,16 @@ function sbAnalyse(tokens) {
     const w = toks.slice(e.i + 1).findIndex(x => !/^(был|была|было|были|будет|будут)$/.test(x));
     const roh = w >= 0 ? tokens[e.i + 1 + w] : null;
     e.nach = n ? n.form : (roh && !/(ть|ти|чь|ться|тись)$/.test(normalizeToken(roh)) && !(F.get(normalizeToken(roh)) || []).length) ? normalizeToken(roh) : null;
-    out.filter(x => x.art === 'v' && x.x.lemma === 'быть' && x.x.zeit === 'Vergangenheit').forEach(x => { x.nach = e.nach || '(unpersönlich)'; });
+    out.filter(x => x.art === 'v' && x.x.lemma === 'быть' && ['Vergangenheit', 'Futur'].includes(x.x.zeit)).forEach(x => { x.nach = e.nach || '(unpersönlich)'; });
   });
-  return sbNiAufloesen(out, verb);
+  // Мне было холодно, Ему будет грустно: быть ohne Subjekt in der Person im Dativ – unpersönlich
+  // (nur vor einem Zustandswort auf -о oder nach нужно/надо/можно/нельзя – Тебе будет нравиться … ist Futur, nicht unpersönlich)
+  if (out.some(e => e.grund === 'Person im Dativ') && !out.some(e => e.art === 'kurz' || e.grund === 'Subjekt'))
+    out.filter(x => x.art === 'v' && x.x.lemma === 'быть' && !x.nach && ['было', 'будет'].includes(toks[x.i])
+      && (['нужно', 'надо', 'можно', 'нельзя'].includes(toks[x.i - 1]) || (/о$/.test(toks[x.i + 1] || '') && !istInf(toks[x.i + 1]))))
+      .forEach(x => { x.nach = '(unpersönlich)'; });
+  // Rektion für ни-Wörter: im Futur (не будут ждать) zählt der Infinitiv, nicht быть
+  return sbNiAufloesen(out, (verb === 'быть' || (verb && !sbVerbKasus(verb))) && rekInf ? rekInf : verb);
 }
 // Zeilen der Erklärung: nur Wörter, deren Form sich gegenüber der Grundform ändert
 function sbErklaerung(tokens) {
@@ -1268,7 +1321,7 @@ function sbErklaerung(tokens) {
   sbAnalyse(tokens).forEach(e => {
     if (e.art === 'v') {
       if (normalizeToken(e.form) === e.x.lemma) return;
-      zeilen.push('<b lang="ru">' + htmlEsc(e.form) + '</b> ← ' + htmlEsc(e.x.lemma) + ': ' + (e.x.zeit === 'Vergangenheit' ? 'Vergangenheit, ' + (SB_PERSON_DE[e.x.person] || e.x.person) : e.x.zeit + ', ' + (SB_PERSON_DE[e.x.person] || e.x.person))
+      zeilen.push('<b lang="ru">' + htmlEsc(e.form) + '</b> ← ' + htmlEsc(e.x.lemma) + ': ' + (e.x.zeit === 'Vergangenheit' ? 'Vergangenheit, ' + (e.x.person === 'они' ? 'Plural' : SB_PERSON_DE[e.x.person] || e.x.person) : e.x.zeit + ', ' + (SB_PERSON_DE[e.x.person] || e.x.person))
         + (e.nach ? (e.nach.startsWith('(') ? ' – unpersönlich' : ' – richtet sich nach ' + htmlEsc(e.nach)) : ''));
     } else if (e.art === 'kurz') {
       // нужен ← нужный: Kurzform männlich – richtet sich nach дом (Nominativ); нужно + Infinitiv: unpersönlich
