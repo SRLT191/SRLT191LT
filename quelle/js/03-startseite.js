@@ -238,7 +238,7 @@ function musterBauen() {
     const kl = verbClassKey(v), name = (VERB_CLASS_INFO[kl] || {}).kurz || kl;
     add('conjugate', 'conj', v, KL[kl] ? 'cj|Präsens|' + name : null, v);
     add('conjugate', 'conj:past', v, musterPastRegel(v) ? 'cj|Vergangenheit' : null, v);
-    add('conjugate', 'conj:imperative', v, kl === 'k1' ? 'cj|Imperativ|' + name : null, v);
+    if (conjugationData[v].imperative) add('conjugate', 'conj:imperative', v, kl === 'k1' ? 'cj|Imperativ|' + name : null, v);   // мочь: kein Imperativ
   });
   conjPfVerben().forEach(v => CONJ_SRS_KEYS.forEach(k => add('conjugate', k, aspectData[v].pf, null, v)));
   // Kurzform & Steigerung: Superlativ mit самый, regelmäßige Kurzformen je Genus
