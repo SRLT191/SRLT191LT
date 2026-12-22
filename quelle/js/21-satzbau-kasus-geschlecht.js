@@ -48,17 +48,18 @@ function sbPick(type) {
   // Zukunft gibt es nur für Sätze mit deutscher Zukunftsform, Plural nur für zählbare Wörter (19.11.)
   if (wgState.tense === 'future' && (type === 'sentence' || type === 'prepsentence')) pool = pool.filter(i => i.deFut);
   // Dativ-Satz, Frage, Modalsatz: Vergangenheit/Zukunft nur bei Sätzen mit Zeitformen (30.11.)
-  const alle = pool;
-  if (wgState.tense !== 'present' && SB_ZEIT_FEST.includes(type)) pool = pool.filter(i => sbZeitOk(i, wgState.tense));
-  if (sbZahlAktiv(type) && wgState.sbNumber === 'pl') pool = pool.filter(sbPluralOk);
-  // ausgeschaltete Unterarten weglassen (4.12.); bliebe nichts übrig, gilt die Auswahl ohne diesen Filter
-  let unter = pool.filter(i => sbUnterAn(type, i));
-  // haben die eingeschalteten Unterarten keinen Satz in dieser Zeit (z. B. nur Ja/Nein in der Zukunft), lieber Präsens
-  // als ausgeschaltete Unterarten (22.12.); die Schalter zeigen dann „nur Präsens“
-  if (!unter.length && wgState.tense !== 'present' && SB_ZEIT_FEST.includes(type)) {
-    const praes = alle.filter(i => sbUnterAn(type, i) && (!sbZahlAktiv(type) || wgState.sbNumber !== 'pl' || sbPluralOk(i)));
-    if (praes.length) { wgState.tense = 'present'; unter = praes; }
+  // Vorrang der Unterart-Schalter (22.12.): passt in den eingeschalteten Unterarten kein Satz zu Zeit und Zahl, wird erst die Zahl
+  // (dann Singular), dann die Zeit (dann Präsens) gelockert – nie kommen ausgeschaltete Unterarten; die Schalter zeigen „kein Plural“/„nur Präsens“
+  const zeitFilter = SB_ZEIT_FEST.includes(type) && wgState.tense !== 'present';
+  const plFilter = sbZahlAktiv(type) && wgState.sbNumber === 'pl';
+  const passt = (i, zeit, pl) => sbUnterAn(type, i) && (!zeit || sbZeitOk(i, wgState.tense)) && (!pl || sbPluralOk(i));
+  let unter = [];
+  for (const [zeit, pl] of [[zeitFilter, plFilter], [zeitFilter, false], [false, plFilter], [false, false]]) {
+    unter = pool.filter(i => passt(i, zeit, pl));
+    if (unter.length) { if (zeitFilter && !zeit) wgState.tense = 'present'; break; }
   }
+  // ohne eingeschaltete Unterart (kann nicht vorkommen, die letzte bleibt an): wie früher nur nach Zeit und Zahl
+  if (!unter.length) unter = pool.filter(i => (!zeitFilter || sbZeitOk(i, wgState.tense)) && (!plFilter || sbPluralOk(i)));
   if (unter.length) pool = unter;
   // jede eingeschaltete Unterart ungefähr gleich oft (21.12.): erst die bisher seltenste Unterart dieser Runde, dann darin
   // nach Lernstand – sonst kommen nur die Unterarten mit vielen oder ungesehenen Sätzen (z. B. nur у … нет)
@@ -148,12 +149,13 @@ function sbZeitOk(i, z) { return z === 'present' || (typeof i.ru === 'object' &&
 // Hinweis am Unterart-Schalter: „kein Plural“ bei Zahl Plural ohne Pluralsatz, „nur Präsens“ wenn die gewählten Zeiten (Einzeln: die Zeit,
 // Auswahl: die Zeiten dieser Satzart) nur Vergangenheit/Zukunft sind und die Unterart dort keinen Satz hat (22.12.)
 function sbUnterHinweis(t, u) {
+  // wie die Lockerung in sbPick: erst die Zahl, dann die Zeit (22.12.)
   const saetze = SB_ITEMS.filter(i => i.type === t && sbUnterart(t, i) === u);
   const pl = sbZahlAktiv(t) && wgState.sbNumber === 'pl';
-  if (pl && !saetze.some(sbPluralOk)) return 'kein Plural';
-  if (!SB_ZEIT_FEST.includes(t)) return '';
-  const zeiten = sbAuswahlAn() ? (sbSelLesen()[t] || []) : [wgState.tense || 'present'];
-  if (zeiten.length && !zeiten.includes('present') && !saetze.some(i => (!pl || sbPluralOk(i)) && zeiten.some(z => sbZeitOk(i, z)))) return 'nur Präsens';
+  const zeiten = !SB_ZEIT_FEST.includes(t) ? ['present'] : sbAuswahlAn() ? (sbSelLesen()[t] || ['present']) : [wgState.tense || 'present'];
+  const inZeit = i => zeiten.some(z => sbZeitOk(i, z));
+  if (pl && !saetze.some(i => inZeit(i) && sbPluralOk(i))) return saetze.some(inZeit) ? 'kein Plural' : 'nur Präsens';
+  if (!saetze.some(inZeit)) return 'nur Präsens';
   return '';
 }
 function sbUnterSync() {
@@ -1181,6 +1183,7 @@ function sbNiAufloesen(out, verb) {
   return out;
 }
 // Analyse eines Satzes: je Wort die gewählte Form mit Grund (Kontext: Präposition, нет, у, Verb-Rektion, folgendes Substantiv)
+const SB_KOPULA = new Set(['быть', 'стать', 'являться', 'становиться', 'называться']);
 function sbAnalyse(tokens) {
   const F = sbFormen(), toks = tokens.map(t => normalizeToken(t)), out = [];
   let erwartet = null, grund = '', verb = null;
@@ -1226,7 +1229,15 @@ function sbAnalyse(tokens) {
       let g = grund;
       if (pe) g = 'nach ' + pe.prep + (pe.dual ? ' (' + (pe.hint || pe.de) + ')' : '');
       if (!g && i === 0 && n.kasus === 'Dat.') g = 'Person im Dativ';
+      // zweites Nominativ-Wort nach einem Verb mit Subjekt: Objekt im Akkusativ (Знаешь ли ты ответы – ответы: Akkusativ, 22.12.)
+      if (!g && n.kasus === 'Nom.' && verb && !SB_KOPULA.has(verb) && out.some(e => e.grund === 'Subjekt')) {
+        const akk = c.find(x => ['n', 'p'].includes(x.art) && x.kasus === 'Akk.' && x.lemma === n.lemma && x.num === n.num);
+        if (akk) { n = akk; g = verb + ': Objekt im Akkusativ'; }
+      }
       if (!g && n.kasus === 'Nom.') g = 'Subjekt';
+      // Subjekt nach dem Verb (Знаешь ли ты ответы): der vom Verb verlangte Fall gilt für das nächste Wort (22.12.)
+      const subjNachVerb = n.kasus === 'Nom.' && erwartet && !erwartet.includes('Nom.') && verb && grund.startsWith(verb + ' verlangt');
+      if (subjNachVerb) { out.push({ i, art: n.art, form: tokens[i], x: n, grund: 'Subjekt', erwartet: null }); continue; }
       out.push({ i, art: n.art, form: tokens[i], x: n, grund: g, erwartet });
       erwartet = null; grund = '';
     }
