@@ -29,7 +29,8 @@ const { chromium } = require('playwright');
   ok('nur Ja/Nein an, Zukunft: nur Ja/Nein-Sätze in der Zukunft', r.fut.u.length === 1 && r.fut.u[0] === 'janein' && r.fut.s.includes('Вы будете говорить по-русски') && r.fut.s.includes('Ты будешь в Москве'), r.fut);
   ok('nur Ja/Nein an, Vergangenheit: alle 7 kommen', r.pastZ.u.join() === 'janein' && r.pastZ.s.length === 7 && r.pastZ.s.includes('Знал ли ты ответ'), r.pastZ);
   ok('Zukunft: „Feste Wendungen · nur Präsens“, Ja/Nein ohne Hinweis', /Feste Wendungen · nur Präsens/.test(r.knFut.join('|')) && r.knFut.includes('Ja/Nein'), r.knFut);
-  ok('Plural + Zukunft: Präsens statt ausgeschalteter Unterarten, Hinweis', r.plFut.u.join() === 'janein' && r.plFut.s.join() === 'Знаешь ли ты ответы' && r.tensePlFut === 'present' && r.knPlFut.includes('Ja/Nein · nur Präsens'), r);
+  // 22.12. (Vorrang der Unterarten): erst wird die Zahl gelockert – Zukunft im Singular statt Präsens im Plural
+  ok('Plural + Zukunft: Ja/Nein-Sätze der Zukunft im Singular, Hinweis „kein Plural“', r.plFut.u.join() === 'janein' && r.plFut.s.includes('Ты будешь в Москве') && r.tensePlFut === 'future' && r.knPlFut.includes('Ja/Nein · kein Plural'), r);
   ok('Präsens: kein Hinweis', r.knPraes.every(x => !/·/.test(x)), r.knPraes);
   ok('Auswahl Frage:Zukunft: Feste Wendungen „nur Präsens“', r.knAuswahl.some(x => /Feste Wendungen · nur Präsens/.test(x)), r.knAuswahl);
   ok('keine JS-Fehler', !errs.length, errs);
