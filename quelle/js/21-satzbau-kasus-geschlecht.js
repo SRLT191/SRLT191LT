@@ -1183,6 +1183,7 @@ function sbNiAufloesen(out, verb) {
   return out;
 }
 // Analyse eines Satzes: je Wort die gewählte Form mit Grund (Kontext: Präposition, нет, у, Verb-Rektion, folgendes Substantiv)
+const SB_NUZHEN = { 'нужен': 'männlich', 'нужна': 'weiblich', 'нужно': 'sächlich', 'нужны': 'Plural' };
 const SB_KOPULA = new Set(['быть', 'стать', 'являться', 'становиться', 'называться']);
 function sbAnalyse(tokens) {
   const F = sbFormen(), toks = tokens.map(t => normalizeToken(t)), out = [];
@@ -1198,7 +1199,15 @@ function sbAnalyse(tokens) {
     if (SB_NI_FORMEN[t] && toks[i - 1] !== 'ни') { out.push({ i, art: 'ni', form: tokens[i], opts: SB_NI_FORMEN[t] }); continue; }
     // gebeugtes Fragewort; чем ohne Präposition nur am Satzanfang oder nach Verb mit Instrumental (sonst „als“: лучше, чем …)
     if (SB_FRAGE_FORMEN[t]) { out.push({ i, art: 'ni', frage: true, form: tokens[i], opts: SB_FRAGE_FORMEN[t], erw: erwartet, pgrund: grund }); erwartet = null; grund = ''; continue; }
-    const c = F.get(t) || [];
+    // нужен/нужна/нужно/нужны (22.12.): Kurzform von нужный, richtet sich nach der Sache im Nominativ (aufgelöst unten)
+    if (SB_NUZHEN[t]) { out.push({ i, art: 'kurz', form: tokens[i], gen: SB_NUZHEN[t] }); continue; }
+    const c0 = F.get(t) || [];
+    // мой vor Substantiv/Adjektiv ist „mein“, nicht die Befehlsform von мыть (22.12.)
+    // (nur vor männlichem Singular im Nominativ/Akkusativ – „Мой руки!“ bleibt die Befehlsform)
+    const folgtNomen = (F.get(toks[i + 1]) || []).some(x => (x.art === 'n' || x.art === 'a') && ['Nom.', 'Akk.'].includes(x.kasus) && x.num !== 'pl'
+      && (x.art === 'a' || nounHas(x.lemma, 'sg') && (!nounDeclensionData[x.lemma] || nounGender(x.lemma, nounDeclensionData[x.lemma]) === 'm')));
+    const c = (t === 'мой' && folgtNomen) ? c0.filter(x => x.art !== 'v') : c0;
+    if (!c.length && c0.length) continue;
     // nur ein gebeugtes Verb je Satz – sonst würde z. B. мою (meine) als „ich wasche“ gelesen
     const v = !verb && c.find(x => x.art === 'v');
     if (v && !c.some(x => x.art === 'n' && x.kasus === 'Nom.' && x.lemma === t)) {
@@ -1230,7 +1239,7 @@ function sbAnalyse(tokens) {
       if (pe) g = 'nach ' + pe.prep + (pe.dual ? ' (' + (pe.hint || pe.de) + ')' : '');
       if (!g && i === 0 && n.kasus === 'Dat.') g = 'Person im Dativ';
       // zweites Nominativ-Wort nach einem Verb mit Subjekt: Objekt im Akkusativ (Знаешь ли ты ответы – ответы: Akkusativ, 22.12.)
-      if (!g && n.kasus === 'Nom.' && verb && !SB_KOPULA.has(verb) && out.some(e => e.grund === 'Subjekt')) {
+      if (!g && n.kasus === 'Nom.' && verb && !SB_KOPULA.has(verb) && out.some(e => e.grund === 'Subjekt' || (e.art === 'v' && e.x.zeit === 'Imperativ'))) {
         const akk = c.find(x => ['n', 'p'].includes(x.art) && x.kasus === 'Akk.' && x.lemma === n.lemma && x.num === n.num);
         if (akk) { n = akk; g = verb + ': Objekt im Akkusativ'; }
       }
@@ -1242,6 +1251,15 @@ function sbAnalyse(tokens) {
       erwartet = null; grund = '';
     }
   }
+  // Kurzform нужен …: nächstes Substantiv im Nominativ; был/была/было/были im selben Satz richtet sich ebenso danach
+  out.filter(e => e.art === 'kurz').forEach(e => {
+    const n = out.find(x => x.i > e.i && (x.art === 'n' || x.art === 'p') && x.x.kasus === 'Nom.');
+    // unbekanntes Wort (z. B. помощь): das nächste Wort, das keine Form von быть und kein Infinitiv ist
+    const w = toks.slice(e.i + 1).findIndex(x => !/^(был|была|было|были|будет|будут)$/.test(x));
+    const roh = w >= 0 ? tokens[e.i + 1 + w] : null;
+    e.nach = n ? n.form : (roh && !/(ть|ти|чь|ться|тись)$/.test(normalizeToken(roh)) && !(F.get(normalizeToken(roh)) || []).length) ? normalizeToken(roh) : null;
+    out.filter(x => x.art === 'v' && x.x.lemma === 'быть' && x.x.zeit === 'Vergangenheit').forEach(x => { x.nach = e.nach || '(unpersönlich)'; });
+  });
   return sbNiAufloesen(out, verb);
 }
 // Zeilen der Erklärung: nur Wörter, deren Form sich gegenüber der Grundform ändert
@@ -1250,7 +1268,12 @@ function sbErklaerung(tokens) {
   sbAnalyse(tokens).forEach(e => {
     if (e.art === 'v') {
       if (normalizeToken(e.form) === e.x.lemma) return;
-      zeilen.push('<b lang="ru">' + htmlEsc(e.form) + '</b> ← ' + htmlEsc(e.x.lemma) + ': ' + (e.x.zeit === 'Vergangenheit' ? 'Vergangenheit, ' + (SB_PERSON_DE[e.x.person] || e.x.person) : e.x.zeit + ', ' + (SB_PERSON_DE[e.x.person] || e.x.person)));
+      zeilen.push('<b lang="ru">' + htmlEsc(e.form) + '</b> ← ' + htmlEsc(e.x.lemma) + ': ' + (e.x.zeit === 'Vergangenheit' ? 'Vergangenheit, ' + (SB_PERSON_DE[e.x.person] || e.x.person) : e.x.zeit + ', ' + (SB_PERSON_DE[e.x.person] || e.x.person))
+        + (e.nach ? (e.nach.startsWith('(') ? ' – unpersönlich' : ' – richtet sich nach ' + htmlEsc(e.nach)) : ''));
+    } else if (e.art === 'kurz') {
+      // нужен ← нужный: Kurzform männlich – richtet sich nach дом (Nominativ); нужно + Infinitiv: unpersönlich
+      zeilen.push('<b lang="ru">' + htmlEsc(e.form) + '</b> ← нужный: Kurzform ' + e.gen + (e.nach ? ' – richtet sich nach ' + htmlEsc(e.nach) + ' (die Sache steht im Nominativ)'
+        : e.gen === 'sächlich' ? ' – unpersönlich, mit Infinitiv' : ''));
     } else if (e.art === 'n' || e.art === 'p') {
       // auch unveränderte Formen erklären, wenn sie nicht im Nominativ stehen (покупать → билет: Akkusativ = Nominativ)
       const gleich = normalizeToken(e.form) === normalizeToken(e.x.lemma);
