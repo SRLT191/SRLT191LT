@@ -61,7 +61,7 @@ const { chromium } = require('playwright');
   ok('passende Paare bleiben möglich', wg.da.length === 0, wg.da.join(', '));
 
   // 5. Imperativ-Hinweise mit deutschen Anführungszeichen
-  const imp = await p.evaluate(() => ['видеть', 'хотеть', 'мочь'].map(v => conjugationData[v].imperativeNote));
+  const imp = await p.evaluate(() => ['видеть', 'хотеть'].map(v => conjugationData[v].imperativeNote));   // мочь: Imperativ entfernt (22.12.)
   ok('Imperativ-Hinweise mit „…“ statt geraden Anführungszeichen', imp.every(t => /„[a-zäöü]+“/.test(t) && !t.includes('"')), imp.join(' | '));
 
   // 6. Aufgeräumter Code: toggleTheme weg, Tastenkürzel in Teilfunktionen

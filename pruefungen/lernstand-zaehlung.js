@@ -28,7 +28,7 @@ const { chromium } = require('playwright');
     const pfV = conjPfVerben()[0], pfInf = aspectData[pfV].pf;
     openConjugate(); document.getElementById('conj-verb-select').value = pfV; setConjTense('nonpast'); setConjAspect('pf');
     document.querySelectorAll('#conj-grid input').forEach(i => i.value = i.dataset.answer.split(/\s*[\/|]\s*/)[0]); checkConjugationTable();
-    const g = loadGrammarSrs(); out.pf = [!!(g.conj || {})[pfInf], !!(g.conj || {})[pfV], conjTotal() === (Object.keys(conjugationData).length + conjPfVerben().length) * 3];
+    const g = loadGrammarSrs(); out.pf = [!!(g.conj || {})[pfInf], !!(g.conj || {})[pfV], conjTotal() === (Object.keys(conjugationData).length + conjPfVerben().length) * 3 - Object.values(conjugationData).filter(d => !d.imperative).length];
     setConjAspect('ipf');
     // 5 Kasus bilden Substantive: Akk. = Nom. gefragt und gezählt, Nom. Sg. nicht
     out.cf = [cfZaehlt('n:стол:sg:Akk.'), cfZaehlt('n:стол:sg:Nom.'), cfZaehlt('n:деньги:pl:Nom.'), cfNounPool(caseFormState).some(x => x[0] === 'стол' && x[1] === 'sg' && x[2] === 'Akk.'), cfNounPool(caseFormState).length === caseFormTotal('noun')];

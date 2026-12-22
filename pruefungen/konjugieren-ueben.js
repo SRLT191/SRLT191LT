@@ -11,7 +11,8 @@ const { chromium } = require('playwright');
   const r = await p.evaluate(fillSrc => {
     const fill = eval(fillSrc); const out = {};
     setAppView('grammar'); openConjugate(); updateGrammarTileProgress();
-    out.total = [document.getElementById('gtp-conj').textContent, (Object.keys(conjugationData).length + conjPfVerben().length) * 3, grammarToolSources().conjugate[1], grammarToolSources().conjugate[5]];
+    out.total = [document.getElementById('gtp-conj').textContent, (Object.keys(conjugationData).length + conjPfVerben().length) * 3 - Object.values(conjugationData).filter(d => !d.imperative).length,   // 22.12.: мочь ohne Imperativ
+      grammarToolSources().conjugate[1], grammarToolSources().conjugate[5]];
     // Futur: wird gespeichert, zählt aber nicht
     document.getElementById('conj-verb-select').value = 'строить'; setConjTense('future'); fill(); checkConjugationTable();
     out.futur = [!!(loadGrammarSrs()['conj:future'] || {})['строить'], document.getElementById('gtp-conj').textContent.split(' ')[0], document.getElementById('conj-tense-btn-future').title];

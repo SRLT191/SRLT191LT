@@ -992,6 +992,7 @@ function conjMixedTense(inf) {
   const all = loadGrammarSrs();
   let liste = conjZeitenListe();
   if (conjState.aspect === 'pf' && liste.length > 1) liste = liste.filter(t => t !== 'future');   // vollendete Verben haben kein буду-Futur
+  if (liste.some(t => !conjZeitDa(inf, t)) && liste.filter(t => conjZeitDa(inf, t)).length) liste = liste.filter(t => conjZeitDa(inf, t));   // мочь: kein Imperativ
   const offen = liste.filter(t => !srsDone((all[CONJ_ZEIT_KEY[t]] || {})[inf]));
   const wahl = offen.length ? offen : liste;
   return wahl[Math.floor(Math.random() * wahl.length)];
@@ -1019,6 +1020,14 @@ function renderConjugationTable() {
     return;
   }
   updateConjAspectButtons(inf);
+  if (conjState.aspect !== 'pf' && !conjZeitDa(inf, conjState.tense)) {
+    document.getElementById('conj-de-hint').innerHTML = '<b lang="ru">' + inf + '</b> — ' + conjugationData[inf].de;
+    noteEl.textContent = inf + ' hat keinen gebräuchlichen Imperativ (моги/могите sind veraltet).';
+    noteEl.style.display = 'block';
+    grid.innerHTML = '';
+    document.getElementById('conj-result').textContent = '';
+    return;
+  }
   const data = getActiveConjData(inf);
   const pf = aspectData[inf];
   const shownInf = data.displayInf || inf;
@@ -1115,14 +1124,14 @@ function checkConjugationTable() {
 // Stand je Zeit beim Verb (7.11.): Präsens, Vergangenheit, Imperativ – gefüllt = erledigt
 function updateConjDots() {
   const el = document.getElementById('conj-dots'); if (!el) return;
-  const inf = conjId(), all = loadGrammarSrs();
-  el.innerHTML = CONJ_MIX_TENSES.map(([t, key, name]) => {
+  const inf = conjId(), all = loadGrammarSrs(), zeiten = CONJ_MIX_TENSES.filter(([t]) => conjZeitDa(inf, t));
+  el.innerHTML = zeiten.map(([t, key, name]) => {
     const fertig = srsDone((all[key] || {})[inf]);
     return '<span class="conj-dot' + (fertig ? ' fertig' : '') + (!conjState.mixed && conjState.tense === t || conjState.mixed && conjState.tense === t ? ' jetzt' : '') + '" title="' + name + ': ' + (fertig ? 'erledigt' : 'offen') + '"></span>';
   }).join('');
-  const n = CONJ_MIX_TENSES.filter(([, key]) => srsDone((all[key] || {})[inf])).length;
-  el.setAttribute('role', 'img'); el.setAttribute('aria-label', n + ' von 3 Zeiten erledigt');
-  el.title = CONJ_MIX_TENSES.map(([, key, name]) => name + (srsDone((all[key] || {})[inf]) ? ' ✓' : ' –')).join(' · ');
+  const n = zeiten.filter(([, key]) => srsDone((all[key] || {})[inf])).length;
+  el.setAttribute('role', 'img'); el.setAttribute('aria-label', n + ' von ' + zeiten.length + ' Zeiten erledigt');
+  el.title = zeiten.map(([, key, name]) => name + (srsDone((all[key] || {})[inf]) ? ' ✓' : ' –')).join(' · ');
 }
 function updateConjScore() {
   updateConjDots();
@@ -1147,7 +1156,11 @@ function pronounSrsKey(p) { const e = pronounEntry(p); return !e || e.kind !== '
 const CONJ_SRS_KEYS = ['conj', 'conj:past', 'conj:imperative'];
 const CONJ_MIX_TENSES = [['nonpast', 'conj', 'Präsens'], ['past', 'conj:past', 'Vergangenheit'], ['imperative', 'conj:imperative', 'Imperativ']];
 const PRONOUN_SRS_KEYS = ['pronoun', 'pronoun:fem', 'pronoun:neut', 'pronoun:plural'];
-function conjTotal() { return (Object.keys(conjugationData).length + conjPfVerben().length) * CONJ_SRS_KEYS.length; }
+// мочь hat keinen gebräuchlichen Imperativ (22.12.): diese Zeit fehlt bei Verben ohne imperative
+function conjZeitDa(inf, t) { return t !== 'imperative' || !conjugationData[inf] || !!conjugationData[inf].imperative; }
+function conjTotal() {
+  return Object.keys(conjugationData).reduce((n, v) => n + CONJ_MIX_TENSES.filter(([t]) => conjZeitDa(v, t)).length, 0) + conjPfVerben().length * CONJ_SRS_KEYS.length;
+}
 function nounTotal() { return Object.keys(nounDeclensionData).reduce((n, k) => n + nounHas(k, 'sg') + nounHas(k, 'pl'), 0); }
 function pronounTotal() { return PRONOUN_GROUPS.reduce((n, g) => n + g[1]().reduce((m, p) => m + ((pronounEntry(p) || {}).kind === 'gender' ? 4 : 1), 0), 0); }
 function nextGrammarTableItem(selectId, render, toolKey) {
@@ -1178,8 +1191,8 @@ function nextConjugationVerb() {
   let j = 1;
   if (!conjState.mixed && conjState.aspect !== 'pf') {
     const k = conjSrsKey(), map = loadGrammarSrs()[k] || {}, id = v => conjId(v);
-    const offen = opts.some(v => gtZaehlt(k, id(v)) && !srsDone(map[id(v)]));
-    const weg = v => offen ? !gtZaehlt(k, id(v)) : musterGesperrt(k, id(v));
+    const offen = opts.some(v => conjZeitDa(v, conjState.tense) && gtZaehlt(k, id(v)) && !srsDone(map[id(v)]));
+    const weg = v => !conjZeitDa(v, conjState.tense) || (offen ? !gtZaehlt(k, id(v)) : musterGesperrt(k, id(v)));
     while (j < opts.length && weg(opts[(i + j) % opts.length])) j++;
   }
   sel.value = opts[(i + j) % opts.length];
