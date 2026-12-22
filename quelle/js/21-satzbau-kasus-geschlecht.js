@@ -48,10 +48,17 @@ function sbPick(type) {
   // Zukunft gibt es nur für Sätze mit deutscher Zukunftsform, Plural nur für zählbare Wörter (19.11.)
   if (wgState.tense === 'future' && (type === 'sentence' || type === 'prepsentence')) pool = pool.filter(i => i.deFut);
   // Dativ-Satz, Frage, Modalsatz: Vergangenheit/Zukunft nur bei Sätzen mit Zeitformen (30.11.)
-  if (wgState.tense !== 'present' && SB_ZEIT_FEST.includes(type)) pool = pool.filter(i => typeof i.ru === 'object' && i.ru[wgState.tense]);
+  const alle = pool;
+  if (wgState.tense !== 'present' && SB_ZEIT_FEST.includes(type)) pool = pool.filter(i => sbZeitOk(i, wgState.tense));
   if (sbZahlAktiv(type) && wgState.sbNumber === 'pl') pool = pool.filter(sbPluralOk);
   // ausgeschaltete Unterarten weglassen (4.12.); bliebe nichts übrig, gilt die Auswahl ohne diesen Filter
-  const unter = pool.filter(i => sbUnterAn(type, i));
+  let unter = pool.filter(i => sbUnterAn(type, i));
+  // haben die eingeschalteten Unterarten keinen Satz in dieser Zeit (z. B. nur Ja/Nein in der Zukunft), lieber Präsens
+  // als ausgeschaltete Unterarten (22.12.); die Schalter zeigen dann „nur Präsens“
+  if (!unter.length && wgState.tense !== 'present' && SB_ZEIT_FEST.includes(type)) {
+    const praes = alle.filter(i => sbUnterAn(type, i) && (!sbZahlAktiv(type) || wgState.sbNumber !== 'pl' || sbPluralOk(i)));
+    if (praes.length) { wgState.tense = 'present'; unter = praes; }
+  }
   if (unter.length) pool = unter;
   // jede eingeschaltete Unterart ungefähr gleich oft (21.12.): erst die bisher seltenste Unterart dieser Runde, dann darin
   // nach Lernstand – sonst kommen nur die Unterarten mit vielen oder ungesehenen Sätzen (z. B. nur у … нет)
@@ -137,9 +144,17 @@ function sbUnterKlick(type, u) {
   saveToolSettings(); sbUnterSync(); restartWordgroup();
 }
 // Zeile „Unterarten“ für die gewählte(n) Satzart(en) aufbauen; Kurzfassung „ohne …“
-function sbUnterKeinPlural(t, u) {
-  if (!sbZahlAktiv(t) || wgState.sbNumber !== 'pl') return false;
-  return !SB_ITEMS.some(i => i.type === t && sbUnterart(t, i) === u && sbPluralOk(i));
+function sbZeitOk(i, z) { return z === 'present' || (typeof i.ru === 'object' && !!i.ru[z]); }
+// Hinweis am Unterart-Schalter: „kein Plural“ bei Zahl Plural ohne Pluralsatz, „nur Präsens“ wenn die gewählten Zeiten (Einzeln: die Zeit,
+// Auswahl: die Zeiten dieser Satzart) nur Vergangenheit/Zukunft sind und die Unterart dort keinen Satz hat (22.12.)
+function sbUnterHinweis(t, u) {
+  const saetze = SB_ITEMS.filter(i => i.type === t && sbUnterart(t, i) === u);
+  const pl = sbZahlAktiv(t) && wgState.sbNumber === 'pl';
+  if (pl && !saetze.some(sbPluralOk)) return 'kein Plural';
+  if (!SB_ZEIT_FEST.includes(t)) return '';
+  const zeiten = sbAuswahlAn() ? (sbSelLesen()[t] || []) : [wgState.tense || 'present'];
+  if (zeiten.length && !zeiten.includes('present') && !saetze.some(i => (!pl || sbPluralOk(i)) && zeiten.some(z => sbZeitOk(i, z)))) return 'nur Präsens';
+  return '';
 }
 function sbUnterSync() {
   const row = document.getElementById('sb-unter-row'), sw = document.getElementById('sb-unter-switcher');
@@ -151,10 +166,10 @@ function sbUnterSync() {
     + SB_UNTERARTEN[t].map(([u, name, title]) => {
       const an = !aus.includes(t + '.' + u); if (!an) ohne.push(name);
       // Zahl „Plural“ (22.12.): Unterarten ohne Pluralsätze ausgegraut mit Hinweis – sie kommen dann nicht dran
-      const keinPl = sbUnterKeinPlural(t, u);
-      return '<button type="button" class="mode-btn' + (an ? ' active' : '') + (keinPl ? ' sb-unter-keinpl' : '') + '" id="sb-unter-' + t + '-' + u + '" aria-pressed="' + an
-        + '" title="' + htmlEsc(title + (keinPl ? ' – keine Sätze im Plural' : '')) + '"' + (keinPl ? ' style="opacity:.45"' : '')
-        + ' onclick="sbUnterKlick(\'' + t + '\', \'' + u + '\')">' + htmlEsc(name) + (keinPl ? ' <small>· kein Plural</small>' : '') + '</button>';
+      const hinweis = sbUnterHinweis(t, u);
+      return '<button type="button" class="mode-btn' + (an ? ' active' : '') + (hinweis ? ' sb-unter-keinpl' : '') + '" id="sb-unter-' + t + '-' + u + '" aria-pressed="' + an
+        + '" title="' + htmlEsc(title + (hinweis === 'kein Plural' ? ' – keine Sätze im Plural' : hinweis ? ' – Sätze nur im Präsens' : '')) + '"' + (hinweis ? ' style="opacity:.45"' : '')
+        + ' onclick="sbUnterKlick(\'' + t + '\', \'' + u + '\')">' + htmlEsc(name) + (hinweis ? ' <small>· ' + hinweis + '</small>' : '') + '</button>';
     }).join('')).join('');
   sw.dataset.sumtext = ohne.length ? 'ohne ' + ohne.join(', ') : '';
   if (typeof updateGtSettingsSummary === 'function') updateGtSettingsSummary();
