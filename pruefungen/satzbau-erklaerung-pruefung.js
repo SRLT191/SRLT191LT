@@ -1,0 +1,58 @@
+const APP_PATH = require('path').resolve(__dirname, '..', 'index.html');
+// Satzbau-Erklärung (22.12., Durchsicht aller Sätze): Infinitiv-Rektion, Objekt im Akkusativ, дома als Adverb, стоить bei сколько,
+// Mengenwörter + Genitiv, Zeitangabe im Instrumental, Pronomen im Akkusativ, unpersönliches быть, Adjektiv-Substantiv-Übereinstimmung
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch(); const R = []; const errs = [];
+  const ok = (n, c, i) => R.push([c ? 'OK ' : 'XX ', n, i === undefined ? '' : typeof i === 'string' ? i : JSON.stringify(i)]);
+  const p = await b.newPage(); p.on('pageerror', e => errs.push(e.message));
+  await p.goto('file://' + APP_PATH); await p.waitForTimeout(400);
+  const e = await p.evaluate(() => {
+    const o = {}; wgState.tool = 'sentence';
+    const erk = (s, typ) => { wgState.type = typ || 'sentence'; return String(sbErklaerung(s.split(' '))).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '); };
+    o.a = erk('Она никому не будет помогать', 'negation');
+    o.b = erk('Он не будет звонить маме', 'negation');
+    o.c = erk('Они никого не будут ждать', 'negation');
+    o.d = erk('Я хочу купить новые книги', 'modal');
+    o.e = erk('Вы сможете открыть окна', 'modal');
+    o.f = erk('Дома нет воды', 'negation');
+    o.g = erk('Сколько стоит билет', 'question');
+    o.h = erk('Сколько времени', 'question');
+    o.i = erk('Что вы делаете вечером', 'question');
+    o.j = erk('Не забывай меня', 'imperative');
+    o.k = erk('Ему было холодно', 'dative');
+    o.l = erk('Тебе будет нравиться эта песня', 'dative');
+    o.m = erk('я смотрел на пустые площади', 'prepsentence');
+    o.n = erk('Он спросил, знаю ли я его брата', 'rede');
+    o.o = erk('Если бы я знал, я бы сказал тебе', 'nebensatz');
+    o.p = erk('Закройте, пожалуйста, двери', 'imperative');
+    o.q = erk('Давай откроем окна', 'imperative');
+    o.r = erk('Говорите медленнее, пожалуйста', 'gespraech');
+    o.s = erk('Мы жили в городе', 'negation');
+    o.t = erk('Он сказал, что уже прочитал книги', 'rede');
+    return o;
+  });
+  ok('никому: помогать (Infinitiv im Futur)', /никому ← никто: Dativ – помогать verlangt den Dativ/.test(e.a), e.a);
+  ok('не будет звонить маме: Dativ wegen звонить, nicht „nach не будет“', /маме ← мама: Dativ – звонить verlangt den Dativ/.test(e.b) && !/nach не будет/.test(e.b), e.b);
+  ok('никого: ждать statt быть', /ждать verlangt den Akkusativ/.test(e.c) && !/быть verlangt/.test(e.c), e.c);
+  ok('новые книги: Akkusativ Plural (купить)', /новые ← новый: Akkusativ Plural/.test(e.d) && /книги ← книга: Akkusativ Plural – купить/.test(e.d), e.d);
+  ok('сможете открыть окна: Akkusativ (открыть)', /окна ← окно: Akkusativ Plural – открыть/.test(e.e), e.e);
+  ok('Дома = zu Hause, kein „дом: Nominativ Plural“', !/Дома ←/.test(e.f) && /воды ← вода: Genitiv – nach нет/.test(e.f), e.f);
+  ok('стоит ← стоить bei сколько', /стоит ← стоить/.test(e.g), e.g);
+  ok('Сколько времени: Genitiv nach сколько', /времени ← время: Genitiv – nach сколько/.test(e.h), e.h);
+  ok('вечером: Zeitangabe', /вечером ← вечер: Instrumental – Zeitangabe/.test(e.i), e.i);
+  ok('Не забывай меня: Akkusativ', /меня ← я: Akkusativ/.test(e.j), e.j);
+  ok('Ему было холодно: unpersönlich', /было ← быть: Vergangenheit, sächlich – unpersönlich/.test(e.k), e.k);
+  ok('будет нравиться: nicht unpersönlich', !/unpersönlich/.test(e.l), e.l);
+  ok('на пустые площади: Akkusativ Plural', /площади ← площадь: Akkusativ Plural/.test(e.m), e.m);
+  ok('его брата: его besitzanzeigend, брат Akkusativ', !/его ←/.test(e.n) && /брата ← брат: Akkusativ \(belebt/.test(e.n), e.n);
+  ok('сказал тебе: kein „знать verlangt den Akkusativ“', !/тебе ← ты: Dativ – знать/.test(e.o), e.o);
+  ok('Закройте, пожалуйста, двери: Akkusativ', /двери ← дверь: Akkusativ Plural/.test(e.p), e.p);
+  ok('Давай откроем окна: Akkusativ, keine Rektion von давать', /окна ← окно: Akkusativ Plural/.test(e.q), e.q);
+  ok('Говорите … am Satzanfang: Imperativ, ohne Komma', /Говорите ← говорить: Imperativ/.test(e.r) && !/Говорите, ←/.test(e.r), e.r);
+  ok('Vergangenheit Plural heißt „Plural“', /жили ← жить: Vergangenheit, Plural/.test(e.s), e.s);
+  ok('что уже прочитал книги: Akkusativ', /книги ← книга: Akkusativ Plural/.test(e.t), e.t);
+  ok('keine JS-Fehler', !errs.length, errs);
+  R.forEach(x => console.log(x.join(' '))); const f = R.filter(x => x[0] === 'XX ').length;
+  console.log(`\n${R.length - f}/${R.length} bestanden`); await b.close(); process.exit(f ? 1 : 0);
+})();
