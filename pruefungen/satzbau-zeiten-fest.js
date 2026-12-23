@@ -51,7 +51,7 @@ const { chromium } = require('playwright');
     wgState.tense = 'present';
     return out;
   });
-  ok('Zeiten: Dativ 26, Frage 17, Modal 11 (4.12.: +6 Dativ; 22.12.: +7 Ja/Nein-Fragen)', r.anzahl === '26,17,11', r.anzahl);
+  ok('Zeiten: Dativ 27, Frage 20, Modal 23 (4.12.: +6 Dativ; 22.12.: +7 Ja/Nein-Fragen; 23.12.: +1 Dativ, +3 Frage, хотеть/уметь mit Zeiten +12)', r.anzahl === '27,20,23', r.anzahl);
   ok('alle Zeiten (und Plural je Zeit) vollständig', !r.vollst.length, r.vollst);
   ok('Antwort und deutscher Satz je Zeit/Zahl wie bestätigt', !r.falsch.length, r.falsch.slice(0, 5));
   ok('weibliche Formen und был нужен gelten', r.varianten.every(Boolean), r.varianten);
