@@ -1262,6 +1262,12 @@ function sbAnalyse(tokens) {
     // нужен/нужна/нужно/нужны (22.12.): Kurzform von нужный, richtet sich nach der Sache im Nominativ (aufgelöst unten)
     if (SB_NUZHEN[t]) { out.push({ i, art: 'kurz', form: roh[i], gen: SB_NUZHEN[t] }); continue; }
     const c0 = F.get(t) || [];
+    // все = alle (Plural von весь); всё (mit ё) = alles bleibt ohne Zeile (23.12.)
+    if (t === 'все' && !/ё/i.test(tokens[i])) {
+      const vorN = (F.get(toks[i + 1]) || []).find(x => x.art === 'n' && x.num === 'pl');
+      out.push({ i, art: 'ves', form: roh[i], vor: vorN ? roh[i + 1] : null, grund: vorN ? '' : 'Subjekt', x: { kasus: 'Nom.' } });
+      continue;
+    }
     // мой vor Substantiv/Adjektiv ist „mein“, nicht die Befehlsform von мыть (22.12.)
     // (nur vor männlichem Singular im Nominativ/Akkusativ – „Мой руки!“ bleibt die Befehlsform)
     const folgtNomen = (F.get(toks[i + 1]) || []).some(x => (x.art === 'n' || x.art === 'a') && ['Nom.', 'Akk.'].includes(x.kasus) && x.num !== 'pl'
@@ -1290,6 +1296,9 @@ function sbAnalyse(tokens) {
     // weiteres unvollendetes Verb (Он спросил, знаю ли я его брата): seine Rektion gilt im Teilsatz
     if (verb && vAlle.length && !c.some(x => ['n', 'p', 'a'].includes(x.art))) {
       kVerb = vAlle[0].lemma; const k = sbVerbKasus(kVerb);
+      // чтобы + Vergangenheitsform (… чтобы все слышали): erklären (23.12.)
+      const vg = vAlle.find(x => x.zeit === 'Vergangenheit');
+      if (vg && toks.slice(0, i).includes('чтобы')) out.push({ i, art: 'v', zweit: true, form: roh[i], x: vg, vor: toks[i - 1], kAnf, chtoby: true });
       if (k) { erwartet = [k]; grund = kVerb + ' verlangt den ' + SB_KASUS_DE[k]; halten = false; }
       continue;
     }
@@ -1372,8 +1381,16 @@ function sbAnalyse(tokens) {
     out.filter(x => x.art === 'v' && x.x.lemma === 'быть' && !x.nach && ['было', 'будет'].includes(toks[x.i])
       && (['нужно', 'надо', 'можно', 'нельзя'].includes(toks[x.i - 1]) || (/о$/.test(toks[x.i + 1] || '') && !istInf(toks[x.i + 1]))))
       .forEach(x => { x.nach = '(unpersönlich)'; });
+  out.filter(e => e.art === 'v' && e.chtoby).forEach(e => {
+    const ch = toks.lastIndexOf('чтобы', e.i), s = out.find(x => x.i > ch && x.grund === 'Subjekt');
+    e.subj = s ? s.form : null;
+  });
   // Rektion für ни-Wörter: im Futur (не будут ждать) zählt der Infinitiv, nicht быть
   return sbNiAufloesen(out, (verb === 'быть' || (verb && !sbVerbKasus(verb))) && rekInf ? rekInf : verb);
+}
+// чтобы + Vergangenheitsform (23.12.): Hat der Nebensatz ein eigenes Subjekt, steht das Verb in der Vergangenheitsform – auch für Gegenwart und Zukunft
+function sbChtobyGrund(e) {
+  return 'чтобы + Vergangenheitsform, weil der Nebensatz ein eigenes Subjekt hat' + (e.subj ? ' (' + e.subj + ')' : '') + ' – gemeint ist keine Vergangenheit';
 }
 // vollendete Verben (22.12.): warum hier vollendet – сможет ← смочь (vollendet, zu мочь): Futur, er/sie-Form – …
 function sbPfZeile(e) {
@@ -1394,7 +1411,7 @@ function sbPfZeile(e) {
     else if (['когда', 'если'].includes(e.kAnf)) grund = e.kAnf + ' + vollendetes Futur: die Handlung ist dann abgeschlossen';
     else grund = 'vollendete Verben haben keine Gegenwart – die Präsens-Endungen bedeuten Zukunft (einmalig, mit Ergebnis)';
   } else if (z === 'Vergangenheit') {
-    grund = e.chtoby ? 'чтобы + Vergangenheit: das gewünschte Ergebnis' : 'abgeschlossene, einmalige Handlung mit Ergebnis';
+    grund = e.chtoby ? sbChtobyGrund(e) + '; vollendet: ein einmaliges Ergebnis ist gewünscht' : 'abgeschlossene, einmalige Handlung mit Ergebnis';
   } else grund = 'Bitte um eine einmalige Handlung (ein Verbot steht dagegen mit unvollendetem Verb)';
   return kopf + ', ' + form + ' – ' + grund;
 }
@@ -1407,7 +1424,10 @@ function sbErklaerung(tokens) {
     if (e.art === 'v') {
       if (normalizeToken(e.form) === e.x.lemma) return;
       zeilen.push('<b lang="ru">' + htmlEsc(e.form) + '</b> ← ' + htmlEsc(e.x.lemma) + ': ' + (e.x.zeit === 'Vergangenheit' ? 'Vergangenheit, ' + (e.x.person === 'они' ? 'Plural' : SB_PERSON_DE[e.x.person] || e.x.person) : e.x.zeit + ', ' + (SB_PERSON_DE[e.x.person] || e.x.person))
-        + (e.nach ? (e.nach.startsWith('(') ? ' – unpersönlich' : ' – richtet sich nach ' + htmlEsc(e.nach)) : ''));
+        + (e.nach ? (e.nach.startsWith('(') ? ' – unpersönlich' : ' – richtet sich nach ' + htmlEsc(e.nach)) : '')
+        + (e.chtoby && e.x.zeit === 'Vergangenheit' ? ' – ' + sbChtobyGrund(e) : ''));
+    } else if (e.art === 'ves') {
+      zeilen.push('<b lang="ru">' + htmlEsc(e.form) + '</b> ← весь: Nominativ Plural – „alle“' + (e.vor ? ' (wie ' + htmlEsc(e.vor) + ')' : ', allein stehend als Subjekt'));
     } else if (e.art === 'kurz') {
       // нужен ← нужный: Kurzform männlich – richtet sich nach дом (Nominativ); нужно + Infinitiv: unpersönlich
       zeilen.push('<b lang="ru">' + htmlEsc(e.form) + '</b> ← нужный: Kurzform ' + e.gen + (e.nach ? ' – richtet sich nach ' + htmlEsc(e.nach) + ' (die Sache steht im Nominativ)'
