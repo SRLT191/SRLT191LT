@@ -21,7 +21,7 @@ const { chromium } = require('playwright');
       if (schlecht(t.answer) || !t.answer.includes(SB_BUDU[subj.key] + ' ' + i.verb + ' ') || t.promptDe !== i.deFut || !/ (werde|wirst|wird|werden|werdet) /.test(t.promptDe) || !/Zukunft|буду/.test(t.hint)) out.fehler.push('Zukunft ' + i.verb + ': ' + t.answer + ' / ' + t.promptDe);
       if (i.verb === 'читать' && i.noun === 'книга') out.bsp.zukunft = t.answer + ' – ' + t.promptDe; });
     // Plural
-    const neg = SB_ITEMS.filter(i => i.type === 'negation');
+    const neg = SB_ITEMS.filter(i => i.type === 'negation' && i.noun);   // Besitz-Vorlagen; feste нет-Sätze (23.12. mit Plural) bauen anders
     out.plOk = neg.filter(sbPluralOk).length; out.plNein = neg.filter(i => i.noun && !sbPluralOk(i)).map(i => i.noun).join(',');
     wgState.sbNumber = 'pl';
     ['present', 'past', 'future'].forEach(z => { wgState.tense = z;

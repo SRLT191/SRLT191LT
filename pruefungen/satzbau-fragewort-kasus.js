@@ -24,7 +24,8 @@ const { chromium } = require('playwright');
   ok('чем am Satzanfang: Instrumental', /Чем ← что: Instrumental/.test(s['Чем ты занимаешься']), s['Чем ты занимаешься']);
   ok('чем als „als“: keine Fragewort-Erklärung', !/чем ←/.test(s['Он старше, чем я']), s['Он старше, чем я']);
   ok('о ком: Präpositiv nach о', /ком ← кто: Präpositiv – nach о/.test(s['О ком ты думаешь']), s['О ком ты думаешь']);
-  ok('Plural: не/нет/ни-Wörter „kein Plural“, у … нет nicht', r.pl.filter(x => /kein Plural/.test(x)).length === 3 && !/kein Plural/.test(r.pl[3]), r.pl);
+  // 23.12.: нет + Genitiv hat jetzt Pluralsätze
+  ok('Plural: не + Verb und ни-Wörter „kein Plural“, нет + Genitiv und у … нет nicht', r.pl.filter(x => /kein Plural/.test(x)).length === 2 && !/kein Plural/.test(r.pl[1]) && !/kein Plural/.test(r.pl[3]), r.pl);
   ok('Beide: kein Hinweis', r.beide.every(x => !/kein Plural/.test(x)), r.beide);
   ok('keine JS-Fehler', !errs.length, errs);
   R.forEach(x => console.log(x.join(' '))); const f = R.filter(x => x[0] === 'XX ').length;

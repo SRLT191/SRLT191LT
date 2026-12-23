@@ -106,6 +106,8 @@ function sbUnterart(type, i) {
       return parts.some(x => /^ни(кто|что|чего|когда|где|куда|какой)$/.test(x)) ? 'ni' : 'ne';
     case 'question':
       if (/^(Как тебя зовут|Сколько времени|Как дела|Что случилось|Сколько тебе лет|Как пройти к вокзалу)$/.test(ru)) return 'fest';
+      // Präposition + gebeugtes Fragewort als ein Baustein (о чём, с кем, о ком, у кого, с чем – 23.12.)
+      if (/^(о|об|с|у|к|за|про|без|для) (ком|кем|кого|кому|чём|чем|чего|чему)$/.test(parts[0])) return 'fall';
       if (!SB_FRAGEWOERTER.has(parts[0])) return 'janein';
       // gebeugtes Fragewort: кто → кому/кого, что → чем
       return parts[0] === 'о чём' || parts[0] === 'с кем' || ((parts[0] === 'кто' || parts[0] === 'что') && erstes !== parts[0]) ? 'fall' : 'w';

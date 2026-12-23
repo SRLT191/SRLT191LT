@@ -51,8 +51,8 @@ const NEU = [
       if (norm(a.answer) !== norm(r1)) out.loesung.push(r1 + ' | ' + a.answer);
       if (t === 'dative') ['past', 'future'].forEach(z => { wgState.tense = z; const b = (WG_BUILDERS[t] || WG_BUILDERS.fixed)(i); if (!b || norm(b.answer) === norm(r1)) out.zeiten.push(r1 + ':' + z); });
     }
-    const pl = SB_ITEMS.find(x => x.ruPl === 'Они хотят жить в больших городах');
-    out.plural = !!pl && pl.dePl === 'Sie wollen in großen Städten wohnen.';
+    const pl = SB_ITEMS.find(x => (typeof x.ruPl === 'object' ? x.ruPl.present : x.ruPl) === 'Они хотят жить в больших городах');   // 23.12.: mit Vergangenheit
+    out.plural = !!pl && (pl.dePl.present || pl.dePl) === 'Sie wollen in großen Städten wohnen.';
     out.anzahl = SB_ITEMS.length;
     out.typen = ['rede', 'nebensatz', 'question', 'dative', 'modal'].map(t => SB_ITEMS.filter(x => x.type === t).length).join();
     return out;
@@ -64,7 +64,7 @@ const NEU = [
   ok('Dativ-Sätze mit Vergangenheit und Zukunft', !r.zeiten.length, r.zeiten);
   ok('Pluralform „в больших городах“', r.plural);
   // 22.12.: „Ты был в Москве“ ist jetzt die Vergangenheit von „Ты в Москве“; Frage +2 Ja/Nein-Sätze
-  ok('mindestens 289 Sätze (später kommen weitere dazu); Rede 14, Nebensatz 35, Frage 31, Dativ 26, Modal 23', r.anzahl >= 289 && r.typen === '14,35,31,26,23', [r.anzahl, r.typen]);
+  ok('mindestens 289 Sätze (später kommen weitere dazu); Rede 20, Nebensatz 35, Frage 35, Dativ 27, Modal 24 (23.12.: +12)', r.anzahl >= 289 && r.typen === '20,35,35,27,24', [r.anzahl, r.typen]);
   ok('keine JS-Fehler', !fehlerJs.length, fehlerJs);
   console.log(n - fehler + ' von ' + n + ' bestanden');
   await browser.close();
