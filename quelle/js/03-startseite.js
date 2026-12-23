@@ -1415,6 +1415,7 @@ function openWordDetail(w) {
   document.getElementById('wd-cat').textContent = cat + (block ? ' · ' + block : '');
   const wl = wordLevel(w);
   document.getElementById('wd-level').textContent = wl ? wl + ' (Richtwert)' : 'keine Angabe';
+  wdRektion(w);
   const s = scores[getKey(w)];
   const le = lifeVocabEntry(w);
   document.getElementById('wd-srs').textContent = (scoresDir === 'de-ru' ? 'DE → RU: ' : 'RU → DE: ') + (!s ? 'noch nicht abgefragt'
@@ -1442,6 +1443,29 @@ function openWordDetail(w) {
     document.getElementById('wd-grammar-hint').textContent = names[hit.tool] || 'Alle Formen dieses Wortes';
   }
   document.getElementById('overlay-worddetail').classList.add('open');
+}
+// Rektion (23.12.2026): geforderter Fall aus RK_VERBS, je Eintrag Fall mit Fragewort, Beispiel und deutscher Entsprechung;
+// bei zusammengefassten Karten (говорить / сказать) für jede Hälfte, die Rektionsdaten hat
+function wdRektionEintraege(w) {
+  const teile = w.ru.split(' / ').map(t => t.trim());
+  return RK_VERBS.filter(x => teile.includes(x.v));
+}
+function wdRektion(w) {
+  const row = document.getElementById('wd-rektion-row'), el = document.getElementById('wd-rektion'); if (!row || !el) return;
+  const e = wdRektionEintraege(w);
+  row.style.display = e.length ? '' : 'none';
+  el.innerHTML = e.map(x => { const o = rkOpt(x.r), bsp = rektionExample(x);
+    return '<span class="wd-rk"><b lang="ru">' + (e.some(y => y.v !== x.v) ? htmlEsc(x.v) + ' ' : '') + (o.prep ? o.prep + ' + ' : '') + htmlEsc(o.kasus) + '</b>'
+      + ' <span lang="ru">' + htmlEsc(RKL_FRAGE[x.r] || '') + '</span>'
+      + (bsp ? ' · <span lang="ru">' + htmlEsc(bsp) + '</span>' : '')
+      + ' · ' + htmlEsc(x.dt.split(' – ')[0]) + (rkAnders(x) ? ' <span class="wd-rk-anders" title="Rektion anders als im Deutschen">≠</span>' : '') + '</span>'; }).join('');
+}
+function wdOpenRektion() {
+  if (!wdWord) return;
+  const v = (wdRektionEintraege(wdWord)[0] || {}).v || '';
+  closeOverlay('overlay-worddetail');
+  const such = document.getElementById('rektion-list-search'); if (such) such.value = v;
+  openRektionList();
 }
 function wdSpeak() { if (wdWord) speak(wdWord.ru); }
 function wdToggleBookmark() {
