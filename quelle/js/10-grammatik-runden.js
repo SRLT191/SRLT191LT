@@ -31,6 +31,8 @@ function gtRundeQuelle(g) {
 // cfg.anzahl (optional): baut bei „alle“ die Aufgabenliste der Runde und liefert ihre Länge; ohne anzahl läuft „alle“ offen
 const GT_RUNDEN = {};      // Kennung → { rs, restart, panel, q, score, zeile, zuletzt, anzahl }
 function gtRundeRegistrieren(id, cfg) { GT_RUNDEN[id] = Object.assign(GT_RUNDEN[id] || { rs: { n: 0, richtig: 0, fehler: [], zwang: [], len: GT_RUNDE, ende: true } }, cfg); return GT_RUNDEN[id]; }
+// offene Aufgaben einer Id-Liste (für cfg.anzahl bei Rundengröße „alle“, 24.12.); ist alles gelernt: alle
+function gtOffenAnzahl(key, ids) { const m = loadGrammarSrs()[key] || {}; return ids.filter(id => !srsDone(m[id])).length || ids.length; }
 function gtRundeLaenge(R) { return roundSize || (R.anzahl ? R.anzahl() || Infinity : Infinity); }
 // am Anfang jeder restart-Funktion: beendete Runde zurücksetzen, ggf. die nächste Wiederholungsaufgabe liefern
 function gtRundeZwang(id) {

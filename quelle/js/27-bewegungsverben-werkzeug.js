@@ -199,7 +199,7 @@ const MOTION_DRILL = {
   srs: () => 'motion:' + motionState.dir, id: t => t.pair,
   restart: () => restartMotionPair(), weiter: 'das nächste Paar',
   extra: (t, ok) => { const x = ok === false ? motionPairTipp(document.getElementById('motion-pair-input').value, t) : ''; return x ? '<span class="case-tipp">' + htmlEsc(x) + '</span>' : ''; },
-  runde: gtRundeRegistrieren('motion-pair', { restart: () => restartMotionPair(), panel: 'motion-pair-view', q: 'motion-pair-q', score: 'motion-pair-score',
+  runde: gtRundeRegistrieren('motion-pair', { anzahl: () => gtOffenAnzahl('motion:' + motionState.dir, motionPairKeys()), restart: () => restartMotionPair(), panel: 'motion-pair-view', q: 'motion-pair-q', score: 'motion-pair-score',
     zeile: t => gtRundeZeile('<span lang="ru">' + htmlEsc(t.given) + '</span>', t.answer) }) && 'motion-pair',
   after: () => showMotionPairNote(),
 };

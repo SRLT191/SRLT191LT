@@ -931,7 +931,7 @@ const ASPECT_DRILL = {
   srs: () => 'aspect:' + aspectState.dir, id: t => t.ipf,
   restart: () => restartAspect(), weiter: 'das nächste Paar',
   extra: (t, ok) => { const x = ok === false ? aspectTipp(document.getElementById('aspect-input').value, t) : ''; return x ? '<span class="case-tipp">' + htmlEsc(x) + '</span>' : ''; },
-  runde: gtRundeRegistrieren('aspect', { restart: () => restartAspect(), panel: 'aspect-practice', q: 'aspect-q', score: 'aspect-score',
+  runde: gtRundeRegistrieren('aspect', { anzahl: () => gtOffenAnzahl('aspect:' + aspectState.dir, Object.keys(aspectPairs())), restart: () => restartAspect(), panel: 'aspect-practice', q: 'aspect-q', score: 'aspect-score',
     zeile: t => gtRundeZeile('<span lang="ru">' + htmlEsc(t.given) + '</span>', t.answer) }) && 'aspect',
   after: t => {
     // Bildungsart (8.11.) und erläuternde Notiz – erst nach der Antwort
