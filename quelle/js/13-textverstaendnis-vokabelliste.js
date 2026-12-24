@@ -517,7 +517,7 @@ function syncGtToggles() {
     'cf-hint-toggle': () => caseFormState.hintVisible, 'ca-hint-toggle': () => caseAdjState.hintVisible,
     'pronform-hint-toggle': () => pronFormState.hintVisible, 'motion-hint-toggle': () => motionState.hintVisible, 'ni-hint-toggle': () => niState.hintVisible, 'datum-hint-toggle': () => duState.hintVisible, 'sb-art-toggle': () => wgState.sbArtZeigen !== false, 'transform-hint-toggle': () => transformState.hintVisible,
     'wg-hint-toggle': () => wgState.hintVisible, 'adjform-hint-toggle': () => adjFormState.hintVisible, 'rektion-hint-toggle': () => rektionState.hintVisible,
-    'rektion-anders-toggle': () => rektionState.nurAnders, 'rektion-pron-toggle': () => rektionState.pron,
+    'rektion-anders-toggle': () => rektionState.nurAnders, 'rektion-fest-toggle': () => rektionState.mitFest, 'rektion-pron-toggle': () => rektionState.pron,
   };
   Object.keys(st).forEach(id => { const b = document.getElementById(id); if (b) setGtToggle(b, st[id]()); });
 }

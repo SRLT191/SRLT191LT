@@ -7,6 +7,7 @@ const { chromium } = require('playwright');
   const ok = (n, c, i) => R.push([c ? 'OK ' : 'XX ', n, i || '']);
   const p = await b.newPage({ viewport: { width: 1400, height: 900 } }); p.on('pageerror', e => errs.push(e.message));
   await p.goto('file://' + APP_PATH); await p.waitForTimeout(400);
+  await p.waitForTimeout(300); await p.evaluate(() => { rektionState.mitFest = true; });   // 24.12.: Verben mit festem Fall hier mit dabei
   const r = await p.evaluate(() => {
     const out = {}; const gesprochen = []; window.speak = t => gesprochen.push(t);
     out.n = [RK_VERBS.length, new Set(RK_VERBS.map(rkVerbId)).size, RK_OPTIONS.length, RK_SAETZE.length, rektionItems('satz').length];
@@ -61,7 +62,8 @@ const { chromium } = require('playwright');
     out.info = /Im Satz/.test(info) && /скучать по/.test(info) && /nur mit Personen/.test(info) && /nur per Klick/.test(info);
     return out;
   });
-  ok('82 Verben mit eindeutiger Kennung, 18 Antworten, 82 Sätze (jedes Verb hat einen; 20.12.: +6)', r.n.join() === '82,82,18,82,82' && r.ohneSatz === 0 && r.optOk, r.n.join());
+  // 24.12.: +45 Verben ohne Satz (Sätze erst nach Bestätigung)
+  ok('127 Verben mit eindeutiger Kennung, 18 Antworten, 82 Sätze (45 neue Verben noch ohne Satz)', r.n.join() === '127,127,18,82,82' && r.ohneSatz === 45 && r.optOk, r.n.join() + ' ohne Satz ' + r.ohneSatz);
   ok('24 neue Verben mit bestätigter Rektion, alle im Wortschatz', r.fehlt.length === 0 && r.nichtImWortschatz.length === 0, JSON.stringify([r.fehlt, r.nichtImWortschatz]));
   ok('Formen: влюбляться во врача, ждать маму, требовать ответа, скучать по дому, извиняться перед соседом, знакомиться с сестрой, делиться яблоком, учиться языку, сомневаться в друге',
     r.formen.join() === 'влюбляться во врача,ждать маму,требовать ответа,скучать по дому,извиняться перед соседом,знакомиться с сестрой,делиться яблоком,учиться языку,сомневаться в друге', r.formen.join(' | '));
@@ -84,6 +86,7 @@ const { chromium } = require('playwright');
   ok('Modus bleibt nach dem Neuladen', await p.evaluate(() => { setAppView('grammar'); openRektion(); return rektionState.mode === 'satz' && !!rektionState.current.satz; }));
   const ctx = await b.newContext({ viewport: { width: 360, height: 800 }, isMobile: true, hasTouch: true }); const m = await ctx.newPage(); m.on('pageerror', e => errs.push(e.message));
   await m.goto('file://' + APP_PATH); await m.waitForTimeout(400);
+  await m.waitForTimeout(300); await m.evaluate(() => { rektionState.mitFest = true; });   // 24.12.: Verben mit festem Fall hier mit dabei
   const h = await m.evaluate(() => { setAppView('grammar'); openRektion(); setRektionMode('satz'); startRektionRound([rektionItems('satz').find(t => t.id === 's:поздравлять')]);
     const a = document.documentElement.scrollWidth - innerWidth; setRektionMode('choose'); startRektionRound([rektionItems('choose').find(t => t.verb.v === 'скучать')]); rkArt('praep');
     return [a, document.documentElement.scrollWidth - innerWidth, document.querySelector('.gt-modes .tense-switcher').scrollWidth <= document.querySelector('#overlay-rektion .overlay-body').clientWidth + 1]; });

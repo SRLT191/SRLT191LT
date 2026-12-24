@@ -197,6 +197,7 @@ const TOOL_SETTINGS = [
   ['rkMode', ...tsProp(() => rektionState, 'mode'), tsOneOf('choose', 'form', 'satz', 'list')],
   ['rkHintVisible', ...tsProp(() => rektionState, 'hintVisible'), TS_BOOL],
   ['rkNurAnders', ...tsProp(() => rektionState, 'nurAnders'), TS_BOOL],
+  ['rkMitFest', ...tsProp(() => rektionState, 'mitFest'), TS_BOOL],
   ['rkKasus', ...tsProp(() => rektionState, 'kasus'), tsMulti('Dat', 'Gen', 'Instr', 'Akk', 'praep', 'oPraep', 'naAkk', 'naPraep', 'vAkk', 'nadInstr', 'otGen', 'kDat', 'vPraep', 'zaAkk', 'izGen', 'sInstr', 'poDat', 'peredInstr', 'zaInstr')],
   ['rkPron', ...tsProp(() => rektionState, 'pron'), TS_BOOL],
   ['gdScope', ...tsProp(() => genderState, 'scope'), tsMulti('easy', 'soft', 'exc', 'pl')],
