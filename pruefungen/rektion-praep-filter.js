@@ -7,6 +7,7 @@ const { chromium } = require('playwright');
   const ok = (n, c, i) => R.push([c ? 'OK ' : 'XX ', n, i || '']);
   const p = await b.newPage({ viewport: { width: 1300, height: 900 } }); p.on('pageerror', e => errs.push(e.message));
   await p.goto('file://' + APP_PATH); await p.waitForTimeout(400);
+  await p.waitForTimeout(300); await p.evaluate(() => { rektionState.mitFest = true; });   // 24.12.: Verben mit festem Fall hier mit dabei
   const zustand = () => p.evaluate(() => ({ kasus: rektionState.kasus, offen: !document.getElementById('rektion-praep-feld').hidden,
     // Fälle der Auswahl (Pool), nicht der Runde: eine Runde hat 15 von z. B. 72 Aufgaben, seltene Fälle (kDat: 6) fehlen darin
     // je nach Startwert (Issue #298, Startwert 214952); die Runde muss nur ganz aus der Auswahl stammen

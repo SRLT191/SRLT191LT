@@ -14,6 +14,7 @@ const rektionState = {
   queue: [], index: 0, rCorrect: 0, fehler: [], bewertet: -1,   // Runde (8.11.)
   hintVisible: true,
   nurAnders: false, kasus: 'all', pron: true,   // Filter und Pronomen-Aufgaben (14.11.)
+  mitFest: false,      // 24.12.: Verben mit Präposition, die nur einen Fall hat (к, от, из, над, перед, по, о), erst auf Wunsch
   current: null,
   done: 0,
   correct: 0,
@@ -160,6 +161,7 @@ function applyRektionHint() {
   const st = rektionState, form = st.mode === 'form', tippen = st.mode !== 'choose';
   setGtToggle(document.getElementById('rektion-hint-toggle'), st.hintVisible);
   setGtToggle(document.getElementById('rektion-anders-toggle'), st.nurAnders);
+  setGtToggle(document.getElementById('rektion-fest-toggle'), st.mitFest);
   setGtToggle(document.getElementById('rektion-pron-toggle'), st.pron);
   markCaseSwitcher(document.getElementById('rektion-kasus-switcher'), st.kasus);
   rkPraepAnzeige();
@@ -206,9 +208,16 @@ function rkPraepAnzeige() {
     + RK_PRAEP_K.map(k => '<button class="mode-btn' + (l.includes(k) ? ' active' : '') + '" type="button" lang="ru" data-v="' + k + '" onclick="rektionKasusKlick(\'' + k + '\')">' + rkOpt(k).label + '</button>').join('');
 }
 // Filter der Einstellungen; passt nichts, gilt alles
+// Präposition mit nur einem Fall (24.12., nach PREP_CASES): der Fall folgt aus der Präposition – das übt das Präpositionen-Werkzeug
+function rkPraepFest(r) {
+  const o = rkOpt(r); if (!o || !o.prep) return false;
+  return new Set(PREP_CASES.filter(x => x.prep === o.prep).map(x => x.kasus)).size === 1;
+}
+function toggleRektionMitFest() { rektionState.mitFest = !rektionState.mitFest; saveToolSettings(); restartRektion(); }
 function rkPasst(x) {
   const st = rektionState;
   if (st.nurAnders && !rkAnders(x)) return false;
+  if (!st.mitFest && rkPraepFest(x.r)) return false;
   return st.kasus === 'all' || rkKasusListe().includes(x.r);
 }
 function rektionPool(mode) { const alle = rektionItems(mode), p = alle.filter(t => rkPasst(t.verb)); return p.length ? p : alle; }

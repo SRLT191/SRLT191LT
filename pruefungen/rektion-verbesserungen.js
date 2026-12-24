@@ -8,6 +8,7 @@ const { chromium } = require('playwright');
   const ok = (n, c, i) => R.push([c ? 'OK ' : 'XX ', n, i || '']);
   const p = await b.newPage({ viewport: { width: 1400, height: 900 } }); p.on('pageerror', e => errs.push(e.message));
   await p.goto('file://' + APP_PATH); await p.waitForTimeout(400);
+  await p.waitForTimeout(300); await p.evaluate(() => { rektionState.mitFest = true; });   // 24.12.: Verben mit festem Fall hier mit dabei
   const r = await p.evaluate(() => {
     const out = {}, ov = document.getElementById('overlay-rektionlist'), E = (c, w) => ({ correct: c, wrong: w, box: c ? 1 : 0, lastSeen: 1 });
     const gesprochen = []; window.speak = t => gesprochen.push(t);
@@ -25,7 +26,7 @@ const { chromium } = require('playwright');
     ov.querySelector('.overlay-body').scrollTop = 0; rkListSprung('kDat');
     out.gesprungen = ov.querySelector('.overlay-body').scrollTop > 200;
     const such = document.getElementById('rektion-list-search'), suche = q => { such.value = q; such.dispatchEvent(new Event('input')); return [...ov.querySelectorAll('.rkl-row .rkl-v')].map(x => x.firstChild.textContent).join(','); };
-    out.suche = [suche('lachen'), suche('помочь'), suche('ещ'), suche('zzz') + '|' + (ov.querySelector('.rkl-leer') || {}).textContent]; suche('');
+    out.suche = [suche('lachen'), suche('помочь'), suche('обещ'), suche('zzz') + '|' + (ov.querySelector('.rkl-leer') || {}).textContent]; suche('');
     // 3 nur offene
     toggleRektionListOffen(); out.offen = [ov.querySelectorAll('.rkl-row').length, RK_VERBS.length, !!zeile('помогать'), !!zeile('звонить'), document.getElementById('rektion-list-offen').getAttribute('aria-pressed')]; toggleRektionListOffen();
     // 4 Beispiel liest vor (ohne die Zeile aufzuklappen)
@@ -60,7 +61,7 @@ const { chromium } = require('playwright');
     out.sichtbar = ['rektion-hint-toggle', 'rektion-pron-toggle', 'rektion-anders-toggle'].map(id => document.getElementById(id).style.display !== 'none');
     setRektionMode('form'); out.fForm = [rektionState.queue.length > 5, rektionState.queue.every(t => rkOpt(t.verb.r).prep && rkAnders(t.verb))];
     out.sichtbarForm = ['rektion-hint-toggle', 'rektion-pron-toggle'].map(id => document.getElementById(id).style.display !== 'none');
-    setRektionKasus('all'); toggleRektionAnders(); out.sumStd = document.querySelector('#rektion-settings .gt-settings-sum').textContent;
+    setRektionKasus('all'); toggleRektionAnders(); toggleRektionMitFest(); out.sumStd = document.querySelector('#rektion-settings .gt-settings-sum').textContent; toggleRektionMitFest();
     // 12 Verwechslungspaare
     setRektionMode('choose');
     const W = v => rektionItems('choose').find(t => rkVerbId(t.verb) === v);
@@ -91,19 +92,19 @@ const { chromium } = require('playwright');
     return out;
   });
   ok('Liste: Stand je Verb als Punkt (sicher 3, halb 2, geübt 1, neu 0; ohne Formaufgaben reicht „Fall wählen“; Pronomen-Aufgabe zählt zur Einheit)', r.stand === '321032' && r.titel === 'geübt, noch nicht richtig', r.stand + ' ' + r.titel);
-  ok('Liste: „x von y sicher“ je Abschnitt', r.kopf.join('|') === 'Dativ: 1 von 20 sicher|из + Genitiv: 1 von 1 sicher', r.kopf.join('|'));
+  ok('Liste: „x von y sicher“ je Abschnitt', r.kopf.join('|') === 'Dativ: 1 von 30 sicher|из + Genitiv: 1 von 1 sicher', r.kopf.join('|'));
   ok('Liste: Sprungmarken je Fall (18, 20.12.: за + Instr.) springen zum Abschnitt', r.sprung === 18 && r.gesprungen, JSON.stringify([r.sprung, r.gesprungen]));
   ok('Liste: Suche nach Übersetzung, Aspektpartner, ё = е; ohne Treffer ein Hinweis', r.suche[0] === 'смеяться' && r.suche[1] === 'помогать' && /^[^,]*$/.test(r.suche[2]) && r.suche[2] !== '' && /^\|Keine Verben/.test(r.suche[3]), JSON.stringify(r.suche));
   ok('Liste: „nur offene“ blendet sichere Verben aus', r.offen[0] === r.offen[1] - 2 && !r.offen[2] && r.offen[3] && r.offen[4] === 'true', JSON.stringify(r.offen));
   ok('Liste: Beispiel antippen liest es vor', r.vorlesen[0] === r.vorlesen[1] && r.vorlesen[2] === 'BUTTON' && !r.vorlesen[3], JSON.stringify(r.vorlesen));
-  ok('Liste: Sortierung А–Я (eine Liste mit Fall-Marke, ohne Überschriften und Sprungmarken)', r.abc[0] === 82 && r.abc[2] && r.abc[3] === 82 && r.abc[4] === 0 && r.abc[5] === 0, JSON.stringify(r.abc));
+  ok('Liste: Sortierung А–Я (eine Liste mit Fall-Marke, ohne Überschriften und Sprungmarken)', r.abc[0] === 127 && r.abc[2] && r.abc[3] === 127 && r.abc[4] === 0 && r.abc[5] === 0, JSON.stringify(r.abc));
   ok('Liste: „Schwierige zuerst“ nach Fehlern', r.schwer === 'мешать,звонить|schwer', r.schwer);
   ok('Liste: vollendeter Partner, soweit im Wortschatz', r.pf[0] === ' / помочь' && !r.pf[1] && r.pf[2] >= 20, JSON.stringify(r.pf));
   ok('Werkzeug: Übersetzung vor der Antwort ohne verräterische Klammer', r.frage.join('|') === 'lachen|glauben (Person)|spielen (ein Spiel)|antworten (Frage, Brief)|arbeiten (Beruf)|sich ärgern, böse sein|heiraten (vom Mann gesagt)' && r.klammer.length === 0 && /lachen/.test(r.frageDom) && !/über/.test(r.frageDom), JSON.stringify([r.frage, r.klammer, r.frageDom]));
   ok('Werkzeug: Rückmeldung in drei Zeilen (Regel mit voller Übersetzung, „≠ Deutsch“, Beispiel als Knopf, liest vor)', r.fb[0] === 3 && /смеяться \+ над \+ Instrumental · lachen \(über\)/.test(r.fb[1]) && r.fb[2] && r.fb[3] === 'BUTTON' && /^смеяться над /.test(r.fbVorlesen), JSON.stringify([r.fb, r.fbVorlesen]));
   ok('Werkzeug: gleiche Rektion ohne Vergleichszeile (Regel und Beispiel bleiben)', !r.fbGleich[0] && r.fbGleich[1] === 2, JSON.stringify(r.fbGleich));
   ok('Werkzeug: Vergleich kurz wie in der Liste; Hinweis bei нравиться bleibt', r.fbKurz.join('|') === '≠dt. warten auf + Akk.|das, was gefällt, ist Subjekt', JSON.stringify(r.fbKurz));
-  ok('Einstellungen: Fall-Filter und „nur ≠ Deutsch“ wirken in beiden Modi', r.fInstr[0] === 10 && r.fInstr[1] && r.fPraep[0] && r.fPraep[1] && r.fForm[0] && r.fForm[1], JSON.stringify([r.fInstr, r.fPraep, r.fForm]));
+  ok('Einstellungen: Fall-Filter und „nur ≠ Deutsch“ wirken in beiden Modi', r.fInstr[0] === 14 && r.fInstr[1] && r.fPraep[0] && r.fPraep[1] && r.fForm[0] && r.fForm[1], JSON.stringify([r.fInstr, r.fPraep, r.fForm]));
   ok('Einstellungen: Kurzfassung nennt Abweichungen, sonst „Standard“; Hilfe und Pronomen nur bei „Form bilden“', /mit Präp\./.test(r.sum) && /nur ≠ Deutsch/.test(r.sum) && r.sumStd === 'Standard' && r.sichtbar.join() === 'false,false,true' && r.sichtbarForm.join() === 'true,true', JSON.stringify([r.sum, r.sumStd, r.sichtbar, r.sichtbarForm]));
   ok('Verwechslungspaar: nach Fehler rückt das Gegenstück direkt nach, mit Hinweis', r.paar1[0] === 'играть:в,играть:на,помогать,думать' && r.paar1[1] && /Gegenstück zu играть/.test(r.paar1[2]), JSON.stringify(r.paar1));
   ok('Verwechslungspaar: keine Kette, nichts beim Überspringen, fehlendes Gegenstück kommt neu dazu', r.paarKette === 4 && r.skip === 'играть:в,играть:на,помогать,думать' && r.paarNeu === 'играть:в,играть:на,помогать,думать,мечтать', JSON.stringify([r.paarKette, r.skip, r.paarNeu]));

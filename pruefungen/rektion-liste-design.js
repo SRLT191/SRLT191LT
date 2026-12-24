@@ -3,11 +3,13 @@ const APP_PATH = require('path').resolve(__dirname, '..', 'index.html');
 // zwei Spalten, Vergleich nur als deutsche Wendung und nur bei ≠, „≠“ als oranger Rand, Endung im Beispiel hervorgehoben,
 // Fragewörter im Abschnittskopf, Sprungleiste bricht um und zählt, Legende für die Punkte; Handy und dunkle Ansicht
 const { chromium } = require('playwright');
+const RK_N = 127;   // 24.12.: +45 Verben
 (async () => {
   const b = await chromium.launch(); const R = []; const errs = [];
   const ok = (n, c, i) => R.push([c ? 'OK ' : 'XX ', n, i || '']);
   const p = await b.newPage({ viewport: { width: 1300, height: 900 } }); p.on('pageerror', e => errs.push(e.message));
   await p.goto('file://' + APP_PATH); await p.waitForTimeout(400);
+  await p.waitForTimeout(300); await p.evaluate(() => { rektionState.mitFest = true; });   // 24.12.: Verben mit festem Fall hier mit dabei
   const r = await p.evaluate(() => {
     const out = {}; setAppView('grammar'); openRektion(); openRektionList();
     const ov = document.getElementById('overlay-rektionlist');
@@ -39,7 +41,7 @@ const { chromium } = require('playwright');
     return out;
   });
   ok('Liste: Genitiv · Dativ · Akkusativ · Instrumental, dann Präpositionen; Antworttasten unverändert', r.reihe === 'Gen,Dat,Akk,Instr,oPraep' && r.optionen === 'Akk,Gen,Dat,Instr', r.reihe + ' / ' + r.optionen);
-  ok('Sprungleiste: gleiche Reihenfolge, mit Anzahl, bricht um', /^Gen\. \d+\|Dat\. \d+\|Akk\. \d+$/.test(r.sprung) && r.sprungN === 82 && r.sprungStil === 'wrap', r.sprung + ' ' + r.sprungN + ' ' + r.sprungStil);
+  ok('Sprungleiste: gleiche Reihenfolge, mit Anzahl, bricht um', /^Gen\. \d+\|Dat\. \d+\|Akk\. \d+$/.test(r.sprung) && r.sprungN === RK_N && r.sprungStil === 'wrap', r.sprung + ' ' + r.sprungN + ' ' + r.sprungStil);
   ok('Abschnittskopf mit Fragewörtern, Titel unverändert', r.frage.join('|') === 'кому? чему?|кем? чем?|кого? что?|к кому? к чему?|в кого? во что?' && r.titel === 'Dativ', r.frage.join('|') + ' ' + r.titel);
   ok('Zeile: zwei Spalten (links Verb + Übersetzung, rechts Beispiel + Vergleich) und Punkt', /^rkl-links,rkl-rechts,rkl-st/.test(r.zwei) && r.rechts === 'ja' && r.spalten && r.hoehe <= 62, JSON.stringify([r.zwei, r.links, r.hoehe, r.spalten]));
   ok('Vergleich nur als deutsche Wendung', r.vgl.join('|') === 'dt. warten auf + Akk.|dt. jemandem danken (Dat.)|dt. denken an + Akk.' && r.kurz === 0, r.vgl.join('|') + ' ' + r.kurz);
@@ -53,6 +55,7 @@ const { chromium } = require('playwright');
   for (const dunkel of [false, true]) {
     const ctx = await b.newContext({ viewport: { width: 360, height: 800 }, isMobile: true, hasTouch: true, colorScheme: dunkel ? 'dark' : 'light' }); const m = await ctx.newPage(); m.on('pageerror', e => errs.push(e.message));
     await m.goto('file://' + APP_PATH); await m.waitForTimeout(400);
+    await m.waitForTimeout(300); await m.evaluate(() => { rektionState.mitFest = true; });   // 24.12.: Verben mit festem Fall hier mit dabei
     const h = await m.evaluate(d => { if (d) document.documentElement.setAttribute('data-theme', 'dark'); setAppView('grammar'); openRektion(); openRektionList();
       const z = [...document.querySelectorAll('#overlay-rektionlist .rkl-row')].find(x => /^звонить/.test(x.textContent)), R = s => z.querySelector(s).getBoundingClientRect();
       const farbe = s => getComputedStyle(document.querySelector(s)).color, hg = getComputedStyle(document.querySelector('#overlay-rektionlist .overlay-box')).backgroundColor;

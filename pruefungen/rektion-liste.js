@@ -7,6 +7,7 @@ const { chromium } = require('playwright');
   const ok = (n, c, i) => R.push([c ? 'OK ' : 'XX ', n, i || '']);
   const p = await b.newPage({ viewport: { width: 1400, height: 900 } }); p.on('pageerror', e => errs.push(e.message));
   await p.goto('file://' + APP_PATH); await p.waitForTimeout(400);
+  await p.waitForTimeout(300); await p.evaluate(() => { rektionState.mitFest = true; });   // 24.12.: Verben mit festem Fall hier mit dabei
   const r = await p.evaluate(() => {
     const out = {};
     const neu = { 'зависеть': 'otGen', 'отказываться': 'otGen', 'готовиться': 'kDat', 'привыкать': 'kDat', 'участвовать': 'vPraep', 'болеть за': 'zaAkk', 'голосовать': 'zaAkk', 'бороться за': 'zaAkk', 'состоять': 'izGen', 'мечтать': 'oPraep', 'сердиться': 'naAkk', 'жениться': 'naPraep' };
@@ -42,15 +43,16 @@ const { chromium } = require('playwright');
   ok('Formen gebildet: зависеть от погоды, готовиться к уроку, участвовать в концерте, болеть за брата, мечтать о доме, жениться на сестре',
     r.formen.join() === 'зависеть от погоды,готовиться к уроку,участвовать в концерте,болеть за брата,мечтать о доме,жениться на сестре', r.formen.join(' | '));
   ok('Liste öffnet als eigenes Fenster, nicht im Werkzeug', r.offen && !r.imWerkzeug);
-  ok('Gruppen mit Überschrift und Anzahl, alle Verben', r.zeilen === r.n && r.gruppen.some(g => /^от \+ Genitiv 0 von 2 sicher$/.test(g)) && r.gruppen.some(g => /^за \+ Akkusativ 0 von 4 sicher$/.test(g)), JSON.stringify(r.gruppen));
-  ok('Beispiele abwechselnd (höchstens 10× „мама“ bei 76 Verben)', r.mama <= 10, String(r.mama));
+  ok('Gruppen mit Überschrift und Anzahl, alle Verben', r.zeilen === r.n && r.gruppen.some(g => /^от \+ Genitiv 0 von 6 sicher$/.test(g)) && r.gruppen.some(g => /^за \+ Akkusativ 0 von 7 sicher$/.test(g)), JSON.stringify(r.gruppen));
+  ok('Beispiele abwechselnd (höchstens 15× „мама“ bei 127 Verben, 24.12.)', r.mama <= 15, String(r.mama));
   ok('„≠ Deutsch“ bei abweichender Rektion; Schalter zeigt nur diese; Vergleich ohne „wie/anders als im Deutschen“', r.anders === r.andersSoll && r.nurAnders === r.andersSoll && r.kurz === 0, JSON.stringify([r.anders, r.andersSoll, r.nurAnders, r.kurz]));
   ok('Stand je Verb als Punkt: nur „Fall wählen“ richtig = halb (s2)', /\bs2\b/.test(r.haken), r.haken);
-  ok('„üben“: Fenster zu, Runde „Form bilden“ nur mit der Gruppe; ohne Substantive „Fall wählen“', !r.uebe.offen && r.uebe.mode === 'form' && r.uebe.alle && r.uebe.n === 6 && r.uebe2.mode === 'choose' && r.uebe2.n === 1, JSON.stringify([r.uebe, r.uebe2]));
+  ok('„üben“: Fenster zu, Runde „Form bilden“ nur mit der Gruppe; ohne Substantive „Fall wählen“', !r.uebe.offen && r.uebe.mode === 'form' && r.uebe.alle && r.uebe.n === 9 && r.uebe2.mode === 'choose' && r.uebe2.n === 1, JSON.stringify([r.uebe, r.uebe2]));
   ok('Erklärung nennt Liste, Runden, Tasten, nur Ergänzung und die neuen Präpositionen', r.info);
   ok('Fall wählen in zwei Schritten: erst 2 Arten, dann 4 Fälle bzw. 14 Präpositionen (18 Antworten)', r.tasten[0] === 2 && r.tasten[2] === 18, String(r.tasten));
   const ctx = await b.newContext({ viewport: { width: 360, height: 800 }, isMobile: true, hasTouch: true }); const m = await ctx.newPage(); m.on('pageerror', e => errs.push(e.message));
   await m.goto('file://' + APP_PATH); await m.waitForTimeout(400);
+  await m.waitForTimeout(300); await m.evaluate(() => { rektionState.mitFest = true; });   // 24.12.: Verben mit festem Fall hier mit dabei
   const h = await m.evaluate(() => { setAppView('grammar'); openRektion(); openRektionList();
     const v = document.querySelector('#overlay-rektionlist .rkl-v'), z = v.closest('.rkl-row');
     const lh = parseFloat(getComputedStyle(v).lineHeight) || 20;
