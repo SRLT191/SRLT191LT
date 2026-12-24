@@ -811,8 +811,19 @@ function wgPrepForm(prep, following) {
 
 // Erzeugt die nächste Aufgabe und zeigt sie an.
 const wgRundeId = () => wgState.tool === 'sentence' ? 'sb' : 'wg';
+// Rundengröße „alle“ (24.12.): Satzbau zählt alle Sätze der gewählten Satzarten, auch die gelernten (ohne ausgeschaltete
+// Unterarten) – die Runde zeigt „1 / x“ und endet nach x Aufgaben
+function sbRundeAnzahl() {
+  const typen = sbAuswahlAn() ? Object.keys(sbSelLesen()) : [wgState.type];
+  return typen.reduce((n, t) => {
+    const poolTyp = t === 'possession' ? 'negation' : t;
+    const pool = SB_ITEMS.filter(i => i.type === poolTyp && (t !== 'possession' || i.owner));
+    const an = pool.filter(i => sbUnterAn(t, i));
+    return n + (an.length ? an : pool).length;
+  }, 0);
+}
 ['wg', 'sb'].forEach(k => gtRundeRegistrieren(k, { restart: () => restartWordgroup(), panel: k === 'sb' ? 'overlay-sentencebuild' : 'overlay-wordgroup',
-  q: k + '-q', score: k + '-score',
+  q: k + '-q', score: k + '-score', anzahl: k === 'sb' ? sbRundeAnzahl : null,
   zeile: t => ({ satz: '<span lang="ru">' + htmlEsc(t.fullAnswer || t.answer) + '</span> – ' + String(t.promptDe || '').replace(/<[^>]+>/g, '') }) }));
 function restartWordgroup() {
   if (!wgState.pairs) wgState.pairs = buildWordgroupPairs();
@@ -2454,10 +2465,13 @@ function adjFormItems() {
   return items;
 }
 function adjFormTotal() { return adjFormItems().length; }
-function buildAdjFormTask() {
+function adjFormBasis() {
   let basis = adjFormItems().filter(x => adjFormState.scope === 'all' ? x.typ !== 'ppp' : mfHat(adjFormState.scope, x.typ));
   if (adjFormState.regOnly) { const r = basis.filter(adjFormIstRegel); if (r.length) basis = r; }
-  const pool = musterFrei(basis, 'adjform', x => x.id);
+  return basis;
+}
+function buildAdjFormTask() {
+  const pool = musterFrei(adjFormBasis(), 'adjform', x => x.id);
   const ids = pool.map(x => x.id);
   const prev = adjFormState.current ? adjFormState.current.id : null;
   const id = progressNext('adjform', ids, prev);
@@ -2555,7 +2569,7 @@ const ADJFORM_DRILL = {
   p: 'adjform', st: adjFormState, task: () => adjFormState.current,
   srs: () => 'adjform', id: t => t.id, answers: t => t.alts, restart: () => restartAdjForm(), zufall: true,
   extra: (t, ok) => { const x = ok === false ? adjFormTipp(document.getElementById('adjform-input').value, t) : ''; return x ? '<span class="case-tipp">' + htmlEsc(x) + '</span>' : ''; },
-  runde: gtRundeRegistrieren('adjform', { gruppe: x => ({ short: 'Kurzform', comp: 'Komparativ', sup: 'Superlativ' })[x.typ] || x.typ, restart: () => restartAdjForm(), panel: 'overlay-adjform', q: 'adjform-q', score: 'adjform-score',
+  runde: gtRundeRegistrieren('adjform', { anzahl: () => gtAlleAnzahl(musterFrei(adjFormBasis(), 'adjform', x => x.id).map(x => x.id)), gruppe: x => ({ short: 'Kurzform', comp: 'Komparativ', sup: 'Superlativ' })[x.typ] || x.typ, restart: () => restartAdjForm(), panel: 'overlay-adjform', q: 'adjform-q', score: 'adjform-score',
     zeile: t => t.satz ? { satz: '<span lang="ru">' + htmlEsc(t.from).replace(/_{2,}|…/, '<b>' + htmlEsc(t.answer) + '</b>') + '</span>' } : gtRundeZeile('<span lang="ru">' + htmlEsc(t.from) + '</span> → ' + t.task, t.answer) }) && 'adjform',
 };
 function checkAdjForm() { gtCheck(ADJFORM_DRILL); }
