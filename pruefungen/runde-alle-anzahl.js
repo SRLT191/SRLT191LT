@@ -1,6 +1,6 @@
 const APP_PATH = require('path').resolve(__dirname, '..', 'index.html');
 // Rundengröße „alle“ (24.12.): Satzbau, Aspekt, Adjektivformen und Bewegungsverben-Paare zeigen „1 / x · 0 richtig“
-// (x = offene Aufgaben der Auswahl, sonst alle) und enden nach x Aufgaben
+// (x = alle Aufgaben der Auswahl, auch gelernte) und enden nach x Aufgaben
 const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(); const R = []; const errs = [];
@@ -21,7 +21,7 @@ const { chromium } = require('playwright');
     return o;
   });
   ok('Satzbau „alle“: 1 / Anzahl der Fragen · 0 richtig', r.sb === '1 / ' + r.sbSoll + ' · 0 richtig' && r.len === r.sbSoll, [r.sb, r.sbSoll, r.len]);
-  ok('gelernte Sätze zählen nicht mit', !r.sbDone || r.sbN === r.sbSoll - 1, [r.sbDone, r.sbN]);
+  ok('gelernte Sätze zählen mit (Wunsch 24.12.)', r.sbDone && r.sbN === r.sbSoll, [r.sbDone, r.sbN]);
   ok('Aspekt, Adjektivformen, Bewegungsverben-Paare: Runde mit fester Länge', r.weitere.every(x => x[1]), r.weitere);
   ok('Rundengröße 10 unverändert', r.zehn === '1 / 10 · 0 richtig', r.zehn);
   ok('keine JS-Fehler', !errs.length, errs);

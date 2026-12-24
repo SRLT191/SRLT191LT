@@ -811,19 +811,16 @@ function wgPrepForm(prep, following) {
 
 // Erzeugt die nächste Aufgabe und zeigt sie an.
 const wgRundeId = () => wgState.tool === 'sentence' ? 'sb' : 'wg';
-// Rundengröße „alle“ (24.12.): Satzbau zählt die offenen Sätze der gewählten Satzarten (ohne ausgeschaltete Unterarten) –
-// die Runde zeigt „1 / x“ und endet nach x Aufgaben; ist alles gelernt, zählen alle Sätze der Auswahl
+// Rundengröße „alle“ (24.12.): Satzbau zählt alle Sätze der gewählten Satzarten, auch die gelernten (ohne ausgeschaltete
+// Unterarten) – die Runde zeigt „1 / x“ und endet nach x Aufgaben
 function sbRundeAnzahl() {
   const typen = sbAuswahlAn() ? Object.keys(sbSelLesen()) : [wgState.type];
-  const srs = loadGrammarSrs();
-  let offen = 0, alle = 0;
-  typen.forEach(t => {
-    const poolTyp = t === 'possession' ? 'negation' : t, map = srs['sb:' + t] || {};
+  return typen.reduce((n, t) => {
+    const poolTyp = t === 'possession' ? 'negation' : t;
     const pool = SB_ITEMS.filter(i => i.type === poolTyp && (t !== 'possession' || i.owner));
-    const an = pool.filter(i => sbUnterAn(t, i)), liste = an.length ? an : pool;
-    alle += liste.length; offen += liste.filter(i => !srsDone(map[sbItemId(i)])).length;
-  });
-  return offen || alle;
+    const an = pool.filter(i => sbUnterAn(t, i));
+    return n + (an.length ? an : pool).length;
+  }, 0);
 }
 ['wg', 'sb'].forEach(k => gtRundeRegistrieren(k, { restart: () => restartWordgroup(), panel: k === 'sb' ? 'overlay-sentencebuild' : 'overlay-wordgroup',
   q: k + '-q', score: k + '-score', anzahl: k === 'sb' ? sbRundeAnzahl : null,
@@ -2572,7 +2569,7 @@ const ADJFORM_DRILL = {
   p: 'adjform', st: adjFormState, task: () => adjFormState.current,
   srs: () => 'adjform', id: t => t.id, answers: t => t.alts, restart: () => restartAdjForm(), zufall: true,
   extra: (t, ok) => { const x = ok === false ? adjFormTipp(document.getElementById('adjform-input').value, t) : ''; return x ? '<span class="case-tipp">' + htmlEsc(x) + '</span>' : ''; },
-  runde: gtRundeRegistrieren('adjform', { anzahl: () => gtOffenAnzahl('adjform', musterFrei(adjFormBasis(), 'adjform', x => x.id).map(x => x.id)), gruppe: x => ({ short: 'Kurzform', comp: 'Komparativ', sup: 'Superlativ' })[x.typ] || x.typ, restart: () => restartAdjForm(), panel: 'overlay-adjform', q: 'adjform-q', score: 'adjform-score',
+  runde: gtRundeRegistrieren('adjform', { anzahl: () => gtAlleAnzahl(musterFrei(adjFormBasis(), 'adjform', x => x.id).map(x => x.id)), gruppe: x => ({ short: 'Kurzform', comp: 'Komparativ', sup: 'Superlativ' })[x.typ] || x.typ, restart: () => restartAdjForm(), panel: 'overlay-adjform', q: 'adjform-q', score: 'adjform-score',
     zeile: t => t.satz ? { satz: '<span lang="ru">' + htmlEsc(t.from).replace(/_{2,}|…/, '<b>' + htmlEsc(t.answer) + '</b>') + '</span>' } : gtRundeZeile('<span lang="ru">' + htmlEsc(t.from) + '</span> → ' + t.task, t.answer) }) && 'adjform',
 };
 function checkAdjForm() { gtCheck(ADJFORM_DRILL); }
