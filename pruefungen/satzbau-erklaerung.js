@@ -53,7 +53,7 @@ const { chromium, devices } = require('playwright');
   ok('Erklärung: Ortsform auf -у', /лесу ← лес: Präpositiv \(Ortsform auf -у\)/.test(r.e3), r.e3);
   ok('Erklärung: Akkusativ gleich Nominativ', /билет: Akkusativ \(gleich dem Nominativ\) – покупать verlangt den Akkusativ/.test(r.e4), r.e4);
   ok('Erklärung: мою nicht als Verb gelesen', !/мыть/.test(r.e5), r.e5);
-  ok('Tipps: Fall, Person, о → об; richtig = kein Tipp', /Nominativ.*nach нет steht der Genitiv: парка/.test(r.t[0][0]) && /Akkusativ: школу/.test(r.t[1][0]) && /er\/sie-Form.*встречаю/.test(r.t[2][0]) && /об statt о/.test(r.t[3][0]) && !r.t[4].length, r.t);
+  ok('Tipps: Fall, Person, о → об; richtig = kein Tipp (26.12.: „Du hast … geschrieben – richtig ist …“)', /Du hast „парк“ geschrieben \(Nominativ.*richtig ist „парка“ \(Genitiv\) – nach нет/.test(r.t[0][0]) && /richtig ist „школу“ \(Akkusativ\)/.test(r.t[1][0]) && /er\/sie-Form.*встречаю/.test(r.t[2][0]) && /об statt о/.test(r.t[3][0]) && !r.t[4].length, r.t);
   ok('Werkzeug: Tipp und Erklärung nach falscher Antwort, Erklärung nach Aufdecken', r.werkzeug.tipp && r.werkzeug.erkl && r.aufdecken, r.werkzeug);
   ok('Им am Satzanfang: они, Dativ', /Им\s*← они: Dativ/.test(r.im) && !/Instrumental/.test(r.im), r.im);
   ok('ним nach с bleibt Instrumental', /Instrumental/.test(r.imMit), r.imMit);
