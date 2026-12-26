@@ -1395,6 +1395,18 @@ function getWordSentence(w) {
   const pair = SENTENCE_PAIRS.find(p => (p.targets || []).some(t => t === w.ru || keys.includes(t)) && p.ru && !p.ru.includes('%rand%'));
   return pair ? { ru: pair.ru, de: pair.de } : null;
 }
+// Geschlecht eines Substantivs für die Wortdetails: nur in Substantivkategorien, bei Paar-Karten („человек / люди“)
+// nach dem ersten Wort. Bei Ausdrücken aus mehreren Wörtern zählt das Hauptwort = das erste Wort, das kein Adjektiv ist
+// (время года → время, лунный свет → свет). Was genderOf() nicht sicher kennt (zwei Geschlechter, Mehrzahlformen), bleibt leer.
+function wdGender(w) {
+  if (!SUBSTANTIVE_THEMEN.includes(getWordCategory(w))) return '';
+  const ru = w.ru.split(' / ')[0];
+  if (GENDER_EXCLUDE.has(ru)) return '';
+  const woerter = ru.split(' ');
+  const haupt = woerter.find(x => !/(ый|ий|ой|ая|яя|ое|ее|ые|ие)$/.test(x)) || woerter[woerter.length - 1];
+  const r = genderOf(haupt);
+  return r ? GENDER_NAME[r.g] : '';
+}
 function openWordDetail(w) {
   if (!w) return;
   wdWord = w;
@@ -1402,6 +1414,13 @@ function openWordDetail(w) {
   const trS = trFor(w, 'speech'), trL = trFor(w, 'letters');
   document.getElementById('wd-tr').textContent = '[ ' + trS + ' ]' + (trL !== trS ? '  ·  Buchstaben: [ ' + trL + ' ]' : '');
   document.getElementById('wd-de').textContent = w.de.join(', ');
+  const wdG = wdGender(w);
+  if (wdG) {   // Geschlecht bei Substantiven (Stil hier statt in 01-stil.css)
+    const g = document.createElement('div');
+    g.id = 'wd-gender'; g.textContent = wdG;
+    g.style.cssText = 'font-size:14px;color:var(--c-text-secondary);margin-top:4px';
+    document.getElementById('wd-de').appendChild(g);
+  }
   const sent = getWordSentence(w);
   const sentRow = document.getElementById('wd-sentence-row');
   sentRow.style.display = sent ? '' : 'none';
