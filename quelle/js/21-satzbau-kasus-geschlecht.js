@@ -1214,6 +1214,7 @@ function sbVerbKasus(lemma) {
   return m ? m[1] + '.' : null;
 }
 const SB_KASUS_DE = { 'Nom.': 'Nominativ', 'Gen.': 'Genitiv', 'Dat.': 'Dativ', 'Akk.': 'Akkusativ', 'Instr.': 'Instrumental', 'Präp.': 'Präpositiv' };
+const sbZeitDe = z => z === 'Futur' ? 'Zukunft' : z;   // 26.12.: wie das Zeit-Abzeichen (Präsens / Vergangenheit / Zukunft)
 const SB_PERSON_DE = { 'я': 'ich-Form', 'ты': 'du-Form', 'он / она / оно': 'er/sie-Form', 'мы': 'wir-Form', 'вы': 'ihr/Sie-Form', 'они': 'sie-Form (Plural)', 'он': 'männlich', 'она': 'weiblich', 'оно': 'sächlich' };
 // ни-Wörter (21.12.): Form → mögliche Fälle; der Fall ergibt sich aus dem Verb des Satzes (steht meist erst danach)
 const SB_NI_FORMEN = { 'никто': [['никто', 'Nom.']], 'никого': [['никто', 'Gen.'], ['никто', 'Akk.']], 'никому': [['никто', 'Dat.']], 'никем': [['никто', 'Instr.']],
@@ -1295,7 +1296,16 @@ function sbAnalyse(tokens) {
       if (k) { erwartet = [k]; grund = t + ' verlangt den ' + SB_KASUS_DE[k]; halten = false; if (!rekInf) rekInf = t; }
       continue;
     }
-    if (!c.length) { if (/(л|ла|ло|ли|й|йте|и|ите)$/.test(t) && !SB_KLEINWORT.has(t)) { kUnbekannt = true; if (/(л|ла|ло|ли)$/.test(t)) kVergUnb = true; } continue; }
+    if (!c.length) {
+      // Wort ohne Formentabelle (помощь, музыку): Fall aus Präposition oder Verb davor (26.12.)
+      if (erwartet && erwartet.length === 1 && /^[а-яё-]+$/.test(t) && !SB_KLEINWORT.has(t) && !istInf(t) && !/(л|ла|ло|ли|ет|ют|ит|ят|ешь|ишь)$/.test(t)) {
+        out.push({ i, art: 'unb', form: roh[i], kasus: erwartet[0], grund });
+        if (!(toks[i + 1] && !(F.get(toks[i + 1]) || []).length && !SB_KLEINWORT.has(toks[i + 1]))) { erwartet = null; grund = ''; halten = false; }
+        continue;
+      }
+      if (/(л|ла|ло|ли|й|йте|и|ите)$/.test(t) && !SB_KLEINWORT.has(t)) { kUnbekannt = true; if (/(л|ла|ло|ли)$/.test(t)) kVergUnb = true; }
+      continue;
+    }
     const vAlle = c.filter(x => x.art === 'v');
     if (vAlle.length && !c.some(x => x.art === 'n' && x.kasus === 'Nom.' && x.lemma === t)) kVerb = kVerb || vAlle[0].lemma;
     // nur ein gebeugtes Verb je Satz – sonst würde z. B. мою (meine) als „ich wasche“ gelesen
@@ -1416,12 +1426,12 @@ function sbPfZeile(e) {
     return kopf + ' – ' + grund;
   }
   const z = e.x.zeit, form = z === 'Vergangenheit' ? 'Vergangenheit, ' + (e.x.person === 'они' ? 'Plural' : SB_PERSON_DE[e.x.person] || e.x.person)
-    : z + ', ' + (SB_PERSON_DE[e.x.person] || e.x.person);
+    : sbZeitDe(z) + ', ' + (SB_PERSON_DE[e.x.person] || e.x.person);
   let grund;
   if (z === 'Futur') {
     if (lemma === 'смочь') grund = 'мочь hat keine eigene Zukunft: „können“ in der Zukunft heißt смогу, сможешь, сможет …';
     else if (['давай', 'давайте'].includes(e.vor)) grund = 'давай + мы-Form des vollendeten Verbs: Vorschlag für eine einmalige Handlung';
-    else if (['когда', 'если'].includes(e.kAnf)) grund = e.kAnf + ' + vollendetes Futur: die Handlung ist dann abgeschlossen';
+    else if (['когда', 'если'].includes(e.kAnf)) grund = e.kAnf + ' + vollendete Zukunft: die Handlung ist dann abgeschlossen';
     else grund = 'vollendete Verben haben keine Gegenwart – die Präsens-Endungen bedeuten Zukunft (einmalig, mit Ergebnis)';
   } else if (z === 'Vergangenheit') {
     grund = e.chtoby ? sbChtobyGrund(e) + '; vollendet: ein einmaliges Ergebnis ist gewünscht' : 'abgeschlossene, einmalige Handlung mit Ergebnis';
@@ -1429,14 +1439,15 @@ function sbPfZeile(e) {
   return kopf + ', ' + form + ' – ' + grund;
 }
 // Zeilen der Erklärung: nur Wörter, deren Form sich gegenüber der Grundform ändert
-function sbErklaerung(tokens) {
-  const zeilen = [];
-  sbAnalyse(tokens).forEach(e => {
+function sbErklaerungZeilen(tokens) {
+  const alle = [], ana = sbAnalyse(tokens);
+  ana.forEach(e => {
+    const zeilen = { push: h => alle.push({ html: h, e }) };
     if (e.art === 'v' && e.x.pf) { zeilen.push(sbPfZeile(e)); return; }
     if (e.art === 'inf') { zeilen.push(sbPfZeile(e)); return; }
     if (e.art === 'v') {
       if (normalizeToken(e.form) === e.x.lemma) return;
-      zeilen.push('<b lang="ru">' + htmlEsc(e.form) + '</b> ← ' + htmlEsc(e.x.lemma) + ': ' + (e.x.zeit === 'Vergangenheit' ? 'Vergangenheit, ' + (e.x.person === 'они' ? 'Plural' : SB_PERSON_DE[e.x.person] || e.x.person) : e.x.zeit + ', ' + (SB_PERSON_DE[e.x.person] || e.x.person))
+      zeilen.push('<b lang="ru">' + htmlEsc(e.form) + '</b> ← ' + htmlEsc(e.x.lemma) + ': ' + (e.x.zeit === 'Vergangenheit' ? 'Vergangenheit, ' + (e.x.person === 'они' ? 'Plural' : SB_PERSON_DE[e.x.person] || e.x.person) : sbZeitDe(e.x.zeit) + ', ' + (SB_PERSON_DE[e.x.person] || e.x.person))
         + (e.nach ? (e.nach.startsWith('(') ? ' – unpersönlich' : ' – richtet sich nach ' + htmlEsc(e.nach)) : '')
         + (e.chtoby && e.x.zeit === 'Vergangenheit' ? ' – ' + sbChtobyGrund(e) : ''));
     } else if (e.art === 'ves') {
@@ -1461,11 +1472,98 @@ function sbErklaerung(tokens) {
     } else if (e.art === 'a') {
       const gl = normalizeToken(e.form) === normalizeToken(e.x.lemma);
       if (gl && e.x.kasus === 'Nom.') return;
-      zeilen.push('<b lang="ru">' + htmlEsc(e.form) + '</b> ← ' + htmlEsc(e.x.lemma) + ': ' + SB_KASUS_DE[e.x.kasus] + ' ' + ({ masc: 'männlich', fem: 'weiblich', neut: 'sächlich', plural: 'Plural' })[e.x.gen]
+      zeilen.push('<b lang="ru">' + htmlEsc(e.form) + '</b>' + (gl ? '' : ' ← ' + htmlEsc(e.x.lemma)) + ': ' + SB_KASUS_DE[e.x.kasus] + ' ' + ({ masc: 'männlich', fem: 'weiblich', neut: 'sächlich', plural: 'Plural' })[e.x.gen] + (gl ? ' (gleich dem Nominativ)' : '')
         + (e.x.belebt ? ' (belebt: wie der Genitiv)' : '') + (e.nach ? ' – wie ' + htmlEsc(e.nach) : ''));
+    } else if (e.art === 'unb') {
+      // Wort ohne Formentabelle: Fall aus Präposition oder Verb (26.12.)
+      zeilen.push('<b lang="ru">' + htmlEsc(e.form) + '</b>: ' + SB_KASUS_DE[e.kasus] + (e.grund ? ' – ' + htmlEsc(e.grund) : ''));
     }
   });
-  return zeilen.length ? '<span class="sb-erkl">' + zeilen.map(z => '<span>' + z + '</span>').join('') + '</span>' : '';
+  return { zeilen: alle, ana };
+}
+// ── Erklärung nach dem Aufdecken (26.12.): Satzmuster, wörtlich, Wortstellung, wichtigste Zeile zuerst, „mehr“, Werkzeug-Links ──
+const SB_MUSTER = {
+  sentence: 'Subjekt (Nominativ) + Verb + Objekt im Fall, den das Verb verlangt',
+  prepsentence: 'Subjekt + Verb + Präposition + Fall, den die Präposition verlangt',
+  possession: 'у + Person im Genitiv + (есть) + Sache im Nominativ',
+  'place.wo': 'в/на + Präpositiv: wo?', 'place.wohin': 'в/на + Akkusativ: wohin?',
+  'negation.ne': 'не direkt vor dem Verb', 'negation.net': 'нет / не было / не будет + Genitiv: es gibt kein …',
+  'negation.ni': 'ни-Wort + не + Verb: doppelte Verneinung', 'negation.besitz': 'у + Person im Genitiv + нет + Sache im Genitiv',
+  'dative.nravitsya': 'Person im Dativ + нравиться + Sache im Nominativ (Subjekt)', 'dative.zustand': 'Person im Dativ + Zustandswort auf -о (unpersönlich)',
+  'dative.modal': 'Person im Dativ + нужно/надо/можно/нельзя + Infinitiv', 'dative.nuzhen': 'Person im Dativ + нужен/нужна/нужно/нужны + Sache im Nominativ',
+  'question.w': 'Fragewort zuerst, dann Verb und Subjekt', 'question.fall': '(Präposition +) Fragewort im passenden Fall, dann der Rest',
+  'question.janein': 'gebaut wie eine Aussage – die Satzmelodie (oder ли) macht die Frage', 'question.fest': 'feste Wendung',
+  'modal.hotet': 'Subjekt + хотеть (gebeugt) + Infinitiv', 'modal.moch': 'Subjekt + мочь (gebeugt) + Infinitiv',
+  'modal.umet': 'Subjekt + уметь (gebeugt) + Infinitiv: gelernte Fähigkeit', 'modal.dolzhen': 'Subjekt + должен/должна/должны + Infinitiv',
+  'imperative.bitte': 'Imperativ (meist vollendet) + Rest', 'imperative.verbot': 'не + Imperativ des unvollendeten Verbs',
+  'imperative.davaj': 'давай/давайте + мы-Form (vollendet) oder + Infinitiv (unvollendet)',
+  'nebensatz.chtoby': 'Hauptsatz, чтобы + Infinitiv (gleiches Subjekt) oder + Vergangenheitsform (anderes Subjekt)',
+  'nebensatz.esli': 'если + Präsens/Zukunft, Hauptsatz – если бы + Vergangenheit: nicht wirklich', 'nebensatz.kogda': 'когда + Nebensatz, Hauptsatz – Zeit wie gemeint, auch Zukunft',
+  'nebensatz.hotya': 'хотя + Nebensatz, Hauptsatz: obwohl', 'nebensatz.li': 'Hauptsatz, Wort + ли + Rest: ob',
+  'nebensatz.potomu': 'Hauptsatz, потому что + Begründung', 'nebensatz.kotory': 'Bezugswort, который (Geschlecht und Zahl vom Bezugswort, Fall aus dem Nebensatz) …',
+  'rede.chto': 'Einleitung, что + Aussage – Zeit wie in der direkten Rede', 'rede.frage': 'Einleitung, Fragewort + Frage – Zeit wie in der direkten Rede',
+  'rede.li': 'Einleitung, Wort + ли + Rest', 'rede.chtoby': 'Einleitung (сказал, попросил), чтобы + Vergangenheitsform'
+};
+const SB_WOERTLICH = {
+  possession: 'wörtlich: „bei mir (ist) …“', 'negation.besitz': 'wörtlich: „bei mir ist kein …“', 'negation.net': 'wörtlich: „(es) ist nicht … da“',
+  'negation.ni': 'wörtlich: „niemand … nicht“ – im Russischen bleibt не trotzdem stehen',
+  'dative.nravitsya': 'wörtlich: „mir gefällt …“ – was gefällt, ist das Subjekt', 'dative.zustand': 'wörtlich: „mir ist kalt / langweilig …“',
+  'dative.modal': 'wörtlich: „mir ist nötig / erlaubt … zu …“', 'dative.nuzhen': 'wörtlich: „mir ist … nötig“'
+};
+// wichtigste Zeile je Satzart (wird hervorgehoben und nach oben gestellt)
+const SB_FOKUS = {
+  sentence: e => / verlangt den /.test(e.grund || ''), prepsentence: e => /^nach /.test(e.grund || ''), place: e => /^nach /.test(e.grund || ''),
+  possession: e => /^nach у/.test(e.grund || ''), 'negation.net': e => /^nach (нет|не было|не будет)/.test(e.grund || ''), 'negation.ni': e => e.art === 'ni',
+  'negation.besitz': e => /^nach (у|нет|не было|не будет)/.test(e.grund || ''), 'negation.ne': e => e.art === 'v',
+  dative: e => e.grund === 'Person im Dativ' || e.art === 'kurz', 'question.fall': e => e.art === 'ni', modal: e => e.art === 'v' && !e.zweit,
+  imperative: e => e.art === 'v' && e.x && e.x.zeit === 'Imperativ', 'nebensatz.chtoby': e => !!e.chtoby, 'rede.chtoby': e => !!e.chtoby
+};
+const SB_KOMMA_WORT = ['что', 'чтобы', 'если', 'когда', 'потому', 'который', 'которая', 'которое', 'которые', 'которую', 'котором', 'хотя', 'где', 'кто', 'почему', 'куда', 'сколько'];
+function sbWortstellung(tokens, typ, u) {
+  const toks = tokens.map(t => normalizeToken(t)), z = [];
+  const li = toks.indexOf('ли');
+  if (li > 0) z.push('<b lang="ru">ли</b> steht direkt hinter dem Wort, nach dem gefragt wird (hier: ' + htmlEsc(tokens[li - 1].replace(/[,.!?]+$/, '')) + ')');
+  if (typ === 'question' && (u === 'w' || u === 'fall')) z.push('Das Fragewort steht am Satzanfang');
+  if ((typ === 'negation' && u === 'ne') || (typ === 'imperative' && u === 'verbot')) z.push('<b lang="ru">не</b> steht direkt vor dem verneinten Wort, meist vor dem Verb');
+  const k = toks.findIndex((t, i) => i > 0 && /,$/.test(tokens[i - 1]) && SB_KOMMA_WORT.includes(t));
+  if (k > 0) z.push('Vor <b lang="ru">' + htmlEsc(toks[k] === 'потому' ? 'потому что' : toks[k]) + '</b> steht im Russischen immer ein Komma');
+  else if (SB_KOMMA_WORT.includes(toks[0]) && tokens.some(t => /,$/.test(t)) && typ !== 'question') z.push('Der Nebensatz mit <b lang="ru">' + htmlEsc(toks[0]) + '</b> wird durch ein Komma abgetrennt');
+  return z;
+}
+// Werkzeug zum Üben einer Zeile
+function sbLinkFuer(e) {
+  if (!e) return null;
+  if ((e.art === 'v' && e.x && e.x.pf) || e.art === 'inf') return ['openAspect()', 'Aspekt'];
+  if (e.art === 'ni' && !e.frage) return ['openNi()', 'ни-Wörter'];
+  if (/ verlangt den /.test(e.grund || '')) return ['openRektion()', 'Rektion'];
+  if (/^nach (в|во|на|с|со|к|ко|о|об|от|из|у|за|под|над|перед|по|без|для|до|после|через|про)( |$)/.test(e.grund || '')) return ['openCaseDrill()', 'Präpositionen'];
+  if (e.art === 'v') return ['openConjugate()', 'Konjugieren'];
+  if (e.art === 'n') return ['openCaseForm(\'noun\')', 'Kasus bilden'];
+  return null;
+}
+function sbErklaerung(tokens) {
+  const { zeilen } = sbErklaerungZeilen(tokens);
+  const satzbau = typeof wgState !== 'undefined' && wgState.tool === 'sentence';
+  const it = satzbau && typeof sbState !== 'undefined' ? SB_ITEMS.find(i => sbItemId(i) === sbState.currentId) : null;
+  const typ = satzbau ? wgState.type : null, u = it && typ ? sbUnterart(typ, it) : null, tu = typ + (u ? '.' + u : '');
+  const kopf = [], fuss = [];
+  if (satzbau) {
+    const muster = SB_MUSTER[tu] || SB_MUSTER[typ];
+    if (muster) kopf.push('<span class="sb-muster">Muster: ' + htmlEsc(muster) + '</span>');
+    const w = SB_WOERTLICH[tu] || SB_WOERTLICH[typ];
+    if (w) kopf.push('<span class="sb-woertlich">' + htmlEsc(w) + '</span>');
+    sbWortstellung(tokens, typ, u).forEach(x => fuss.push('<span class="sb-stellung">Wortstellung: ' + x + '</span>'));
+  }
+  const fok = satzbau && (SB_FOKUS[tu] || SB_FOKUS[typ]);
+  const z = zeilen.map(x => ({ html: x.html, e: x.e, fokus: !!(fok && fok(x.e)) }));
+  const sortiert = z.filter(x => x.fokus).concat(z.filter(x => !x.fokus));
+  const html = x => '<span' + (x.fokus ? ' class="sb-fokus"' : '') + '>' + x.html + '</span>';
+  // höchstens 4 Wortzeilen sichtbar, der Rest hinter „mehr“
+  const sichtbar = sortiert.slice(0, 4).map(html).join(''), rest = sortiert.slice(4).map(html).join('');
+  const links = [...new Map(sortiert.map(x => sbLinkFuer(x.e)).filter(Boolean).map(l => [l[1], l])).values()];
+  const linkZeile = satzbau && links.length ? '<span class="sb-links">Üben: ' + links.map(([f, n]) => '<button type="button" class="sb-link" onclick="' + f + '">' + n + '</button>').join(' · ') + '</span>' : '';
+  const teile = kopf.join('') + sichtbar + (rest ? '<details class="sb-mehr"><summary>mehr (' + (sortiert.length - 4) + ')</summary>' + rest + '</details>' : '') + fuss.join('') + linkZeile;
+  return teile ? '<span class="sb-erkl">' + teile + '</span>' : '';
 }
 // Tipp: Wort der Eingabe ist eine andere Form desselben Wortes (falscher Fall, falsche Person) oder Präposition nicht angepasst
 function sbTipps(userVal, tokens) {
@@ -1477,10 +1575,13 @@ function sbTipps(userVal, tokens) {
     if (!u) return;
     if (e.art === 'v') {
       const ux = (F.get(u) || []).find(x => x.lemma === e.x.lemma);
-      tipps.push('„' + u + '“ ist die ' + (SB_PERSON_DE[ux.person] || ux.person) + ' – gesucht ist ' + e.form + ' (' + (SB_PERSON_DE[e.x.person] || e.x.person) + ').');
+      const form = x => (x.zeit === 'Vergangenheit' ? 'Vergangenheit, ' + (x.person === 'они' ? 'Plural' : SB_PERSON_DE[x.person] || x.person) : sbZeitDe(x.zeit) + ', ' + (SB_PERSON_DE[x.person] || x.person));
+      tipps.push('Du hast „' + u + '“ geschrieben (' + form(ux) + ') – richtig ist „' + e.form + '“ (' + form(e.x) + ')' + (e.nach && !e.nach.startsWith('(') ? ', richtet sich nach ' + e.nach : '') + '.');
     } else {
       const ks = [...new Set((F.get(u) || []).filter(x => x.lemma === e.x.lemma).map(x => SB_KASUS_DE[x.kasus]))];
-      tipps.push('„' + u + '“ ist ' + (ks.length ? 'der ' + ks.join(' oder ') : 'eine andere Form') + ' – ' + (e.grund ? e.grund + ' steht der ' : 'gesucht ist der ') + SB_KASUS_DE[e.x.kasus] + ': ' + e.form + '.');
+      const g = e.grund || '', m = g.match(/^(.+) verlangt den (.+)$/);
+      const warum = m ? ', weil ' + m[1] + ' den ' + m[2] + ' verlangt' : /^nach /.test(g) ? ' – ' + g : g ? ' – ' + g : '';
+      tipps.push('Du hast „' + u + '“ geschrieben (' + (ks.length ? ks.join(' oder ') : 'andere Form') + ') – richtig ist „' + e.form + '“ (' + SB_KASUS_DE[e.x.kasus] + ')' + warum + '.');
     }
   });
   // Präposition nicht angepasst (в → во, с → со, о → об)

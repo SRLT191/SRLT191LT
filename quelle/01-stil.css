@@ -1327,6 +1327,14 @@
   .sb-erkl { display: flex; flex-direction: column; gap: 2px; margin: 8px auto 0; max-width: 560px; text-align: left; font-size: 13.5px; font-weight: 400; color: var(--c-text-secondary); }
   .sb-erkl > span { padding: 3px 8px; border-left: 3px solid var(--c-border); }
   .sb-erkl b { color: var(--c-text-primary); }
+  .sb-erkl .sb-muster, .sb-erkl .sb-woertlich { border-left-color: var(--c-accent); color: var(--c-text-primary); }
+  .sb-erkl .sb-woertlich { font-style: normal; color: var(--c-text-secondary); }
+  .sb-erkl .sb-fokus { border-left-color: var(--c-accent); background: var(--c-accent-soft-bg); }
+  .sb-erkl details.sb-mehr { display: flex; flex-direction: column; gap: 2px; }
+  .sb-erkl details.sb-mehr > summary { cursor: pointer; padding: 3px 8px; color: var(--c-text-secondary); }
+  .sb-erkl details.sb-mehr > span { display: block; padding: 3px 8px; border-left: 3px solid var(--c-border); }
+  .sb-erkl .sb-links { border-left-color: transparent; }
+  .sb-erkl .sb-link { color: var(--c-accent); text-decoration: underline; cursor: pointer; background: none; border: 0; padding: 0; font: inherit; }
   [id$="-result"] > .case-tipp { display: block; margin-top: 4px; color: var(--c-warn); }
   .gd-grp-t { color: var(--gd-c); }
   .gdl-zusatz { font-weight: 400; font-size: 12.5px; color: var(--c-text-muted); }
