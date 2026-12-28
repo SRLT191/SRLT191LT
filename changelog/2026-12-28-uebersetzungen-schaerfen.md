@@ -1,0 +1,7 @@
+## 28.12.2026 – Übersetzungen geschärft (gleichlautende deutsche Wörter)
+
+- тяжёлый jetzt „schwer (Gewicht)“ – Unterschied zu трудный (schwierig; schwer).
+- Durchsicht aller 265 deutschen Übersetzungen, die bei mehreren Karten vorkommen; bei 30 weiteren Karten verwischte das Deutsche einen echten Bedeutungsunterschied, sie bekommen einen Zusatz (im Chat bestätigt): заряд Ladung (elektrisch), повышение Beförderung (Karriere), смена Schicht (Arbeit), очко Punkt (Spielstand), приз Preis (Gewinn), запуск Start (Rakete), штука Stück (Anzahl), краска Farbe (zum Malen), суд Gericht (Justiz), загрузка Laden (Ladevorgang), мина Mine (Sprengkörper), экипаж Besatzung (Crew), пуговица Knopf (Kleidung), кулон Anhänger (Schmuck), батарея Batterie; Heizkörper, ива Weide (Baum), жаркий heiß (Wetter), светить scheinen (Licht), худеть abnehmen (Gewicht), тратить ausgeben (Geld), варить kochen (in Wasser), взбивать schlagen (Sahne), сохнуть trocknen (trocken werden), делиться teilen (mit jdm.), тренировать trainieren (jdn.), проигрывать verlieren (Spiel), кататься fahren (zum Spaß), вешать hängen (aufhängen), стирать waschen (Wäsche); löschen, поливать gießen (Pflanzen).
+- Abfrage und Sätze unverändert: die Eingabe wird ohne Klammerzusatz verglichen (stripClarification), die Satzlücke ohne ihn gefüllt.
+- Rundenprüfungen angepasst (buero-65, substantive-70, gaming-10; gaming-10 bis -70 vergleichen den Satz ohne Klammerzusatz).
+- Prüfung: alle.sh. PR #321

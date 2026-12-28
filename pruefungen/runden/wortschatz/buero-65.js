@@ -6,9 +6,9 @@ const { chromium } = require('playwright');
   await p.goto('file://' + APP_PATH); await p.waitForTimeout(400);
   const R = await p.evaluate(() => {
     const R = []; const ok = (n, c, i) => R.push([c ? 'OK ' : 'XX ', n, i || '']);
-    const NEU = { 'работа': ['Arbeit', 'A1', 'f'], 'профессия': ['Beruf', 'A1', 'f'], 'специальность': ['Fachrichtung', 'A1', 'f'], 'смена': ['Schicht', 'A1', 'f'],
+    const NEU = { 'работа': ['Arbeit', 'A1', 'f'], 'профессия': ['Beruf', 'A1', 'f'], 'специальность': ['Fachrichtung', 'A1', 'f'], 'смена': ['Schicht (Arbeit)', 'A1', 'f'],
       'должность': ['Stelle', 'A1', 'f'], 'секретарь': ['Sekretär', 'A2', 'm'], 'шеф': ['Chef', 'A2', 'm'], 'контракт': ['Vertrag', 'B1', 'm'], 'чек': ['Kassenbon', 'B1', 'm'],
-      'партнёр': ['Partner', 'B1', 'm'], 'карьера': ['Karriere', 'B2', 'f'], 'повышение': ['Beförderung', 'B2', 'n'], 'собеседование': ['Vorstellungsgespräch', 'B2', 'n'],
+      'партнёр': ['Partner', 'B1', 'm'], 'карьера': ['Karriere', 'B2', 'f'], 'повышение': ['Beförderung (Karriere)', 'B2', 'n'], 'собеседование': ['Vorstellungsgespräch', 'B2', 'n'],
       'резюме': ['Lebenslauf', 'B2', 'n'], 'кадры': ['Personal', 'B2', 'pl'], 'оплата': ['Bezahlung', 'C1', 'f'], 'увольнение': ['Kündigung', 'C1', 'n'],
       'вакансия': ['offene Stelle', 'C1', 'f'], 'стажёр': ['Praktikant', 'C1', 'm'], 'премия': ['Prämie', 'C1', 'f'] };
     const kl = getAllWordsOfCat('Büro');
