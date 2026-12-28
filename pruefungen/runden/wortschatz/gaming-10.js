@@ -3,7 +3,7 @@
 const { chromium } = require('playwright');
 const path = require('path');
 const NEU = [
-  ['настройки', 'Einstellungen', 'A2'], ['сохранение', 'Spielstand|Speichern', 'B1'], ['загрузка', 'Laden', 'B1'],
+  ['настройки', 'Einstellungen', 'A2'], ['сохранение', 'Spielstand|Speichern', 'B1'], ['загрузка', 'Laden (Ladevorgang)', 'B1'],
   ['управление', 'Steuerung|Verwaltung', 'B1'], ['сложность', 'Schwierigkeit', 'B1'], ['режим', 'Modus', 'B1'],
   ['подсказка', 'Hinweis|Tipp', 'B1'], ['достижение', 'Errungenschaft|Erfolg', 'B1'], ['персонаж', 'Spielfigur|Figur', 'B1'],
   ['инвентарь', 'Inventar', 'B1'],
@@ -19,7 +19,7 @@ const NEU = [
       angemeldet: SUBSTANTIVE_THEMEN.includes('Gaming') && SUBSTANTIVE_GROUPS['Alltag'].includes('Gaming') && CAT_ICONS['Gaming'] === 'ti-player-play',
       einzeln: NEU.map(([ru]) => { const w = ws.find(x => x.ru === ru); const s = w && getWordSentence(w);
         return { ru, de: w && w.de.join('|'), stufe: w && wordLevel(w),
-          satz: !!(s && e(s.ru).includes(e(ru)) && e(s.de).includes(e(w.de[0])) && L.indexOf(sentenceLevel(s.ru, [ru])) <= L.indexOf(wordLevel(w))) }; }) };
+          satz: !!(s && e(s.ru).includes(e(ru)) && e(s.de).includes(e(w.de[0].replace(/ \(.*\)/, '')))  /* Lücke ohne Klammerzusatz gefüllt */ && L.indexOf(sentenceLevel(s.ru, [ru])) <= L.indexOf(wordLevel(w))) }; }) };
   }, NEU);
   const R = []; const ok = (n, c, d) => R.push([c ? 'OK ' : 'XX ', n, c ? '' : String(d)]);
   ok('Gaming beginnt mit den 10 Wörtern in bestätigter Reihenfolge (8.12.: auf 20 erweitert)', r.anzahl >= 10 && JSON.stringify(r.reihe.slice(0, 10)) === JSON.stringify(NEU.map(x => x[0])), r.reihe.join(', '));

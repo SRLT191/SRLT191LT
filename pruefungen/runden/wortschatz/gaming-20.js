@@ -18,7 +18,7 @@ const NEU = [
       angemeldet: SUBSTANTIVE_THEMEN.includes('Gaming') && SUBSTANTIVE_GROUPS['Alltag'].includes('Gaming') && CAT_ICONS['Gaming'] === 'ti-player-play',
       einzeln: NEU.map(([ru]) => { const w = ws.find(x => x.ru === ru); const s = w && getWordSentence(w);
         return { ru, de: w && w.de.join('|'), stufe: w && wordLevel(w),
-          satz: !!(s && e(s.ru).includes(e(ru)) && e(s.de).includes(e(w.de[0])) && L.indexOf(sentenceLevel(s.ru, [ru])) <= L.indexOf(wordLevel(w))) }; }) };
+          satz: !!(s && e(s.ru).includes(e(ru)) && e(s.de).includes(e(w.de[0].replace(/ \(.*\)/, '')))  /* Lücke ohne Klammerzusatz gefüllt */ && L.indexOf(sentenceLevel(s.ru, [ru])) <= L.indexOf(wordLevel(w))) }; }) };
   }, NEU);
   const R = []; const ok = (n, c, d) => R.push([c ? 'OK ' : 'XX ', n, c ? '' : String(d)]);
   ok('Gaming: die 10 Wörter der Runde stehen auf Platz 11–20 in bestätigter Reihenfolge (8.12.: auf 30 erweitert)', r.anzahl >= 20 && JSON.stringify(r.reihe.slice(10, 20)) === JSON.stringify(NEU.map(x => x[0])), r.reihe.join(', '));
