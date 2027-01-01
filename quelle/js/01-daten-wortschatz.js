@@ -3423,7 +3423,7 @@ const vocab = {
         {ru:"дверь", tr:"dwer'", de:["Tür"]},
         {ru:"стол", tr:"stol", de:["Tisch"]},
         {ru:"стул", tr:"stul", de:["Stuhl"]},
-        {ru:"лестница", tr:"lestniza", de:["Treppe"]},
+        {ru:"лестница", tr:"lestniza", de:["Treppe", "Leiter (zum Steigen)"]},
         {ru:"мебель", tr:"mebel'", de:["Möbel"]},
         {ru:"подъезд", tr:"podjesd", de:["Hauseingang","Treppenhaus"]},
         {ru:"этаж", tr:"etasch", de:["Stockwerk"]},
